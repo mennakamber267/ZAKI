@@ -1,0 +1,18 @@
+<form method="POST" action="{{ url_for('settings') }}" class="settings-form">
+    <div>
+        <span class="setting-label">{{ t.language }}</span>
+        <div class="btn-row">
+            <button type="submit" name="lang" value="en" class="opt {% if lang == 'en' %}active{% endif %}">English</button>
+            <button type="submit" name="lang" value="ar" class="opt {% if lang == 'ar' %}active{% endif %}">العربية</button>
+            <button type="submit" name="lang" value="tr" class="opt {% if lang == 'tr' %}active{% endif %}">Türkçe</button>
+            <button type="submit" name="lang" value="de" class="opt {% if lang == 'de' %}active{% endif %}">Deutsch</button>
+        </div>
+    </div>
+    <div>
+        <span class="setting-label">{{ t.theme }}</span>
+        <div class="btn-row">
+            <button type="submit" name="theme" value="light" class="opt {% if theme == 'light' %}active{% endif %}">{{ t.light }}</button>
+            <button type="submit" name="theme" value="dark" class="opt {% if theme == 'dark' %}active{% endif %}">{{ t.dark }}</button>
+        </div>
+    </div>
+</form>
