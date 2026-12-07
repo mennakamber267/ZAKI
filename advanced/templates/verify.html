@@ -1,21 +1,21 @@
 {% extends "base.html" %}
+
+{% block title %}Verification | ZAKI AI{% endblock %}
+
 {% block content %}
 
-<div class="auth-page">
-    <div class="auth-card">
+<main class="auth-page">
 
-        <h1 class="logo">{{ t.title }}</h1>
+    <section class="auth-card">
 
-        <h2>{{ t.verify_title }}</h2>
+        <div class="logo">Z</div>
 
-        <p class="muted">
-            {{ t.verify_text }}
-            <strong>{{ email }}</strong>
+        <h1>Verify your email</h1>
+
+        <p>
+            Enter the six-digit verification code
+            sent to {{ email }}.
         </p>
-
-        {% for message in get_flashed_messages() %}
-            <p class="flash">{{ message }}</p>
-        {% endfor %}
 
         <form method="POST"
               action="{{ url_for('verify') }}">
@@ -24,68 +24,54 @@
                    name="csrf"
                    value="{{ csrf }}">
 
-            <label for="code">
-                {{ t.code_label }}
-            </label>
-
             <input type="text"
-                   id="code"
+                   class="verification-code"
                    name="code"
+                   maxlength="6"
+                   minlength="6"
+                   pattern="[0-9]{6}"
                    inputmode="numeric"
                    autocomplete="one-time-code"
-                   maxlength="6"
-                   pattern="[0-9]{6}"
-                   required
-                   autofocus>
-
-            {% if mode=='reset' %}
-
-            {% set labels = {
-                'en': ['New password', 'Confirm password'],
-                'ar': ['كلمة المرور الجديدة', 'تأكيد كلمة المرور'],
-                'tr': ['Yeni şifre', 'Şifreyi doğrula'],
-                'de': ['Neues Passwort', 'Passwort bestätigen']
-            }[lang] %}
-
-            <label for="password">
-                {{ labels[0] }}
-            </label>
-
-            <input id="password"
-                   name="password"
-                   type="password"
-                   autocomplete="new-password"
-                   minlength="12"
-                   maxlength="128"
+                   placeholder="000000"
                    required>
 
-            <label for="confirm_password">
-                {{ labels[1] }}
-            </label>
+            {% if mode == 'reset' %}
 
-            <input id="confirm_password"
-                   name="confirm_password"
-                   type="password"
-                   autocomplete="new-password"
-                   minlength="12"
-                   maxlength="128"
-                   required>
+                <label>New password</label>
+
+                <input type="password"
+                       name="password"
+                       minlength="12"
+                       maxlength="128"
+                       autocomplete="new-password"
+                       required>
+
+                <label>Confirm password</label>
+
+                <input type="password"
+                       name="confirm_password"
+                       minlength="12"
+                       maxlength="128"
+                       autocomplete="new-password"
+                       required>
 
             {% endif %}
 
-            <button type="submit" class="btn-primary">
-                {{ t.verify }}
+            <button class="primary-button"
+                    type="submit">
+                Verify
             </button>
 
         </form>
 
-        <p class="center">
-            <a href="{{ url_for('login') }}">
-                {{ t.back_login }}
-            </a>
-        </p>
+        <p>The code expires after five minutes.</p>
 
-    </div>
-</div>
+        <a href="{{ url_for('login', mode=mode) }}">
+            Go back or request another code
+        </a>
+
+    </section>
+
+</main>
 
 {% endblock %}
