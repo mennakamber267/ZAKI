@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: zaki-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 2 --threads 4 --timeout 180 app:app
+
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+      - key: CLAUDE_MODEL
+        sync: false
+
+      - key: BREVO_API_KEY
+        sync: false
+
+      - key: SENDER_EMAIL
+        sync: false
+
+      - key: OPENAI_API_KEY
+        sync: false
+
+      - key: TAVILY_API_KEY
+        sync: false
+
+      - key: IMAGE_MODEL
+        value: gpt-image-1
+
+      - key: DAILY_LIMIT
+        value: "30"
