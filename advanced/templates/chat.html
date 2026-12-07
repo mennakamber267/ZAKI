@@ -22,9 +22,81 @@
                placeholder="Search conversations..."
                type="search">
 
-        <h4>Conversations</h4>
+<nav class="sidebar-navigation"
+     aria-label="AI workspaces">
 
-        {% for c in chats %}
+    <button type="button" class="nav-button"
+            data-mode="study">
+        <svg viewBox="0 0 24 24">
+            <path d="m2 10 10-5 10 5-10 5z"/>
+            <path d="M6 12v6c4 3 8 3 12 0v-6"/>
+        </svg>
+        Study Studio
+    </button>
+
+    <button type="button" class="nav-button"
+            data-mode="coding">
+        <svg viewBox="0 0 24 24">
+            <path d="m8 6-6 6 6 6"/>
+            <path d="m16 6 6 6-6 6"/>
+            <path d="m14 3-4 18"/>
+        </svg>
+        Coding
+    </button>
+
+    <button type="button" class="nav-button"
+            data-mode="writing">
+        <svg viewBox="0 0 24 24">
+            <path d="m4 20 4-1 12-12-4-4L4 15z"/>
+            <path d="m13 6 4 4"/>
+        </svg>
+        Writing
+    </button>
+
+    <button type="button" class="nav-button"
+            data-mode="creative">
+        <svg viewBox="0 0 24 24">
+            <path d="m12 2 2.5 7.5L22 12
+                     l-7.5 2.5L12 22
+                     l-2.5-7.5L2 12l7.5-2.5z"/>
+        </svg>
+        Creative Studio
+    </button>
+
+    <button type="button" class="nav-button"
+            data-mode="research">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <ellipse cx="12" cy="12" rx="4" ry="9"/>
+            <path d="M3 12h18"/>
+        </svg>
+        Deep Research
+    </button>
+
+    <button type="button" class="nav-button"
+            data-mode="language">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 5h12M9 2v3M5 8c2 5 5 8 9 10"/>
+            <path d="M13 5C12 11 8 16 3 19"/>
+            <path d="m13 22 4-10 4 10M15 18h4"/>
+        </svg>
+        Language Coach
+    </button>
+
+</nav>
+
+        
+<div class="history-heading">
+    Conversations
+</div>
+
+{% if not chats %}
+    <div class="history-empty">
+        Your saved conversations will appear here.
+    </div>
+{% endif %}
+
+{% for c in chats | sort(attribute='pinned', reverse=true) %}
         <div class="chat-item">
 
             <a class="chat-link"
@@ -77,9 +149,22 @@
         {% endfor %}
 
         <div class="sidebar-footer">
-            <button type="button" id="openSettings">
-                ⚙ Settings
-            </button>
+            
+<button type="button"
+        id="openSettings"
+        class="account-button">
+
+    <span class="account-avatar">
+        {{ (name or 'U')[0] | upper }}
+    </span>
+
+    <span class="account-info">
+        {{ name or 'My account' }}
+    </span>
+
+    <span>⚙</span>
+
+</button>
 
             <a href="{{ url_for('privacy') }}">
                 Privacy
@@ -95,7 +180,7 @@
 
     </aside>
 
-    <main class="chat-main">
+    <main class="chat-main {% if not messages %}is-empty{% endif %}">
 
         <header class="chat-header">
             <button id="toggleSide"
