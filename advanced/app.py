@@ -111,7 +111,8 @@ T = {
         "error": "Üzgünüz, bir sorun oluştu. Lütfen tekrar deneyin.",
         "not_configured": "Yapay zeka henüz yapılandırılmadı. Render'da ANTHROPIC_API_KEY ekleyin.",
         "email_failed": "E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.",
-    }, "de": {
+    },
+    "de": {
         "title": "ZAKI AI", "subtitle": "Frag mich alles",
         "login_title": "Anmelden", "email": "E-Mail-Adresse", "send_code": "Code senden",
         "verify_title": "Code eingeben", "verify_text": "Wir haben einen 6-stelligen Code an Ihre E-Mail gesendet.",
@@ -127,7 +128,6 @@ T = {
         "email_failed": "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
     },
 }
-
 
 
 
@@ -198,7 +198,7 @@ def send_code_email(email, code):
         print("Brevo error:", response.status_code, flush=True)
         return False
     return True
-    
+
 
 
 @app.route('/')
@@ -326,6 +326,7 @@ def legacy_send():
     if decrypt(current['title'],'title:'+str(session['user_id']))=='New chat':
         db.execute('UPDATE zaki3_chats SET title=%s WHERE id=%s',(encrypt(text[:60],'title:'+str(session['user_id'])),cid))
     db.execute('UPDATE zaki3_chats SET updated=now() WHERE id=%s',(cid,)); db.commit(); return redirect(url_for('chat',id=cid))
+
 @app.post('/chat/manage')
 @login_required
 def manage():
@@ -356,7 +357,6 @@ def export():
     response=jsonify(chats); response.headers['Content-Disposition']='attachment; filename=zaki-chats.json'; return response
 @app.get('/privacy')
 def privacy(): return render_template('privacy.html')
-
 
 # Advanced edition endpoints
 from flask import Response, stream_with_context
@@ -401,7 +401,7 @@ def answer():
         if not kind:return jsonify(error='Use PDF, PNG or JPEG'),400
         blocks.append({'type':kind[0],'source':{'type':'base64','media_type':kind[1],'data':base64.b64encode(data).decode()}})
     def event(obj):return json.dumps(obj,ensure_ascii=False)+'\n'
-        @stream_with_context
+    @stream_with_context
     def generate():
         nonlocal cid
         reply=''
