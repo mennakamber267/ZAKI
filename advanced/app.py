@@ -439,3 +439,35 @@ def answer():
         except GeneratorExit:db.rollback();raise
         except Exception as exc:db.rollback();yield event({'error':str(exc) if isinstance(exc,RuntimeError) else 'Provider request failed. Check configuration.'})
     return Response(generate(),mimetype='application/x-ndjson',headers={'X-Accel-Buffering':'no'})
+  
+@app.post('/account/profile')
+@login_required
+def profile():
+    uid = session['user_id']
+    db = get_db()
+
+    name = request.form.get('name', '').strip()[:80]
+    prefs = request.form.get('preferences', '').strip()[:1000]
+    memory = request.form.get('memory') in ('on', '1', 'true')
+
+    db.execute(
+        """
+        UPDATE zaki3_users
+        SET profile=%s,
+            memory_enabled=%s,
+            preferences=%s
+        WHERE id=%s
+        """,
+        (
+            encrypt(name, 'profile:' + str(uid)),
+            memory,
+            encrypt(prefs, 'prefs:' + str(uid)),
+            uid
+        )
+    )
+
+    db.commit()
+    flash('Profile settings saved successfully.')
+
+    return redirect(url_for('chat'))
+
