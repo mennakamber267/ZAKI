@@ -1,3 +1,113 @@
-{% extends "base.html" %}{% block content %}
-<div class="auth-page"><article class="auth-card"><h1 class="logo">ZAKI AI Privacy</h1><p>We use your email to authenticate your account through Brevo. Your email, conversation titles, messages and optional preferences are encrypted in our database. Login codes are stored as keyed hashes. Account identifiers, message roles and timestamps remain readable.</p><p>Our server decrypts information when needed to operate the service. Your recent conversation and optional preferences are sent to Claude (Anthropic) to generate replies. This is not end-to-end encryption. Hosting and email providers process information as needed to provide their services.</p><p>You can download your chats or delete chats and your account in the chat history menu. Deletion removes records from the active database; backups and external provider retention may differ.</p><p>Do not submit passwords or highly sensitive information. </p><a href="{{ url_for('index') }}">Back to ZAKI</a></article></div>
+
+{% extends "base.html" %}
+
+{% block title %}Privacy | ZAKI AI{% endblock %}
+
+{% block content %}
+
+<main class="privacy-page"
+      style="max-width:850px;margin:auto;padding:30px;line-height:1.8">
+
+    <a href="{{ url_for('index') }}">
+        ← Back to ZAKI AI
+    </a>
+
+    <h1>Privacy & Data Protection</h1>
+
+    <p>Your privacy matters.</p>
+
+    <h2>1. Information we collect</h2>
+
+    <p>
+        ZAKI AI processes account information,
+        conversations, uploaded attachments,
+        preferences and service usage information
+        to provide its features.
+    </p>
+
+    <h2>2. Account security</h2>
+
+    <p>
+        Passwords are stored using password hashing.
+        Email verification codes help protect accounts.
+        Selected account information and saved
+        conversations are encrypted before being
+        stored in the database.
+    </p>
+
+    <h2>3. Artificial intelligence services</h2>
+
+    <p>
+        Depending on the features you use, your
+        requests and attachments may be processed
+        by third-party service providers, including
+        Anthropic, OpenAI and Tavily.
+    </p>
+
+    <h2>4. Infrastructure providers</h2>
+
+    <p>
+        ZAKI AI uses Render for hosting, Supabase
+        for database services and Brevo for
+        transactional verification emails.
+    </p>
+
+    <h2>5. Temporary conversations</h2>
+
+    <p>
+        Temporary conversations are not saved to
+        your ZAKI AI conversation history.
+        Requests may still be processed by external
+        AI providers and subject to their policies.
+    </p>
+
+    <h2>6. Personalization</h2>
+
+    <p>
+        You can manage your personal preferences
+        and personalization settings through
+        your account settings.
+    </p>
+
+    <h2>7. Your information</h2>
+
+    <p>
+        You can manage, rename, delete and export
+        saved conversations. You can also request
+        account deletion through account settings.
+    </p>
+
+    <h2>8. Security limitations</h2>
+
+    <p>
+        Although ZAKI AI uses security measures,
+        no online service can guarantee complete
+        security. Avoid sharing passwords,
+        financial credentials or highly sensitive
+        personal information in conversations.
+    </p>
+
+    <h2>9. AI-generated information</h2>
+
+    <p>
+        Artificial intelligence can produce
+        inaccurate or incomplete information.
+        Verify important information independently.
+    </p>
+
+    <h2>10. Policy changes</h2>
+
+    <p>
+        This policy may be updated when ZAKI AI
+        introduces new features or changes its
+        data processing practices.
+    </p>
+
+    <a class="primary-button"
+       href="{{ url_for('index') }}">
+        Return to ZAKI AI
+    </a>
+
+</main>
+
 {% endblock %}
