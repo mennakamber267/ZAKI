@@ -602,3 +602,161 @@ box.addEventListener('keydown', event => {
 });
 
 scrollDown();
+
+// ========================================
+// ZAKI AI — PREMIUM WORKSPACE INTERACTIONS
+// ========================================
+
+const mainWorkspace = $('.chat-main');
+
+function updateWorkspaceLayout() {
+    const hasMessages =
+        list.querySelector('.message') !== null;
+
+    mainWorkspace.classList.toggle(
+        'is-empty',
+        !hasMessages
+    );
+}
+
+// Automatically move the composer
+// when a conversation begins.
+
+const workspaceObserver = new MutationObserver(() => {
+    updateWorkspaceLayout();
+});
+
+workspaceObserver.observe(list, {
+    childList: true
+});
+
+updateWorkspaceLayout();
+
+
+// Sidebar AI modes
+
+function highlightActiveMode() {
+    document.querySelectorAll('.nav-button')
+        .forEach(button => {
+            const active =
+                button.dataset.mode === mode.value;
+
+            button.classList.toggle('active', active);
+
+            button.setAttribute(
+                'aria-pressed',
+                String(active)
+            );
+        });
+}
+
+document.querySelectorAll('.nav-button')
+    .forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            chooseMode(button.dataset.mode);
+
+            highlightActiveMode();
+
+            if (matchMedia('(max-width: 720px)').matches) {
+                sidebar(false);
+            }
+
+            box.focus();
+        });
+    });
+
+mode.addEventListener(
+    'change',
+    highlightActiveMode
+);
+
+$('#paletteModes').addEventListener(
+    'click',
+    highlightActiveMode
+);
+
+highlightActiveMode();
+
+
+// Welcome suggestion buttons
+
+document.querySelectorAll('[data-prompt]')
+    .forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            const selectedMode =
+                button.dataset.starterMode;
+
+            if (selectedMode) {
+                chooseMode(selectedMode);
+            }
+
+            fillPrompt(button.dataset.prompt);
+
+            highlightActiveMode();
+
+            resizeComposer();
+        });
+    });
+
+
+// Automatically resize the message input
+
+function resizeComposer() {
+
+    box.style.height = 'auto';
+
+    box.style.height =
+        Math.min(
+            Math.max(box.scrollHeight, 52),
+            180
+        ) + 'px';
+}
+
+box.addEventListener('input', resizeComposer);
+
+form.addEventListener('submit', () => {
+    requestAnimationFrame(resizeComposer);
+});
+
+resizeComposer();
+
+
+// Close conversation menus when
+// clicking outside them.
+
+document.addEventListener('click', event => {
+
+    document.querySelectorAll('.chat-item details[open]')
+        .forEach(menu => {
+
+            if (!menu.contains(event.target)) {
+                menu.open = false;
+            }
+        });
+});
+
+
+// Highlight the current conversation.
+
+const currentChatId =
+    new URLSearchParams(location.search).get('id');
+
+document.querySelectorAll('.chat-link')
+    .forEach(link => {
+
+        const linkId =
+            new URL(link.href)
+                .searchParams.get('id');
+
+        if (currentChatId && linkId === currentChatId) {
+
+            link.setAttribute(
+                'aria-current',
+                'page'
+            );
+        }
+    });
