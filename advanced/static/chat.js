@@ -1,19 +1,604 @@
+
 'use strict';
-const w=document.querySelector('#workspace'), toggle=document.querySelector('#toggleSide'), box=document.querySelector('#message'), list=document.querySelector('#messages');
-function sidebar(open){w.classList.toggle('closed',!open);toggle.setAttribute('aria-expanded',String(open));}
-sidebar(!matchMedia('(max-width: 720px)').matches);toggle.onclick=()=>sidebar(w.classList.contains('closed'));document.querySelector('#closeSide').onclick=()=>sidebar(false);
-document.querySelector('#search').oninput=e=>document.querySelectorAll('.chat-item').forEach(x=>x.hidden=!x.querySelector('a').textContent.toLowerCase().includes(e.target.value.toLowerCase()));
-document.querySelectorAll('.starter').forEach(b=>b.onclick=()=>{box.value=b.textContent;box.focus();});
-document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest('.message').querySelector('.bubble').innerText);b.textContent='✓';}catch{b.textContent='!';}});
-const lang={en:'en-US',ar:'ar-SA',tr:'tr-TR',de:'de-DE'}[document.documentElement.lang]||'en-US';
-document.querySelectorAll('.speak').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.closest('.message').querySelector('.bubble').innerText);u.lang=lang;speechSynthesis.speak(u);});
-const mic=document.querySelector('#mic'), Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Recognition){mic.disabled=true;mic.title='Voice input unavailable in this browser';}else{const r=new Recognition();r.lang=lang;r.onresult=e=>{box.value+=(box.value?' ':'')+e.results[0][0].transcript;};r.onend=()=>mic.classList.remove('recording');r.onerror=()=>mic.classList.remove('recording');mic.onclick=()=>{if(mic.classList.contains('recording')){r.stop();return;}try{r.start();mic.classList.add('recording');}catch{}};}
-const form=document.querySelector('#composer'),send=document.querySelector('#send'),stop=document.querySelector('#stop');let controller=null,action='send',mid='';
-function append(role,text){const m=document.createElement('div');m.className='message '+role;const b=document.createElement('div');b.className='bubble';b.textContent=text;m.append(b);list.append(m);return b;}
-form.addEventListener('submit',async e=>{e.preventDefault();if(controller)return;const data=new FormData(form);data.set('action',action);data.set('message_id',mid);action='send';mid='';controller=new AbortController();send.disabled=true;stop.hidden=false;document.querySelector('#welcome')?.remove();append('user',box.value);box.value='';const b=append('bot','');b.classList.add('thinking');let id=null;try{const r=await fetch('/api/answer',{method:'POST',body:data,signal:controller.signal});if(!r.ok){const err=await r.json();throw Error(err.error||'Request failed');}const reader=r.body.getReader(),decoder=new TextDecoder();let pending='';while(true){const {done,value}=await reader.read();if(done)break;pending+=decoder.decode(value,{stream:true});let lines=pending.split('\n');pending=lines.pop();for(const line of lines){if(!line)continue;const x=JSON.parse(line);if(x.error)throw Error(x.error);if(x.delta){b.classList.remove('thinking');b.textContent+=x.delta;}if(x.image){const img=document.createElement('img');img.src='data:image/png;base64,'+x.image;img.alt='Generated image';b.append(img);}if(x.done){id=x.id;if(x.suggestions){for(const s of x.suggestions){const btn=document.createElement('button');btn.type='button';btn.className='ctrl';btn.textContent=s;btn.onclick=()=>{box.value=s;box.focus();};b.parentNode.append(btn);}}}list.scrollTop=list.scrollHeight;}}if(id){location.href='/chat?id='+id;}}catch(err){b.append(document.createTextNode(err.name==='AbortError'?' [Stopped]':' '+err.message));}finally{b.classList.remove('thinking');controller=null;send.disabled=false;stop.hidden=true;}});
-stop.onclick=()=>controller?.abort();
-document.querySelectorAll('.edit,.regen').forEach(btn=>btn.onclick=()=>{const m=btn.closest('.message');mid=m.dataset.mid;action=btn.classList.contains('edit')?'edit':'regenerate';box.value=m.querySelector('.bubble').innerText;box.focus();if(action==='regenerate')form.requestSubmit();});
-document.querySelector('#findMessage').oninput=e=>document.querySelectorAll('.message').forEach(m=>m.hidden=!m.innerText.toLowerCase().includes(e.target.value.toLowerCase()));
-document.querySelector('#exportText').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Array.from(document.querySelectorAll('.bubble')).map(x=>x.innerText).join('\n\n')],{type:'text/plain'}));a.download='zaki-chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};document.querySelector('#exportPDF').onclick=()=>window.print();
-box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});list.scrollTop=list.scrollHeight;
+
+const $ = selector => document.querySelector(selector);
+
+const workspace = $('#workspace');
+const box = $('#message');
+const list = $('#messages');
+const form = $('#composer');
+const send = $('#send');
+const stop = $('#stop');
+const mode = $('#mode');
+const palette = $('#palette');
+const settings = $('#settingsDialog');
+
+let controller = null;
+let action = 'send';
+let messageId = '';
+let temporaryHistory = [];
+
+const modes = {
+    general: {
+        title: 'General',
+        starters: [
+            'Explain something interesting',
+            'Help me organize my day',
+            'Compare two different ideas'
+        ]
+    },
+
+    study: {
+        title: 'Study Studio',
+        starters: [
+            'Teach me a difficult concept',
+            'Create a practice exam',
+            'Check my understanding'
+        ]
+    },
+
+    coding: {
+        title: 'Coding',
+        starters: [
+            'Help me debug my code',
+            'Explain an algorithm',
+            'Write code with edge cases'
+        ]
+    },
+
+    writing: {
+        title: 'Writing',
+        starters: [
+            'Improve my writing',
+            'Write a professional email',
+            'Give me two versions of an introduction'
+        ]
+    },
+
+    creative: {
+        title: 'Creative Studio',
+        starters: [
+            'Create a mood and color palette',
+            'Brainstorm creative project ideas',
+            'Write an image generation prompt'
+        ]
+    },
+
+    research: {
+        title: 'Deep Research',
+        starters: [
+            'Research a topic with reliable sources',
+            'Compare recent studies',
+            'Create a referenced research summary'
+        ]
+    },
+
+    language: {
+        title: 'Language Coach',
+        starters: [
+            'Practice English conversation',
+            'Correct my grammar',
+            'Teach me useful vocabulary'
+        ]
+    }
+};
+
+function sidebar(open) {
+    workspace.classList.toggle('closed', !open);
+    $('#toggleSide').setAttribute(
+        'aria-expanded', String(open)
+    );
+}
+
+sidebar(!matchMedia('(max-width: 720px)').matches);
+
+$('#toggleSide').onclick = () => {
+    sidebar(workspace.classList.contains('closed'));
+};
+
+$('#closeSide').onclick = () => sidebar(false);
+
+$('#search').oninput = event => {
+    const query = event.target.value.toLowerCase();
+
+    document.querySelectorAll('.chat-item').forEach(item => {
+        item.hidden = !item.querySelector('a')
+            .textContent.toLowerCase().includes(query);
+    });
+};
+
+function fillPrompt(text) {
+    box.value = text;
+    box.focus();
+}
+
+function renderStarters() {
+    const container = $('#starters');
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    modes[mode.value].starters.forEach(text => {
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.className = 'starter';
+        button.textContent = text;
+        button.onclick = () => fillPrompt(text);
+
+        container.append(button);
+    });
+}
+
+function chooseMode(value) {
+    if (!modes[value]) return;
+
+    mode.value = value;
+
+    if (value === 'research') {
+        form.elements.web.checked = true;
+    }
+
+    renderStarters();
+}
+
+mode.onchange = () => chooseMode(mode.value);
+
+renderStarters();
+
+Object.entries(modes).forEach(([value, config]) => {
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = config.title;
+    button.className = 'starter';
+
+    button.onclick = () => {
+        chooseMode(value);
+        palette.close();
+        box.focus();
+    };
+
+    $('#paletteModes').append(button);
+});
+
+$('#openPalette').onclick = () => palette.showModal();
+$('#closePalette').onclick = () => palette.close();
+
+$('#openSettings').onclick = () => settings.showModal();
+$('#closeSettings').onclick = () => settings.close();
+
+document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === 'k') {
+
+        event.preventDefault();
+
+        if (palette.open) {
+            palette.close();
+        } else {
+            palette.showModal();
+        }
+    }
+});
+
+const language = {
+    en: 'en-US',
+    ar: 'ar-SA',
+    tr: 'tr-TR',
+    de: 'de-DE'
+}[document.documentElement.lang] || 'en-US';
+
+const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+const mic = $('#mic');
+
+if (!Recognition) {
+    mic.disabled = true;
+    mic.title = 'Voice input unavailable in this browser';
+} else {
+    const recognition = new Recognition();
+
+    recognition.lang = language;
+
+    recognition.onresult = event => {
+        box.value +=
+            (box.value ? ' ' : '') +
+            event.results[0][0].transcript;
+    };
+
+    recognition.onend = () => {
+        mic.classList.remove('recording');
+    };
+
+    recognition.onerror = () => {
+        mic.classList.remove('recording');
+    };
+
+    mic.onclick = () => {
+        if (mic.classList.contains('recording')) {
+            recognition.stop();
+            return;
+        }
+
+        try {
+            recognition.start();
+            mic.classList.add('recording');
+        } catch {
+            mic.classList.remove('recording');
+        }
+    };
+}
+
+$('#attachments').onchange = event => {
+    const files = Array.from(event.target.files);
+
+    if (
+        files.length > 3 ||
+        files.some(file => file.size > 5 * 1024 * 1024)
+    ) {
+        alert('Select up to 3 files, maximum 5 MB each.');
+        event.target.value = '';
+        $('#attachmentNames').textContent = '';
+        return;
+    }
+
+    $('#attachmentNames').textContent =
+        files.map(file => file.name).join(' · ');
+};
+
+function scrollDown() {
+    list.scrollTop = list.scrollHeight;
+}
+
+function addButton(container, label, className) {
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.className = className;
+    button.textContent = label;
+
+    container.append(button);
+
+    return button;
+}
+
+function appendMessage(role, text) {
+    const article = document.createElement('article');
+
+    article.className = 'message ' + role;
+
+    const label = document.createElement('div');
+    label.className = 'message-label';
+    label.textContent = role === 'user' ? 'You' : 'ZAKI AI';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+
+    const controls = document.createElement('div');
+    controls.className = 'message-actions';
+
+    addButton(controls, 'Copy', 'copy');
+
+    if (role === 'assistant') {
+        addButton(controls, 'Read aloud', 'speak');
+    }
+
+    article.append(label, bubble, controls);
+    list.append(article);
+
+    scrollDown();
+
+    return bubble;
+}
+
+list.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+
+    if (!button) return;
+
+    const message = button.closest('.message');
+
+    if (!message) return;
+
+    const bubble = message.querySelector('.bubble');
+    const text = bubble.innerText;
+
+    if (button.classList.contains('copy')) {
+        try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = 'Copied';
+
+            setTimeout(() => {
+                button.textContent = 'Copy';
+            }, 1500);
+        } catch {
+            button.textContent = 'Copy failed';
+        }
+    }
+
+    if (button.classList.contains('speak')) {
+        if (!('speechSynthesis' in window)) return;
+
+        speechSynthesis.cancel();
+
+        const utterance =
+            new SpeechSynthesisUtterance(text);
+
+        utterance.lang = language;
+
+        speechSynthesis.speak(utterance);
+    }
+
+    if (
+        button.classList.contains('edit') ||
+        button.classList.contains('regen')
+    ) {
+        if (controller || !message.dataset.mid) return;
+
+        if (!confirm(
+            'This will replace this answer and later messages. Continue?'
+        )) return;
+
+        messageId = message.dataset.mid;
+
+        action = button.classList.contains('edit')
+            ? 'edit'
+            : 'regenerate';
+
+        fillPrompt(text);
+
+        if (action === 'regenerate') {
+            form.requestSubmit();
+        }
+    }
+});
+
+function showSuggestions(bubble, suggestions) {
+    const container = document.createElement('div');
+    container.className = 'suggestions';
+
+    suggestions.slice(0, 3).forEach(text => {
+        const button = addButton(
+            container, text, 'starter'
+        );
+
+        button.onclick = () => fillPrompt(text);
+    });
+
+    bubble.parentNode.append(container);
+}
+
+form.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    if (controller) return;
+
+    const text = box.value.trim();
+
+    if (!text) return;
+
+    const data = new FormData(form);
+
+    data.delete('attachments');
+
+    for (const file of $('#attachments').files) {
+        if (file.name && file.size > 0) {
+            data.append('attachments', file);
+        }
+    }
+
+    data.set('action', action);
+    data.set('message_id', messageId);
+
+    const temporary = data.get('temporary') === '1';
+
+    if (temporary) {
+        data.set(
+            'temporary_history',
+            JSON.stringify(temporaryHistory.slice(-12))
+        );
+    }
+
+    action = 'send';
+    messageId = '';
+
+    controller = new AbortController();
+
+    send.disabled = true;
+    stop.hidden = false;
+
+    $('#welcome')?.remove();
+
+    appendMessage('user', text);
+
+    const bubble = appendMessage('assistant', '');
+
+    bubble.classList.add('thinking');
+
+    box.value = '';
+
+    let reply = '';
+    let completed = false;
+    let chatId = null;
+
+    try {
+        const response = await fetch('/api/answer', {
+            method: 'POST',
+            body: data,
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            let error = {};
+
+            try {
+                error = await response.json();
+            } catch {}
+
+            throw new Error(
+                error.error || 'Request failed. Refresh and try again.'
+            );
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        let pending = '';
+
+        function processLine(line) {
+            if (!line.trim()) return;
+
+            const result = JSON.parse(line);
+
+            if (result.error) {
+                throw new Error(result.error);
+            }
+
+            if (result.delta) {
+                bubble.classList.remove('thinking');
+
+                reply += result.delta;
+                bubble.textContent = reply;
+            }
+
+            if (result.image) {
+                const image = document.createElement('img');
+
+                image.src =
+                    'data:image/png;base64,' + result.image;
+
+                image.alt = 'Generated image';
+                image.className = 'generated-image';
+
+                bubble.append(image);
+            }
+
+            if (result.done) {
+                completed = true;
+                chatId = result.id;
+
+                if (result.suggestions) {
+                    showSuggestions(
+                        bubble, result.suggestions
+                    );
+                }
+            }
+
+            scrollDown();
+        }
+
+        while (true) {
+            const {done, value} = await reader.read();
+
+            if (done) break;
+
+            pending += decoder.decode(
+                value, {stream: true}
+            );
+
+            const lines = pending.split('\n');
+            pending = lines.pop();
+
+            lines.forEach(processLine);
+        }
+
+        pending += decoder.decode();
+
+        if (pending.trim()) {
+            processLine(pending);
+        }
+
+        if (!completed) {
+            throw new Error('The response was interrupted.');
+        }
+
+        if (temporary && reply) {
+            temporaryHistory.push(
+                {role: 'user', content: text},
+                {role: 'assistant', content: reply}
+            );
+        }
+
+        if (chatId && !temporary) {
+            window.location.href =
+                '/chat?id=' + encodeURIComponent(chatId);
+        }
+
+    } catch (error) {
+        const notice = document.createElement('p');
+
+        notice.textContent =
+            error.name === 'AbortError'
+                ? 'Generation stopped.'
+                : error.message;
+
+        bubble.append(notice);
+
+        if (!box.value) {
+            box.value = text;
+        }
+
+    } finally {
+        bubble.classList.remove('thinking');
+
+        controller = null;
+        send.disabled = false;
+        stop.hidden = true;
+
+        $('#attachments').value = '';
+        $('#attachmentNames').textContent = '';
+    }
+});
+
+stop.onclick = () => controller?.abort();
+
+form.elements.temporary.onchange = () => {
+    temporaryHistory = [];
+};
+
+$('#exportText').onclick = () => {
+    const content = Array.from(
+        document.querySelectorAll('.message')
+    ).map(message => {
+        const role = message.classList.contains('user')
+            ? 'You'
+            : 'ZAKI AI';
+
+        return '## ' + role + '\n\n' +
+            message.querySelector('.bubble').innerText;
+    }).join('\n\n---\n\n');
+
+    const blob = new Blob(
+        ['# ZAKI AI Conversation\n\n' + content],
+        {type: 'text/markdown;charset=utf-8'}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'zaki-conversation.md';
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('#exportPDF').onclick = () => window.print();
+
+box.addEventListener('keydown', event => {
+    if (
+        event.key === 'Enter' &&
+        !event.shiftKey &&
+        !event.isComposing
+    ) {
+        event.preventDefault();
+        form.requestSubmit();
+    }
+});
+
+scrollDown();
