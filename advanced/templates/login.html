@@ -1,3 +1,149 @@
-{% extends 'base.html' %}{% block content %}
-<div class="auth-page"><div class="auth-card login-card"><div class="auth-top"><strong class="logo">ZAKI AI</strong>{% include '_settings.html' %}</div><nav class="tabs"><a class="{{ 'selected' if mode=='login' }}" href="{{ url_for('login') }}">{{ {'en':'Log in','ar':'تسجيل الدخول','tr':'Giriş yap','de':'Anmelden'}[lang] }}</a><a class="{{ 'selected' if mode=='signup' }}" href="{{ url_for('login',mode='signup') }}">{{ {'en':'Sign up','ar':'إنشاء حساب','tr':'Kayıt ol','de':'Registrieren'}[lang] }}</a></nav>{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mode" value="{{ mode }}"><label for="email">{{ t.email }}</label><input id="email" name="email" type="email" autocomplete="email" required><button class="btn-primary">{{ t.send_code }}</button></form><p class="center"><a href="{{ url_for('privacy') }}">Privacy</a></p></div></div>
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="auth-page">
+<div class="auth-card login-card">
+
+<div class="auth-top">
+    <strong class="logo">ZAKI AI</strong>
+    {% include '_settings.html' %}
+</div>
+
+{% set labels = {
+'en': [
+    'Log in',
+    'Sign up',
+    'Password',
+    'Confirm password',
+    'Forgot password?',
+    'Forgot email?',
+    'Try your usual email addresses or search your inbox for ZAKI AI verification emails. For privacy, we cannot reveal registered email addresses.'
+],
+'ar': [
+    'تسجيل الدخول',
+    'إنشاء حساب',
+    'كلمة المرور',
+    'تأكيد كلمة المرور',
+    'نسيت كلمة المرور؟',
+    'نسيت البريد؟',
+    'ابحث في بريدك عن رسائل التحقق من ZAKI AI. لا يمكننا كشف عناوين البريد المسجلة.'
+],
+'tr': [
+    'Giriş yap',
+    'Kayıt ol',
+    'Şifre',
+    'Şifreyi doğrula',
+    'Şifremi unuttum',
+    'E-postamı unuttum',
+    'ZAKI AI doğrulama e-postalarını gelen kutunuzda arayın. Kayıtlı adresleri açıklayamıyoruz.'
+],
+'de': [
+    'Anmelden',
+    'Registrieren',
+    'Passwort',
+    'Passwort bestätigen',
+    'Passwort vergessen?',
+    'E-Mail vergessen?',
+    'Suchen Sie in Ihrem Postfach nach ZAKI AI Bestätigungsmails. Registrierte Adressen werden nicht offengelegt.'
+]
+}[lang] %}
+
+<nav class="tabs">
+
+    <a class="{{ 'selected' if mode=='login' }}"
+       href="{{ url_for('login') }}">
+        {{ labels[0] }}
+    </a>
+
+    <a class="{{ 'selected' if mode=='signup' }}"
+       href="{{ url_for('login',mode='signup') }}">
+        {{ labels[1] }}
+    </a>
+
+</nav>
+
+{% for m in get_flashed_messages() %}
+    <p class="flash">{{ m }}</p>
+{% endfor %}
+
+{% if mode=='forgot_email' %}
+
+    <h2>{{ labels[5] }}</h2>
+    <p>{{ labels[6] }}</p>
+
+{% else %}
+
+{% if mode=='reset' %}
+    <h2>{{ labels[4] }}</h2>
+{% endif %}
+
+<form method="post" action="{{ url_for('login') }}">
+
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="mode" value="{{ mode }}">
+
+    <label for="email">{{ t.email }}</label>
+
+    <input id="email"
+           name="email"
+           type="email"
+           autocomplete="email"
+           maxlength="254"
+           required>
+
+    {% if mode!='reset' %}
+
+    <label for="password">{{ labels[2] }}</label>
+
+    <input id="password"
+           name="password"
+           type="password"
+           autocomplete="{{ 'new-password' if mode=='signup' else 'current-password' }}"
+           maxlength="128"
+           {% if mode=='signup' %}minlength="12"{% endif %}
+           required>
+
+    {% endif %}
+
+    {% if mode=='signup' %}
+
+    <label for="confirm_password">{{ labels[3] }}</label>
+
+    <input id="confirm_password"
+           name="confirm_password"
+           type="password"
+           autocomplete="new-password"
+           minlength="12"
+           maxlength="128"
+           required>
+
+    {% endif %}
+
+    <button class="btn-primary" type="submit">
+        {{ t.send_code }}
+    </button>
+
+</form>
+
+{% endif %}
+
+<p class="center">
+    <a href="{{ url_for('login',mode='reset') }}">
+        {{ labels[4] }}
+    </a>
+
+    ·
+
+    <a href="{{ url_for('login',mode='forgot_email') }}">
+        {{ labels[5] }}
+    </a>
+</p>
+
+<p class="center">
+    <a href="{{ url_for('privacy') }}">Privacy</a>
+</p>
+
+</div>
+</div>
+
 {% endblock %}
