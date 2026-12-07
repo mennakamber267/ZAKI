@@ -601,3 +601,372 @@ pre {
         padding: 12px;
     }
 }
+
+/* =========================================
+   ZAKI AI — PREMIUM WORKSPACE
+   ========================================= */
+
+:root {
+    --background: #faf8f3;
+    --sidebar: #f0ece3;
+    --surface: #ffffff;
+    --glow: rgba(185, 154, 94, .17);
+}
+
+[data-theme="dark"] {
+    --background: #171613;
+    --sidebar: #1c1b18;
+    --surface: #24221e;
+    --glow: rgba(185, 154, 94, .08);
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme="auto"] {
+        --background: #171613;
+        --sidebar: #1c1b18;
+        --surface: #24221e;
+        --glow: rgba(185, 154, 94, .08);
+    }
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    padding: 12px;
+    gap: 4px;
+}
+
+.brand {
+    margin-bottom: 18px;
+}
+
+.brand img {
+    width: 30px;
+    height: 30px;
+}
+
+.sidebar .primary-button {
+    background: var(--hover);
+    color: var(--text);
+    text-align: start;
+    font-weight: 500;
+    padding: 11px 13px;
+}
+
+.sidebar .primary-button:hover {
+    background: var(--user);
+}
+
+#search {
+    border: none;
+    background: transparent;
+    padding: 12px;
+}
+
+.sidebar-navigation {
+    display: grid;
+    gap: 3px;
+    margin: 6px 0 14px;
+}
+
+.nav-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: start;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.nav-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nav-button.active {
+    background: var(--user);
+}
+
+.history-heading {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 18px 10px 6px;
+}
+
+.history-empty {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 10px;
+    line-height: 1.6;
+}
+
+.chat-item {
+    min-height: 35px;
+}
+
+.chat-link {
+    font-size: 13px;
+}
+
+.chat-link::before {
+    content: "○";
+    font-size: 10px;
+}
+
+.chat-item details:not([open]) {
+    opacity: .5;
+}
+
+.chat-item:hover details,
+.chat-item:focus-within details {
+    opacity: 1;
+}
+
+.chat-item:has(a[aria-current="page"]) {
+    background: var(--hover);
+}
+
+/* ACCOUNT AREA */
+
+.account-button {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+}
+
+.account-avatar {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #171613;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+}
+
+.account-info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* MAIN WORKSPACE */
+
+.chat-main {
+    position: relative;
+    isolation: isolate;
+}
+
+.chat-header {
+    border: none;
+    min-height: 60px;
+    padding: 12px 20px;
+}
+
+.chat-header button {
+    border: none;
+}
+
+.messages {
+    padding: 20px 28px;
+}
+
+/* CENTERED NEW CHAT */
+
+.chat-main.is-empty {
+    background: radial-gradient(
+        ellipse at 50% 45%,
+        var(--glow) 0%,
+        transparent 58%
+    );
+}
+
+.chat-main.is-empty .messages {
+    flex: 0 1 auto;
+    overflow: visible;
+    padding: 0 20px;
+    margin-top: auto;
+}
+
+.chat-main.is-empty .welcome {
+    margin: 0 auto;
+    padding: 0 0 20px;
+}
+
+.chat-main.is-empty .composer {
+    margin: 12px auto 0;
+}
+
+.chat-main.is-empty .starter-grid {
+    display: none;
+}
+
+.chat-main.is-empty .home-suggestions {
+    display: flex;
+}
+
+.home-suggestions {
+    display: none;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: min(720px, 95%);
+    margin: 18px auto auto;
+    padding-bottom: 40px;
+}
+
+.home-suggestions button {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 9px 15px;
+}
+
+.home-suggestions button:hover {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--gold);
+}
+
+/* WELCOME */
+
+.welcome {
+    max-width: 780px;
+}
+
+.welcome img {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 18px;
+}
+
+.welcome h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(28px, 3.6vw, 43px);
+    letter-spacing: -1.3px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+}
+
+.welcome p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* PREMIUM COMPOSER */
+
+.composer {
+    width: min(740px, calc(100% - 32px));
+    border-radius: 22px;
+    padding: 13px 15px 10px;
+    box-shadow: 0 5px 24px #00000008;
+}
+
+.composer textarea {
+    min-height: 52px;
+    height: 52px;
+    max-height: 180px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.toolbar {
+    gap: 6px;
+}
+
+.toolbar select {
+    background: var(--background);
+    border-radius: 8px;
+    padding: 7px 9px;
+}
+
+#send {
+    width: 35px;
+    height: 35px;
+}
+
+.composer small {
+    font-size: 10px;
+    opacity: .8;
+}
+
+/* ACTIVE CONVERSATION */
+
+.chat-main:not(.is-empty) .composer {
+    margin: 8px auto 20px;
+}
+
+.chat-main:not(.is-empty) .messages {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* MOBILE */
+
+@media (max-width: 720px) {
+    .sidebar {
+        width: min(280px, 85vw);
+    }
+
+    .chat-header {
+        padding: 8px;
+        min-height: 52px;
+    }
+
+    .chat-main.is-empty {
+        overflow-y: auto;
+    }
+
+    .chat-main.is-empty .messages {
+        margin-top: auto;
+    }
+
+    .welcome h1 {
+        font-size: 29px;
+    }
+
+    .welcome img {
+        width: 44px;
+        height: 44px;
+    }
+
+    .composer {
+        width: calc(100% - 20px);
+        padding: 10px;
+    }
+
+    .home-suggestions {
+        padding-bottom: 25px;
+    }
+
+    .home-suggestions button {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+
+@media print {
+    .home-suggestions {
+        display: none !important;
+    }
+}
