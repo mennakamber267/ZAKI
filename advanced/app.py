@@ -1,3 +1,4 @@
+from werkzeug.security import generate_password_hash, check_password_hash
 import functools
 import base64
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
