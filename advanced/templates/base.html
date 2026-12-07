@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="{{ lang }}"
       dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}"
@@ -13,8 +14,12 @@
 
     <title>{% block title %}ZAKI AI{% endblock %}</title>
 
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{{ url_for('static', filename='favicon.svg') }}">
+
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+          href="{{ url_for('static', filename='style.css') }}?v=2">
 </head>
 
 <body>
