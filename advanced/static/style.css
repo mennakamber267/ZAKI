@@ -1,3 +1,328 @@
+
+button {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+    border-radius: 10px;
+    transition: background .2s, border-color .2s;
+}
+
+button:hover {
+    border-color: var(--gold);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.brand strong {
+    flex: 1;
+    font-family: Georgia, serif;
+    letter-spacing: 1px;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    display: grid;
+    gap: 12px;
+    padding-top: 24px;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chat-item .chat-link {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-item details {
+    position: relative;
+}
+
+.chat-item details form {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    width: 180px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.closed .sidebar {
+    display: none;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.chat-header strong {
+    margin-inline-end: auto;
+}
+
+.welcome {
+    max-width: 760px;
+    margin: 10vh auto 0;
+    text-align: center;
+}
+
+.welcome h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: normal;
+    letter-spacing: -1px;
+}
+
+.welcome p {
+    color: var(--muted);
+}
+
+.starter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.starter {
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 14px;
+    text-align: start;
+}
+
+.starter:hover {
+    border-color: var(--gold);
+}
+
+.message-label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.message-actions,
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.message-actions button {
+    background: transparent;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.bubble {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.bubble table {
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+}
+
+.bubble th,
+.bubble td {
+    border: 1px solid var(--border);
+    padding: 10px;
+}
+
+.composer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    margin: 12px auto;
+}
+
+.composer textarea {
+    border: none;
+    background: transparent;
+    outline: none;
+}
+
+.composer small {
+    display: block;
+    color: var(--muted);
+    text-align: center;
+}
+
+.tool-button {
+    cursor: pointer;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+#send {
+    background: var(--gold);
+    color: #171613;
+    font-weight: bold;
+    margin-inline-start: auto;
+}
+
+#attachmentNames {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.recording {
+    border-color: #c84b4b;
+    color: #c84b4b;
+}
+
+.thinking:empty::before {
+    content: 'ZAKI is thinking...';
+    color: var(--muted);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .4; }
+}
+
+dialog {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    width: min(480px, 92vw);
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, .55);
+}
+
+dialog form,
+#paletteModes {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+dialog input[type="checkbox"] {
+    width: auto;
+}
+
+.danger {
+    color: #c84b4b;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+}
+
+@media (max-width: 720px) {
+    .app-layout {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 20;
+        width: min(300px, 85vw);
+        max-height: none;
+        box-shadow: 0 0 30px #0003;
+    }
+
+    .starter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .composer {
+        width: calc(100% - 20px);
+    }
+
+    .welcome {
+        margin-top: 30px;
+    }
+
+    .chat-header {
+        gap: 6px;
+    }
+
+    .chat-header button {
+        font-size: 11px;
+    }
+}
+
+@media print {
+    .sidebar,
+    .chat-header,
+    .composer,
+    .message-actions,
+    .suggestions,
+    dialog {
+        display: none !important;
+    }
+
+    .app-layout,
+    .chat-main,
+    .messages {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .message {
+        color: black;
+        background: white;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+}
+
 :root {
     --background: #f8f5ed;
     --surface: #ffffff;
