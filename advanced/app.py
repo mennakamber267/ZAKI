@@ -149,8 +149,12 @@ def protect_posts():
             return 'Invalid session. Refresh the page.', 403
 
 def digest(email, code):
-    return hmac.new(code_key, (email+':'+code).encode(), hashlib.sha256).hexdigest()
 
+    return hmac.new(
+        code_key,
+        (email + ':' + code).encode(),
+        hashlib.sha256
+    ).hexdigest()
 @app.context_processor
 def inject_ui():
     lang = session.get("lang", "en")
@@ -162,12 +166,31 @@ def current_t():
 
 
 def login_required(view):
+
     @functools.wraps(view)
     def wrapper(*args, **kwargs):
-        if 'user_id' not in session or not get_db().execute('SELECT id FROM zaki3_users WHERE id=%s',(session['user_id'],)).fetchone():
-            session.pop('user_id',None)
-            return redirect(url_for("login"))
+
+        if 'user_id' not in session:
+            return redirect(url_for('login'))
+
+        user = get_db().execute("""
+            SELECT id
+            FROM zaki3_users
+            WHERE id = %s
+            AND auth_version = %s
+        """, (
+            session['user_id'],
+            session.get('auth_version', -1)
+        )).fetchone()
+
+        if not user:
+
+            session.pop('user_id', None)
+
+            return redirect(url_for('login'))
+
         return view(*args, **kwargs)
+
     return wrapper
 
 
@@ -205,38 +228,417 @@ def send_code_email(email, code):
 def index():
     return redirect(url_for('chat' if 'user_id' in session else 'login'))
 
-@app.route('/login', methods=['GET','POST'])
-def login():
-    if request.method == 'POST':
-        email = request.form.get('email','').strip().lower()
-        if not EMAIL_RE.fullmatch(email) or len(email)>254:
-            flash(current_t()['invalid_email']); return redirect(url_for('login'))
-        db=get_db(); db.execute('DELETE FROM zaki3_codes WHERE expires<now()'); email_id=lookup(email); code=str(secrets.randbelow(900000)+100000)
-        row=db.execute("INSERT INTO zaki3_codes(email, digest, expires, sent, attempts) VALUES (%s,%s,now()+interval '10 minutes',now(),0) ON CONFLICT(email) DO UPDATE SET digest=excluded.digest,expires=excluded.expires,sent=now(),attempts=0 WHERE zaki3_codes.sent < now()-interval '60 seconds' RETURNING email",(email_id,digest(email_id,code))).fetchone(); db.commit()
-        if not row:
-            flash('Please wait 60 seconds before requesting another code.'); return redirect(url_for('login'))
-        try: ok=send_code_email(email,code)
-        except requests.RequestException: ok=False
-        if not ok:
-            flash(current_t()['email_failed']); return redirect(url_for('login'))
-        session['pending_email']=encrypt(email,'pending'); session['auth_mode']='signup' if request.form.get('mode')=='signup' else 'login'; return redirect(url_for('verify'))
-    return render_template('login.html',mode='signup' if request.args.get('mode')=='signup' else 'login')
+def auth_error(mode, message):
+    flash(message)
+    return redirect(url_for('login', mode=mode))
 
-@app.route('/verify', methods=['GET','POST'])
+
+def valid_password(password):
+    return (
+        12 <= len(password) <= 128
+        and password.lower() not in {
+            'password1234',
+            '123456789012',
+            'qwerty123456',
+            'password12345'
+        }
+    )
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+
+    mode = (
+        request.form.get('mode')
+        if request.method == 'POST'
+        else request.args.get('mode')
+    )
+
+    if mode not in ('login', 'signup', 'reset', 'forgot_email'):
+        mode = 'login'
+
+    if request.method == 'GET':
+        return render_template('login.html', mode=mode)
+
+    if mode == 'forgot_email':
+        return redirect(url_for('login', mode=mode))
+
+    session.pop('pending_email', None)
+    session.pop('challenge', None)
+
+    email = request.form.get('email', '').strip().lower()
+    password = request.form.get('password', '')
+
+    if not EMAIL_RE.fullmatch(email) or len(email) > 254:
+        return auth_error(
+            mode,
+            current_t()['invalid_email']
+        )
+
+    if mode == 'signup':
+
+        if not valid_password(password):
+            return auth_error(
+                mode,
+                'Password must contain 12–128 characters.'
+            )
+
+        if password != request.form.get('confirm_password'):
+            return auth_error(
+                mode,
+                'Passwords do not match.'
+            )
+
+    db = get_db()
+    eid = lookup(email)
+
+    attempt = db.execute("""
+        INSERT INTO zaki3_auth_limits
+        (email, window_start, attempts)
+
+        VALUES (%s, now(), 1)
+
+        ON CONFLICT(email) DO UPDATE SET
+
+        attempts = CASE
+            WHEN zaki3_auth_limits.window_start
+                < now() - interval '15 minutes'
+            THEN 1
+            ELSE zaki3_auth_limits.attempts + 1
+        END,
+
+        window_start = CASE
+            WHEN zaki3_auth_limits.window_start
+                < now() - interval '15 minutes'
+            THEN now()
+            ELSE zaki3_auth_limits.window_start
+        END
+
+        RETURNING attempts
+    """, (eid,)).fetchone()
+
+    db.commit()
+
+    if attempt['attempts'] > 10:
+        return auth_error(
+            mode,
+            'Too many attempts. Try again in 15 minutes.'
+        )
+
+    user = db.execute("""
+        SELECT id, password_hash, auth_version
+        FROM zaki3_users
+        WHERE email_lookup = %s
+    """, (eid,)).fetchone()
+
+    # LOGIN
+
+    if mode == 'login':
+
+        if (
+            not user
+            or not user['password_hash']
+            or len(password) > 128
+            or not check_password_hash(
+                user['password_hash'],
+                password
+            )
+        ):
+            return auth_error(
+                mode,
+                'Incorrect email or password.'
+            )
+
+    # SIGN UP
+
+    if mode == 'signup' and user:
+        return auth_error(
+            mode,
+            'Unable to create account. Try logging in or resetting your password.'
+        )
+
+    # FORGOT PASSWORD
+
+    if mode == 'reset' and not user:
+        return auth_error(
+            mode,
+            'If an account exists, a code can be sent. Check your email address.'
+        )
+
+    password_hash = (
+        generate_password_hash(password)
+        if mode == 'signup'
+        else None
+    )
+
+    challenge = secrets.token_hex(32)
+
+    code = str(
+        secrets.randbelow(900000) + 100000
+    )
+
+    row = db.execute("""
+        INSERT INTO zaki3_codes
+        (
+            email,
+            digest,
+            expires,
+            sent,
+            attempts,
+            challenge,
+            purpose,
+            pending_hash,
+            auth_version
+        )
+
+        VALUES (
+            %s,
+            %s,
+            now() + interval '5 minutes',
+            now(),
+            0,
+            %s,
+            %s,
+            %s,
+            %s
+        )
+
+        ON CONFLICT(email) DO UPDATE SET
+
+            digest = excluded.digest,
+            expires = excluded.expires,
+            sent = now(),
+            attempts = 0,
+            challenge = excluded.challenge,
+            purpose = excluded.purpose,
+            pending_hash = excluded.pending_hash,
+            auth_version = excluded.auth_version
+
+        WHERE zaki3_codes.sent
+            < now() - interval '60 seconds'
+
+        RETURNING email
+
+    """, (
+        eid,
+        digest(eid + challenge, code),
+        challenge,
+        mode,
+        password_hash,
+        user['auth_version'] if user else None
+    )).fetchone()
+
+    db.commit()
+
+    if not row:
+        return auth_error(
+            mode,
+            'Please wait 60 seconds before requesting another code.'
+        )
+
+    try:
+        ok = send_code_email(email, code)
+
+    except requests.RequestException:
+        ok = False
+
+    if not ok:
+        return auth_error(
+            mode,
+            current_t()['email_failed']
+        )
+
+    session['pending_email'] = encrypt(
+        email,
+        'pending'
+    )
+
+    session['challenge'] = challenge
+    session['auth_mode'] = mode
+
+    return redirect(url_for('verify'))
+
+
+@app.route('/verify', methods=['GET', 'POST'])
 def verify():
-    pending=session.get('pending_email')
-    if not pending: return redirect(url_for('login'))
-    email=decrypt(pending,'pending'); email_id=lookup(email)
-    if request.method=='POST':
-        db=get_db(); row=db.execute("UPDATE zaki3_codes SET attempts=attempts+1 WHERE email=%s AND expires>now() AND attempts<5 RETURNING digest",(email_id,)).fetchone()
-        if row and secrets.compare_digest(row['digest'],digest(email_id,request.form.get('code','').strip())):
-            db.execute('DELETE FROM zaki3_codes WHERE email=%s',(email_id,)); existing=db.execute('SELECT id FROM zaki3_users WHERE email_lookup=%s',(email_id,)).fetchone()
-            if not existing and session.get('auth_mode')!='signup':
-                db.commit(); flash('No account found. Please sign up.'); return redirect(url_for('login'))
-            user=db.execute('INSERT INTO zaki3_users(email_lookup,email_cipher) VALUES (%s,%s) ON CONFLICT(email_lookup) DO UPDATE SET email_cipher=excluded.email_cipher RETURNING id',(email_id,encrypt(email,'email:'+email_id))).fetchone(); db.commit()
-            lang=session.get('lang','en'); theme=session.get('theme','light'); session.clear(); session.update(user_id=user['id'],lang=lang,theme=theme); return redirect(url_for('chat'))
-        db.commit(); flash(current_t()['invalid_code']); return redirect(url_for('verify'))
-    return render_template('verify.html',email=email)
+
+    pending = session.get('pending_email')
+    challenge = session.get('challenge')
+    mode = session.get('auth_mode')
+
+    if (
+        not pending
+        or not challenge
+        or mode not in ('signup', 'login', 'reset')
+    ):
+        return redirect(url_for('login'))
+
+    email = decrypt(pending, 'pending')
+    eid = lookup(email)
+
+    if request.method == 'POST':
+
+        password = request.form.get('password', '')
+
+        if mode == 'reset':
+
+            if (
+                not valid_password(password)
+                or password != request.form.get('confirm_password')
+            ):
+                flash(
+                    'Use a password of 12–128 characters and confirm it correctly.'
+                )
+
+                return redirect(url_for('verify'))
+
+        db = get_db()
+
+        row = db.execute("""
+            UPDATE zaki3_codes
+
+            SET attempts = attempts + 1
+
+            WHERE email = %s
+            AND challenge = %s
+            AND purpose = %s
+            AND expires > now()
+            AND attempts < 5
+
+            RETURNING
+                digest,
+                pending_hash,
+                auth_version
+
+        """, (
+            eid,
+            challenge,
+            mode
+        )).fetchone()
+
+        entered_code = request.form.get(
+            'code', ''
+        ).strip()
+
+        if (
+            not row
+            or not secrets.compare_digest(
+                row['digest'],
+                digest(eid + challenge, entered_code)
+            )
+        ):
+            db.commit()
+
+            flash(current_t()['invalid_code'])
+
+            return redirect(url_for('verify'))
+
+        db.execute("""
+            DELETE FROM zaki3_codes
+            WHERE email = %s
+            AND challenge = %s
+        """, (eid, challenge))
+
+        # CREATE NEW ACCOUNT
+
+        if mode == 'signup':
+
+            user = db.execute("""
+                INSERT INTO zaki3_users
+                (
+                    email_lookup,
+                    email_cipher,
+                    password_hash
+                )
+
+                VALUES (%s, %s, %s)
+
+                ON CONFLICT(email_lookup)
+                DO NOTHING
+
+                RETURNING id, auth_version
+
+            """, (
+                eid,
+                encrypt(email, 'email:' + eid),
+                row['pending_hash']
+            )).fetchone()
+
+        # RESET PASSWORD
+
+        elif mode == 'reset':
+
+            user = db.execute("""
+                UPDATE zaki3_users
+
+                SET password_hash = %s,
+                    auth_version = auth_version + 1
+
+                WHERE email_lookup = %s
+                AND auth_version = %s
+
+                RETURNING id, auth_version
+
+            """, (
+                generate_password_hash(password),
+                eid,
+                row['auth_version']
+            )).fetchone()
+
+        # EXISTING USER LOGIN
+
+        else:
+
+            user = db.execute("""
+                SELECT id, auth_version
+
+                FROM zaki3_users
+
+                WHERE email_lookup = %s
+                AND auth_version = %s
+                AND password_hash IS NOT NULL
+
+            """, (
+                eid,
+                row['auth_version']
+            )).fetchone()
+
+        db.commit()
+
+        lang = session.get('lang', 'en')
+        theme = session.get('theme', 'light')
+
+        session.clear()
+
+        session.update(
+            lang=lang,
+            theme=theme
+        )
+
+        if not user:
+            return auth_error(
+                'login',
+                'Account changed. Please try again.'
+            )
+
+        if mode == 'reset':
+            return auth_error(
+                'login',
+                'Password changed. Log in with your new password.'
+            )
+
+        session.update(
+            user_id=user['id'],
+            auth_version=user['auth_version']
+        )
+
+        return redirect(url_for('chat'))
+
+    return render_template(
+        'verify.html',
+        email=email,
+        mode=mode
+    )
 
 @app.post('/logout')
 def logout():
