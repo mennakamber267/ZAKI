@@ -1,147 +1,344 @@
 {% extends 'base.html' %}
 {% block content %}
 
+{% set labels = {
+    'en': [
+        'Welcome to ZAKI AI',
+        'Your personal AI assistant',
+        'Create account',
+        'Log in',
+        'Already have an account?',
+        'Don’t have an account?',
+        'Password',
+        'Confirm password',
+        'Forgot password?',
+        'Forgot email?',
+        'Back',
+        'Search your inbox for previous ZAKI AI verification emails.'
+    ],
+    'ar': [
+        'مرحباً بك في ZAKI AI',
+        'مساعدك الذكي الشخصي',
+        'إنشاء حساب',
+        'تسجيل الدخول',
+        'هل لديك حساب بالفعل؟',
+        'ليس لديك حساب؟',
+        'كلمة المرور',
+        'تأكيد كلمة المرور',
+        'نسيت كلمة المرور؟',
+        'نسيت البريد الإلكتروني؟',
+        'رجوع',
+        'ابحث في بريدك عن رسائل التحقق السابقة.'
+    ],
+    'tr': [
+        'ZAKI AI’a hoş geldiniz',
+        'Kişisel yapay zekâ asistanınız',
+        'Hesap oluştur',
+        'Giriş yap',
+        'Zaten hesabınız var mı?',
+        'Hesabınız yok mu?',
+        'Şifre',
+        'Şifreyi doğrula',
+        'Şifremi unuttum',
+        'E-postamı unuttum',
+        'Geri',
+        'Gelen kutunuzda ZAKI AI doğrulama e-postalarını arayın.'
+    ],
+    'de': [
+        'Willkommen bei ZAKI AI',
+        'Dein persönlicher KI-Assistent',
+        'Konto erstellen',
+        'Anmelden',
+        'Du hast bereits ein Konto?',
+        'Noch kein Konto?',
+        'Passwort',
+        'Passwort bestätigen',
+        'Passwort vergessen?',
+        'E-Mail vergessen?',
+        'Zurück',
+        'Suche in deinem Postfach nach ZAKI AI Bestätigungsmails.'
+    ]
+}[lang] %}
+
+<style>
+
+.welcome-logo {
+    width: 75px;
+    height: 75px;
+    margin: 30px auto 20px;
+    display: grid;
+    place-items: center;
+    background: #b8995e;
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    border-radius: 22px;
+}
+
+.welcome-heading {
+    text-align: center;
+    margin: 20px 0 10px;
+}
+
+.welcome-description {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.auth-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.auth-action {
+    display: block;
+    padding: 15px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.create-action {
+    background: #b8995e;
+    color: #17130d;
+}
+
+.login-action {
+    border: 1px solid #b8995e;
+    color: inherit;
+}
+
+.auth-action:hover {
+    opacity: 0.85;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #b8995e;
+    font-weight: 600;
+}
+
+.auth-card input[type="password"] {
+    width: 100%;
+    min-height: 54px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--panel);
+    color: inherit;
+}
+
+.back-link {
+    display: inline-block;
+    margin: 20px 0;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+</style>
+
 <div class="auth-page">
 <div class="auth-card login-card">
 
-<div class="auth-top">
-    <strong class="logo">ZAKI AI</strong>
-    {% include '_settings.html' %}
-</div>
+    <div class="auth-top">
+        <strong class="logo">ZAKI AI</strong>
+        {% include '_settings.html' %}
+    </div>
 
-{% set labels = {
-'en': [
-    'Log in',
-    'Sign up',
-    'Password',
-    'Confirm password',
-    'Forgot password?',
-    'Forgot email?',
-    'Try your usual email addresses or search your inbox for ZAKI AI verification emails. For privacy, we cannot reveal registered email addresses.'
-],
-'ar': [
-    'تسجيل الدخول',
-    'إنشاء حساب',
-    'كلمة المرور',
-    'تأكيد كلمة المرور',
-    'نسيت كلمة المرور؟',
-    'نسيت البريد؟',
-    'ابحث في بريدك عن رسائل التحقق من ZAKI AI. لا يمكننا كشف عناوين البريد المسجلة.'
-],
-'tr': [
-    'Giriş yap',
-    'Kayıt ol',
-    'Şifre',
-    'Şifreyi doğrula',
-    'Şifremi unuttum',
-    'E-postamı unuttum',
-    'ZAKI AI doğrulama e-postalarını gelen kutunuzda arayın. Kayıtlı adresleri açıklayamıyoruz.'
-],
-'de': [
-    'Anmelden',
-    'Registrieren',
-    'Passwort',
-    'Passwort bestätigen',
-    'Passwort vergessen?',
-    'E-Mail vergessen?',
-    'Suchen Sie in Ihrem Postfach nach ZAKI AI Bestätigungsmails. Registrierte Adressen werden nicht offengelegt.'
-]
-}[lang] %}
+    {% for message in get_flashed_messages() %}
+        <p class="flash">{{ message }}</p>
+    {% endfor %}
 
-<nav class="tabs">
+    {% if mode == 'welcome' %}
 
-    <a class="{{ 'selected' if mode=='login' }}"
-       href="{{ url_for('login') }}">
-        {{ labels[0] }}
-    </a>
+        <div class="welcome-logo">Z</div>
 
-    <a class="{{ 'selected' if mode=='signup' }}"
-       href="{{ url_for('login',mode='signup') }}">
-        {{ labels[1] }}
-    </a>
+        <h2 class="welcome-heading">
+            {{ labels[0] }}
+        </h2>
 
-</nav>
+        <p class="welcome-description">
+            {{ labels[1] }}
+        </p>
 
-{% for m in get_flashed_messages() %}
-    <p class="flash">{{ m }}</p>
-{% endfor %}
+        <div class="auth-actions">
 
-{% if mode=='forgot_email' %}
+            <a class="auth-action create-action"
+               href="{{ url_for('login', mode='signup') }}">
+                {{ labels[2] }}
+            </a>
 
-    <h2>{{ labels[5] }}</h2>
-    <p>{{ labels[6] }}</p>
+            <a class="auth-action login-action"
+               href="{{ url_for('login', mode='login') }}">
+                {{ labels[3] }}
+            </a>
 
-{% else %}
+        </div>
 
-{% if mode=='reset' %}
-    <h2>{{ labels[4] }}</h2>
-{% endif %}
+        <p class="auth-footer">
+            {{ labels[4] }}
+            <a href="{{ url_for('login', mode='login') }}">
+                {{ labels[3] }}
+            </a>
+        </p>
 
-<form method="post" action="{{ url_for('login') }}">
+    {% elif mode == 'forgot_email' %}
 
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <input type="hidden" name="mode" value="{{ mode }}">
+        <a class="back-link"
+           href="{{ url_for('login', mode='login') }}">
+            ← {{ labels[10] }}
+        </a>
 
-    <label for="email">{{ t.email }}</label>
+        <h2>{{ labels[9] }}</h2>
 
-    <input id="email"
-           name="email"
-           type="email"
-           autocomplete="email"
-           maxlength="254"
-           required>
+        <p class="welcome-description">
+            {{ labels[11] }}
+        </p>
 
-    {% if mode!='reset' %}
+        <a class="auth-action create-action"
+           href="{{ url_for('login', mode='login') }}">
+            {{ labels[3] }}
+        </a>
 
-    <label for="password">{{ labels[2] }}</label>
+    {% else %}
 
-    <input id="password"
-           name="password"
-           type="password"
-           autocomplete="{{ 'new-password' if mode=='signup' else 'current-password' }}"
-           maxlength="128"
-           {% if mode=='signup' %}minlength="12"{% endif %}
-           required>
+        <a class="back-link"
+           href="{{ url_for('login') }}">
+            ← {{ labels[10] }}
+        </a>
+
+        {% if mode == 'signup' %}
+            <h2>{{ labels[2] }}</h2>
+        {% elif mode == 'reset' %}
+            <h2>{{ labels[8] }}</h2>
+        {% else %}
+            <h2>{{ labels[3] }}</h2>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('login') }}">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <input type="hidden"
+                   name="mode"
+                   value="{{ mode }}">
+
+            <label for="email">
+                {{ t.email }}
+            </label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   autocomplete="email"
+                   maxlength="254"
+                   required>
+
+            {% if mode != 'reset' %}
+
+                <label for="password">
+                    {{ labels[6] }}
+                </label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}"
+                       maxlength="128"
+                       {% if mode == 'signup' %}
+                       minlength="12"
+                       {% endif %}
+                       required>
+
+            {% endif %}
+
+            {% if mode == 'signup' %}
+
+                <label for="confirm_password">
+                    {{ labels[7] }}
+                </label>
+
+                <input type="password"
+                       id="confirm_password"
+                       name="confirm_password"
+                       autocomplete="new-password"
+                       minlength="12"
+                       maxlength="128"
+                       required>
+
+            {% endif %}
+
+            <button type="submit"
+                    class="btn-primary">
+                {{ t.send_code }}
+            </button>
+
+        </form>
+
+        {% if mode == 'signup' %}
+
+            <p class="auth-footer">
+                {{ labels[4] }}
+
+                <a href="{{ url_for('login', mode='login') }}">
+                    {{ labels[3] }}
+                </a>
+            </p>
+
+        {% elif mode == 'login' %}
+
+            <p class="auth-footer">
+
+                <a href="{{ url_for('login', mode='reset') }}">
+                    {{ labels[8] }}
+                </a>
+
+                ·
+
+                <a href="{{ url_for('login', mode='forgot_email') }}">
+                    {{ labels[9] }}
+                </a>
+
+            </p>
+
+            <p class="auth-footer">
+                {{ labels[5] }}
+
+                <a href="{{ url_for('login', mode='signup') }}">
+                    {{ labels[2] }}
+                </a>
+            </p>
+
+        {% elif mode == 'reset' %}
+
+            <p class="auth-footer">
+                <a href="{{ url_for('login', mode='login') }}">
+                    {{ labels[3] }}
+                </a>
+            </p>
+
+        {% endif %}
 
     {% endif %}
 
-    {% if mode=='signup' %}
-
-    <label for="confirm_password">{{ labels[3] }}</label>
-
-    <input id="confirm_password"
-           name="confirm_password"
-           type="password"
-           autocomplete="new-password"
-           minlength="12"
-           maxlength="128"
-           required>
-
-    {% endif %}
-
-    <button class="btn-primary" type="submit">
-        {{ t.send_code }}
-    </button>
-
-</form>
-
-{% endif %}
-
-<p class="center">
-    <a href="{{ url_for('login',mode='reset') }}">
-        {{ labels[4] }}
-    </a>
-
-    ·
-
-    <a href="{{ url_for('login',mode='forgot_email') }}">
-        {{ labels[5] }}
-    </a>
-</p>
-
-<p class="center">
-    <a href="{{ url_for('privacy') }}">Privacy</a>
-</p>
+    <p class="auth-footer">
+        <a href="{{ url_for('privacy') }}">
+            Privacy
+        </a>
+    </p>
 
 </div>
 </div>
