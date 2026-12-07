@@ -1,4 +1,381 @@
-{% extends 'base.html' %}{% block content %}
-<div class="workspace" id="workspace"><aside id="sidebar" class="side"><div class="side-top"><strong class="logo">ZAKI AI</strong><button type="button" class="ctrl" id="closeSide" aria-label="Close sidebar">×</button></div><a class="btn-primary new" href="{{ url_for('chat') }}">＋ {{ t.new_chat }}</a><input id="search" type="search" placeholder="{{ {'en':'Search chats','ar':'بحث','tr':'Sohbet ara','de':'Chats suchen'}[lang] }}"><div class="chat-list">{% for c in chats %}<div class="chat-item {{ 'active' if c.id==cid }}"><a href="{{ url_for('chat',id=c.id) }}">{{ "★ " if c.pinned else "" }}{{ "[Archived] " if c.archived else "" }}{{ c.title }}</a><details><summary aria-label="Chat options">⋯</summary><form method="post" action="{{ url_for('manage') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="chat_id" value="{{ c.id }}"><input name="title" value="{{ c.title }}" maxlength="80"><button name="action" value="pin">Pin / unpin</button><button name="action" value="archive">Archive / restore</button><button name="action" value="rename">Rename</button><button name="action" value="delete" onclick="return confirm('Delete chat?')">Delete</button></form></details></div>{% endfor %}</div><details class="account"><summary>Account & privacy</summary><form method="post" action="{{ url_for('profile') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="name" value="{{ name }}" placeholder="Display name"><label><input type="checkbox" name="memory" {% if memory_enabled %}checked{% endif %}> Enable personal memory</label><textarea name="preferences" maxlength="1000" placeholder="Optional AI preferences">{{ preferences }}</textarea><button class="ctrl">Save</button></form><a href="{{ url_for('export') }}">Export chats</a><a href="{{ url_for('privacy') }}">Privacy</a><form method="post" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Permanently delete account?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ctrl">Delete account</button></form></details><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ctrl full">{{ t.logout }}</button></form></aside>
-<main class="main-chat"><header class="chat-header"><button class="ctrl" id="toggleSide" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">☰</button><strong class="logo">ZAKI AI</strong><div class="push"></div>{% include '_settings.html' %}</header><div class="utility"><input id="findMessage" placeholder="Search conversation"><button type="button" id="exportText" class="ctrl">Text</button><button type="button" id="exportPDF" class="ctrl">PDF</button></div><section class="messages" id="messages" aria-live="polite">{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}{% if not messages %}<div class="welcome" id="welcome"><img class="welcome-logo" src="{{ url_for('static',filename='logo.svg') }}" alt="ZAKI AI"><h2>{{ t.welcome }}{% if name %}, {{ name }}{% endif %}</h2><p class="muted">{{ t.welcome_text }}</p><div class="starters">{% for prompt in {'en':['Explain a topic','Help me write','Help me code'],'ar':['اشرح موضوعًا','ساعدني في الكتابة','ساعدني في البرمجة'],'tr':['Bir konu açıkla','Yazmama yardım et','Kod yazmama yardım et'],'de':['Erkläre ein Thema','Hilf mir beim Schreiben','Hilf mir beim Programmieren']}[lang] %}<button class="ctrl starter" type="button">{{ prompt }}</button>{% endfor %}</div></div>{% endif %}{% for m in messages %}<div data-mid="{{ m.id }}" class="message {{ 'user' if m.role=='user' else 'bot' }}"><div class="bubble" dir="auto">{% if m.role=='user' %}{{ m.content }}{% else %}{{ m.content|safe_markdown|safe }}{% endif %}</div>{% if m.role=='user' %}<button type="button" class="ctrl edit">Edit / resend</button><button type="button" class="ctrl regen">Regenerate</button>{% endif %}{% if m.role=='assistant' %}<div class="tools"><button class="ctrl copy" type="button" title="Copy">⧉</button><button class="ctrl speak" type="button" title="Read aloud">♪</button></div>{% endif %}</div>{% endfor %}</section><form class="composer" id="composer" method="post" action="{{ url_for('send') }}"><input type="hidden" name="csrf" value="{{ csrf }}">{% if cid %}<input type="hidden" name="chat_id" value="{{ cid }}">{% endif %}<div class="utility"><select name="mode"><option>general</option><option>study</option><option>coding</option><option>writing</option><option>creative</option></select><label><input type="checkbox" name="temporary" value="1"> Temporary</label><label><input type="checkbox" name="web" value="1"> Web</label><label><input type="checkbox" name="generate_image" value="1"> Image</label></div><input type="file" name="attachments" multiple accept="image/png,image/jpeg,application/pdf"><textarea id="message" name="message" rows="2" maxlength="12000" placeholder="{{ t.placeholder }}" required></textarea><div class="composer-tools"><button type="button" class="ctrl" id="mic" aria-label="Voice input">🎙</button><span class="push"></span><button type="button" id="stop" class="ctrl" hidden>Stop</button><button class="btn-primary" id="send">{{ t.send }} ↑</button></div></form><p class="disclaimer">{{ t.powered }}</p></main></div><script src="{{ url_for('static',filename='chat.js') }}" defer></script>
+
+{% extends "base.html" %}
+{% block title %}ZAKI AI | Workspace{% endblock %}
+
+{% block content %}
+<div class="app-layout" id="workspace">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <img src="{{ url_for('static', filename='logo.svg') }}"
+                 width="42" alt="ZAKI">
+            <strong>ZAKI AI</strong>
+            <button type="button" id="closeSide">×</button>
+        </div>
+
+        <a class="primary-button" href="{{ url_for('chat') }}">
+            + New chat
+        </a>
+
+        <input id="search"
+               placeholder="Search conversations..."
+               type="search">
+
+        <h4>Conversations</h4>
+
+        {% for c in chats %}
+        <div class="chat-item">
+
+            <a class="chat-link"
+               href="{{ url_for('chat', id=c.id) }}">
+                {% if c.pinned %}★{% endif %}
+                {% if c.archived %}[Archived]{% endif %}
+                {{ c.title }}
+            </a>
+
+            <details>
+                <summary>•••</summary>
+
+                <form method="post"
+                      action="{{ url_for('manage') }}">
+
+                    <input type="hidden" name="csrf"
+                           value="{{ csrf }}">
+
+                    <input type="hidden" name="chat_id"
+                           value="{{ c.id }}">
+
+                    <input name="title"
+                           placeholder="New title"
+                           maxlength="80">
+
+                    <button name="action" value="rename">
+                        Rename
+                    </button>
+
+                    <button name="action" value="pin">
+                        {% if c.pinned %}Unpin{% else %}Pin{% endif %}
+                    </button>
+
+                    <button name="action" value="archive">
+                        {% if c.archived %}
+                            Unarchive
+                        {% else %}
+                            Archive
+                        {% endif %}
+                    </button>
+
+                    <button name="action" value="delete"
+                            onclick="return confirm('Delete this conversation?')">
+                        Delete
+                    </button>
+
+                </form>
+            </details>
+        </div>
+        {% endfor %}
+
+        <div class="sidebar-footer">
+            <button type="button" id="openSettings">
+                ⚙ Settings
+            </button>
+
+            <a href="{{ url_for('privacy') }}">
+                Privacy
+            </a>
+
+            <form method="post"
+                  action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf"
+                       value="{{ csrf }}">
+                <button type="submit">Log out</button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="chat-main">
+
+        <header class="chat-header">
+            <button id="toggleSide"
+                    type="button"
+                    aria-expanded="true">
+                ☰
+            </button>
+
+            <strong>ZAKI AI</strong>
+
+            <button type="button" id="openPalette">
+                Commands · Ctrl+K
+            </button>
+
+            <button type="button" id="exportText">
+                Export MD
+            </button>
+
+            <button type="button" id="exportPDF">
+                Print / PDF
+            </button>
+        </header>
+
+        <section class="messages" id="messages"
+                 aria-live="polite">
+
+            {% if not messages %}
+            <div id="welcome" class="welcome">
+
+                <img src="{{ url_for('static', filename='logo.svg') }}"
+                     width="80" alt="ZAKI AI">
+
+                <h1>
+                    {% if name %}
+                        Hello, {{ name }}.
+                    {% else %}
+                        Welcome to ZAKI AI.
+                    {% endif %}
+                </h1>
+
+                <p>Think. Learn. Create. Discover.</p>
+
+                <div class="starter-grid" id="starters">
+                </div>
+
+            </div>
+            {% endif %}
+
+            {% for m in messages %}
+
+            <article class="message {{ m.role }}"
+                     data-mid="{{ m.id }}">
+
+                <div class="message-label">
+                    {{ 'You' if m.role == 'user' else 'ZAKI AI' }}
+                </div>
+
+                <div class="bubble">
+                    {{ m.content | safe_markdown | safe }}
+                </div>
+
+                <div class="message-actions">
+
+                    <button type="button" class="copy">
+                        Copy
+                    </button>
+
+                    {% if m.role == 'user' %}
+                    <button type="button" class="edit">
+                        Edit
+                    </button>
+
+                    <button type="button" class="regen">
+                        Regenerate answer
+                    </button>
+                    {% else %}
+                    <button type="button" class="speak">
+                        Read aloud
+                    </button>
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </section>
+
+        <form id="composer" class="composer"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf"
+                   value="{{ csrf }}">
+
+            <input type="hidden" name="chat_id"
+                   value="{{ cid or '' }}">
+
+            <textarea id="message" name="message"
+                      placeholder="Ask ZAKI anything..."
+                      maxlength="12000" required></textarea>
+
+            <div id="attachmentNames"></div>
+
+            <div class="toolbar">
+
+                <select name="mode" id="mode">
+                    <option value="general">General</option>
+                    <option value="study">Study Studio</option>
+                    <option value="coding">Coding</option>
+                    <option value="writing">Writing</option>
+                    <option value="creative">Creative Studio</option>
+                    <option value="research">Deep Research</option>
+                    <option value="language">Language Coach</option>
+                </select>
+
+                <label class="tool-button">
+                    ＋ Attach
+                    <input type="file"
+                           id="attachments"
+                           name="attachments"
+                           accept=".pdf,.png,.jpg,.jpeg"
+                           multiple hidden>
+                </label>
+
+                <button type="button" id="mic">
+                    🎙 Voice
+                </button>
+
+                <label>
+                    <input type="checkbox" name="web" value="1">
+                    Web
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           name="generate_image" value="1">
+                    Image
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           name="temporary" value="1">
+                    Temporary
+                </label>
+
+                <button type="submit" id="send">
+                    ↑ Send
+                </button>
+
+                <button type="button" id="stop" hidden>
+                    ■ Stop
+                </button>
+
+            </div>
+
+            <small>
+                ZAKI AI can make mistakes.
+                Verify important information.
+            </small>
+
+        </form>
+
+    </main>
+</div>
+
+<dialog id="palette">
+
+    <h2>Choose your workspace</h2>
+
+    <div id="paletteModes"></div>
+
+    <button type="button" id="closePalette">
+        Close
+    </button>
+
+</dialog>
+
+<dialog id="settingsDialog">
+
+    <h2>Settings</h2>
+
+    <form method="post"
+          action="{{ url_for('settings') }}">
+
+        <input type="hidden" name="csrf"
+               value="{{ csrf }}">
+
+        <label>Appearance</label>
+
+        <select name="theme">
+            {% for value in ['light','dark','auto'] %}
+            <option value="{{ value }}"
+                    {% if theme == value %}selected{% endif %}>
+                {{ value | capitalize }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Language</label>
+
+        <select name="lang">
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>
+                English
+            </option>
+            <option value="ar" {% if lang == 'ar' %}selected{% endif %}>
+                العربية
+            </option>
+            <option value="tr" {% if lang == 'tr' %}selected{% endif %}>
+                Türkçe
+            </option>
+            <option value="de" {% if lang == 'de' %}selected{% endif %}>
+                Deutsch
+            </option>
+        </select>
+
+        <button class="primary-button">
+            Save appearance
+        </button>
+
+    </form>
+
+    <hr>
+
+    <form method="post"
+          action="{{ url_for('profile') }}">
+
+        <input type="hidden" name="csrf"
+               value="{{ csrf }}">
+
+        <label>Display name</label>
+
+        <input name="name" value="{{ name }}"
+               maxlength="80">
+
+        <label>Personal preferences</label>
+
+        <textarea name="preferences"
+                  maxlength="1000">{{ preferences }}</textarea>
+
+        <label>
+            <input type="checkbox" name="memory"
+                   {% if memory_enabled %}checked{% endif %}>
+            Enable personal preferences
+        </label>
+
+        <button class="primary-button">
+            Save profile
+        </button>
+
+    </form>
+
+    <hr>
+
+    <a href="{{ url_for('export') }}">
+        Export account conversations
+    </a>
+
+    <form method="post"
+          action="{{ url_for('delete_account') }}"
+          onsubmit="return confirm('Permanently delete your account and conversations?')">
+
+        <input type="hidden" name="csrf"
+               value="{{ csrf }}">
+
+        <button type="submit" class="danger">
+            Delete account
+        </button>
+
+    </form>
+
+    <button type="button" id="closeSettings">
+        Close
+    </button>
+
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='chat.js') }}"
+        defer></script>
 {% endblock %}
