@@ -1,22 +1,91 @@
 {% extends "base.html" %}
 {% block content %}
+
 <div class="auth-page">
     <div class="auth-card">
+
         <h1 class="logo">{{ t.title }}</h1>
+
         <h2>{{ t.verify_title }}</h2>
-        <p class="muted">{{ t.verify_text }}<br><strong>{{ email }}</strong></p>
+
+        <p class="muted">
+            {{ t.verify_text }}
+            <strong>{{ email }}</strong>
+        </p>
 
         {% for message in get_flashed_messages() %}
             <p class="flash">{{ message }}</p>
         {% endfor %}
 
-        <form method="POST" action="{{ url_for('verify') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
-            <label for="code">{{ t.code_label }}</label>
-            <input type="text" id="code" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus>
-            <button type="submit" class="btn-primary">{{ t.verify }}</button>
+        <form method="POST"
+              action="{{ url_for('verify') }}">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <label for="code">
+                {{ t.code_label }}
+            </label>
+
+            <input type="text"
+                   id="code"
+                   name="code"
+                   inputmode="numeric"
+                   autocomplete="one-time-code"
+                   maxlength="6"
+                   pattern="[0-9]{6}"
+                   required
+                   autofocus>
+
+            {% if mode=='reset' %}
+
+            {% set labels = {
+                'en': ['New password', 'Confirm password'],
+                'ar': ['كلمة المرور الجديدة', 'تأكيد كلمة المرور'],
+                'tr': ['Yeni şifre', 'Şifreyi doğrula'],
+                'de': ['Neues Passwort', 'Passwort bestätigen']
+            }[lang] %}
+
+            <label for="password">
+                {{ labels[0] }}
+            </label>
+
+            <input id="password"
+                   name="password"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="12"
+                   maxlength="128"
+                   required>
+
+            <label for="confirm_password">
+                {{ labels[1] }}
+            </label>
+
+            <input id="confirm_password"
+                   name="confirm_password"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="12"
+                   maxlength="128"
+                   required>
+
+            {% endif %}
+
+            <button type="submit" class="btn-primary">
+                {{ t.verify }}
+            </button>
+
         </form>
 
-        <p class="center"><a href="{{ url_for('login') }}">{{ t.back_login }}</a></p>
+        <p class="center">
+            <a href="{{ url_for('login') }}">
+                {{ t.back_login }}
+            </a>
+        </p>
+
     </div>
 </div>
+
 {% endblock %}
