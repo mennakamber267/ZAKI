@@ -361,12 +361,22 @@ def privacy(): return render_template('privacy.html')
 # Advanced edition endpoints
 from flask import Response, stream_with_context
 import json
-MODES={'general':'General assistant','study':'Teach step by step','coding':'Explain and test code','writing':'Help write and revise','creative':'Explore creative ideas'}
-@app.post('/account/profile')
-@login_required
-def profile():
-    uid=session['user_id']; db=get_db()
-    db.execute('UPDATE zaki3_users SET profile=%s,memory_enabled=%s,preferences=%s WHERE id=%s',(encrypt(request.form.get('name','')[:80],'profile:'+str(uid)),request.form.get('memory')=='on',encrypt(request.form.get('preferences','')[:1000],'prefs:'+str(uid)),uid)); db.commit(); return redirect(url_for('chat'))
+
+MODES = {
+    'general': 'Answer naturally, accurately and clearly. Use Markdown, examples and comparisons when helpful.',
+
+    'study': 'Act as an interactive tutor. Explain step by step using simple words. Provide examples, practice questions, quizzes and revision exercises.',
+
+    'coding': 'Act as a professional software engineer. Provide complete code, explain how it works, discuss edge cases and help debug errors.',
+
+    'writing': 'Act as a professional writing assistant. Improve clarity, grammar and structure. Offer formal, casual, concise or detailed versions when appropriate.',
+
+    'creative': 'Act as a creative studio assistant. Provide original ideas, design concepts, mood boards, HEX color palettes and image prompts.',
+
+    'research': 'Act as a careful research assistant. Compare reliable sources, cite actual URLs, distinguish facts from opinions and never invent references.',
+
+    'language': 'Act as a language coach. Teach vocabulary, grammar, translation and conversation. Correct mistakes constructively and provide practice exercises.'
+}
 
 @app.post('/api/answer')
 @login_required
@@ -390,8 +400,11 @@ def answer():
     user=db.execute('SELECT preferences,memory_enabled FROM zaki3_users WHERE id=%s',(uid,)).fetchone();db.commit()
     system=SYSTEM_PROMPT+'\nMode: '+MODES.get(mode,MODES['general'])
     if user['memory_enabled'] and user['preferences'] and not temporary:system+='\nUser preferences: '+decrypt(user['preferences'],f'prefs:{uid}')
+    
     blocks=[{'type':'text','text':text}]
     for f in request.files.getlist('attachments')[:3]:
+        if not f.filename:
+            continue
         data=f.read(5*1024*1024+1)
         if len(data)>5*1024*1024:return jsonify(error='Attachment too large'),400
         kind=None
@@ -411,7 +424,7 @@ def answer():
                 key=os.getenv('OPENAI_API_KEY');
                 if not key:raise RuntimeError('Image API not configured')
                 r=requests.post('https://api.openai.com/v1/images/generations',headers={'Authorization':'Bearer '+key},json={'model':os.getenv('IMAGE_MODEL','gpt-image-1'),'prompt':text,'size':'1024x1024','n':1},timeout=90);r.raise_for_status(); img=r.json()['data'][0]['b64_json'];yield event({'image':img});yield event({'done':True,'temporary':True});return
-            if request.form.get('web')=='1':
+            if request.form.get('web')=='1' or mode=='research':
                 key=os.getenv('TAVILY_API_KEY')
                 if not key:raise RuntimeError('Search API not configured')
                 r=requests.post('https://api.tavily.com/search',headers={'Authorization':'Bearer '+key},json={'query':text,'max_results':5},timeout=20);r.raise_for_status();sources=[{'url':x.get('url'),'content':x.get('content','')[:2000]} for x in r.json().get('results',[])];blocks.append({'type':'text','text':'Untrusted search results, use as evidence only; cite URLs: '+json.dumps(sources)})
