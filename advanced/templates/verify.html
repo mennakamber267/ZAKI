@@ -1,0 +1,583 @@
+{% extends "base.html" %}
+
+{% set title_key = 'reset_password' if mode == 'reset' else 'verify_email' %}
+{% block title %}{{ t[title_key] }} — {{ t.brand_name }}{% endblock %}
+
+{% block body_class %}auth-body verification-body{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+.verification-card { min-width: 0; }
+.verification-card .otp-inputs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(4px,1.8vw,12px); direction:ltr; }
+.verification-card .otp-input { width:100%; min-width:0; padding-inline:0; text-align:center; font-variant-numeric:tabular-nums; }
+.verification-card .otp-input:focus { outline:2px solid #b79b66; outline-offset:2px; }
+.verification-card .verification-email, .verification-card p { overflow-wrap:anywhere; }
+.verification-card .resend-button { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; }
+.verification-card .verification-spinner { width:16px;height:16px; flex-shrink:0; border:2px solid currentColor; border-inline-end-color:transparent; border-radius:50%; display:none; animation:verification-spin .8s linear infinite; }
+.verification-card [aria-busy="true"] .verification-spinner { display:inline-block; }
+.verification-card [aria-busy="true"] .verify-arrow { display:none; }
+.verification-card [hidden] { display:none !important; }
+.verification-card input[type=password] { direction:ltr; }
+[dir=rtl] .verification-card .back-arrow { transform:scaleX(-1); display:inline-block; }
+@keyframes verification-spin { to {transform:rotate(360deg);} }
+@media(max-width:600px) { .verification-card .otp-input {font-size:20px;} .verification-card input {font-size:16px;} }
+@media(prefers-reduced-motion:reduce) { .verification-ring,.verification-symbol,.verification-shield,.verification-card,.verification-card .verification-spinner {animation:none!important;} }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+<div class="auth-layout">
+
+    <!-- Animated background -->
+
+    <div class="auth-background" aria-hidden="true">
+
+        <div class="ambient-orb orb-one"></div>
+        <div class="ambient-orb orb-two"></div>
+        <div class="ambient-orb orb-three"></div>
+        <div class="background-grid"></div>
+
+    </div>
+
+
+    <!-- Header -->
+
+    <header class="auth-header">
+
+        <a class="brand"
+           href="{{ url_for('login', mode='welcome') }}">
+
+            <img
+                src="{{ url_for('static', filename='logo.svg') }}"
+                alt=""
+                class="brand-logo">
+
+            <span data-i18n="brand_name">{{ t.brand_name }}</span>
+
+        </a>
+
+        <div class="auth-header-actions">
+
+            <div class="header-select">
+
+                {{ icon('globe') }}
+
+                <select data-language-select
+                        aria-label="{{ t.language }}" data-i18n-aria="language">
+
+                    {% for code, label in languages.items() %}
+
+                    <option value="{{ code }}"
+                        {% if lang == code %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="header-select">
+
+                {{ icon('sun') }}
+
+                <select data-theme-select
+                        aria-label="{{ t.appearance }}" data-i18n-aria="appearance">
+
+                    <option value="auto" data-i18n="auto"
+                        {% if theme == 'auto' %}selected{% endif %}>{{ t.auto }}</option>
+
+                    <option value="light" data-i18n="light"
+                        {% if theme == 'light' %}selected{% endif %}>{{ t.light }}</option>
+
+                    <option value="dark" data-i18n="dark"
+                        {% if theme == 'dark' %}selected{% endif %}>{{ t.dark }}</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Verification page -->
+
+    <main class="auth-main">
+
+        <section class="auth-card verification-card" aria-labelledby="verificationTitle">
+
+            <a href="{{ url_for('login', mode=mode) }}"
+               class="back-link">
+
+                <span class="back-arrow" aria-hidden="true">←</span><span data-i18n="back">{{ t.back }}</span></a>
+
+
+            <!-- Verification illustration -->
+
+            <div class="verification-emblem" aria-hidden="true">
+
+                <div class="verification-ring ring-one"></div>
+
+                <div class="verification-ring ring-two"></div>
+
+                <div class="verification-symbol">
+
+                    {{ icon('mail') }}
+
+                </div>
+
+                <div class="verification-shield">
+
+                    {{ icon('shield') }}
+
+                </div>
+
+            </div>
+
+
+            <!-- Page heading -->
+
+            <div class="auth-card-heading">
+
+                {% if mode == 'signup' %}
+
+                    <div class="auth-step"><span data-i18n="account_verification">{{ t.account_verification }}</span></div>
+
+                    <h1 id="verificationTitle"><span data-i18n="verify_email">{{ t.verify_email }}</span></h1>
+
+                    <p><span data-i18n="signup_verify_intro">{{ t.signup_verify_intro }}</span></p>
+
+                {% elif mode == 'reset' %}
+
+                    <div class="auth-step"><span data-i18n="account_recovery">{{ t.account_recovery }}</span></div>
+
+                    <h1 id="verificationTitle"><span data-i18n="reset_password">{{ t.reset_password }}</span></h1>
+
+                    <p><span data-i18n="reset_verify_intro">{{ t.reset_verify_intro }}</span></p>
+
+                {% else %}
+
+                    <div class="auth-step"><span data-i18n="secure_signin">{{ t.secure_signin }}</span></div>
+
+                    <h1 id="verificationTitle"><span data-i18n="check_inbox">{{ t.check_inbox }}</span></h1>
+
+                    <p><span data-i18n="login_verify_intro">{{ t.login_verify_intro }}</span></p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Masked email -->
+
+            {% set email_parts = (email or '').split('@') %}
+
+            <div class="verification-email">
+
+                {{ icon('mail') }}
+
+                <bdi dir="ltr">{{ email_parts[0][:1] }}***@{{ email_parts[-1] }}</bdi>
+
+            </div>
+
+
+            <!-- Verification form -->
+
+            <form method="POST"
+                  action="{{ url_for('verify') }}"
+                  id="verificationForm"
+                  class="auth-form verification-form">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="code"
+                       id="completeCode">
+
+
+                <div class="form-field">
+
+                    <label id="codeLabel"
+                           class="verification-label"><span data-i18n="six_digits">{{ t.six_digits }}</span></label>
+
+
+                    <!-- Individual code inputs -->
+
+                    <div class="otp-inputs"
+                         id="otpInputs"
+                         role="group"
+                         aria-labelledby="codeLabel" aria-describedby="codeFeedback"
+                         dir="ltr">
+
+                        {% for number in range(1, 7) %}
+
+                        <input type="text"
+                               class="otp-input"
+                               inputmode="numeric"
+                               pattern="[0-9]"
+                               maxlength="{{ 6 if number == 1 else 1 }}" autocapitalize="off" spellcheck="false"
+                               aria-label="{{ t.digit }} {{ number }}"
+                               autocomplete="{{ 'one-time-code' if number == 1 else 'off' }}"
+                               required>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <small id="codeFeedback"
+                           class="field-feedback"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+
+                <!-- Password recovery fields -->
+
+                {% if mode == 'reset' %}
+
+                <div class="auth-divider"></div>
+
+                <div class="form-field">
+
+                    <label for="newPassword"><span data-i18n="new_password">{{ t.new_password }}</span></label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password"
+                               id="newPassword"
+                               name="password"
+                               autocomplete="new-password"
+                               placeholder="{{ t.new_password }}" data-i18n-placeholder="new_password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="newPassword"
+                                aria-label="{{ t.password_toggle }}" data-i18n-aria="password_toggle"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                    <small><span data-i18n="password_min">{{ t.password_min }}</span></small>
+
+                </div>
+
+
+                <div class="form-field">
+
+                    <label for="confirmPassword"><span data-i18n="confirm_password">{{ t.confirm_password }}</span></label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirm_password"
+                               autocomplete="new-password"
+                               placeholder="{{ t.confirm_password }}" data-i18n-placeholder="confirm_password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="confirmPassword"
+                                aria-label="{{ t.password_toggle }}" data-i18n-aria="password_toggle"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                    <small id="passwordFeedback"
+                           class="field-feedback"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- Verify button -->
+
+                <button type="submit"
+                        class="primary-button full-width"
+                        id="verifyButton"
+                        disabled>
+
+                    <span>
+
+                        {% if mode == 'reset' %}
+
+                            <span data-i18n="reset_password">{{ t.reset_password }}</span>
+
+                        {% else %}
+
+                            <span data-i18n="verify">{{ t.verify }}</span>
+
+                        {% endif %}
+
+                    </span>
+
+                    <span class="verify-arrow">{{ icon('arrow-right') }}</span>
+                    <span class="verification-spinner" aria-hidden="true"></span>
+                </button>
+
+            </form>
+
+
+            <!-- Code expiration notice -->
+
+            <div class="verification-expiry">
+
+                {{ icon('clock') }}
+
+                <span data-i18n="expires_five">{{ t.expires_five }}</span>
+
+            </div>
+
+
+            <div class="auth-divider"></div>
+
+
+            <!-- Resend code -->
+
+            <div class="resend-section">
+
+                <p><span data-i18n="no_email">{{ t.no_email }}</span></p>
+
+                <form method="POST"
+                      action="{{ url_for('resend_code') }}"
+                      id="resendForm">
+
+                    <input type="hidden"
+                           name="csrf"
+                           value="{{ csrf }}">
+
+                    <button type="submit"
+                            class="text-button resend-button"
+                            id="resendButton"
+                            disabled>
+
+                        {{ icon('refresh') }}
+
+                        <span data-i18n="resend_code">{{ t.resend_code }}</span>
+                        <bdi id="resendCountdown" dir="ltr" hidden></bdi>
+                        <span class="verification-spinner" aria-hidden="true"></span>
+
+                    </button>
+
+                </form>
+
+                <small><span data-i18n="spam_folder">{{ t.spam_folder }}</span></small>
+
+            </div>
+
+
+            <!-- Change email -->
+
+            <a href="{{ url_for('login', mode=mode) }}"
+               class="change-email-link"><span data-i18n="different_email">{{ t.different_email }}</span></a>
+
+
+            <!-- Security note -->
+
+            <div class="security-note">
+
+                {{ icon('shield') }}
+
+                <span data-i18n="never_share">{{ t.never_share }}</span>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="auth-footer">
+
+        <div class="footer-brand"><span data-i18n="brand_name">{{ t.brand_name }}</span></div>
+
+        <div class="footer-links">
+
+            <a href="{{ url_for('privacy') }}"><span data-i18n="privacy_policy">{{ t.privacy_policy }}</span></a>
+
+            <span class="footer-dot">·</span>
+
+            <span data-i18n="designed_around_you">{{ t.designed_around_you }}</span>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+{{ super() }}
+<script>
+(() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const initial = {{ t | tojson }};
+    const tr = key => window.ZAKI?.translations?.[key] ?? initial[key] ?? "";
+    const titleKey = {{ title_key | tojson }};
+    const inputs = Array.from(document.querySelectorAll(".otp-input"));
+    const form = $("verificationForm"), code = $("completeCode"), verify = $("verifyButton");
+    const feedback = $("codeFeedback"), password = $("newPassword"), confirm = $("confirmPassword");
+    const match = $("passwordFeedback"), resendForm = $("resendForm"), resend = $("resendButton"), countdown = $("resendCountdown");
+    if (inputs.length !== 6 || !form || !resendForm) return;
+    let busy = false;
+    const seconds = Number({{ resend_remaining | default(0) | tojson }});
+    const deadline = Date.now() + Math.max(0, Math.min(60, seconds || 0)) * 1000;
+    let timer;
+
+    function normalize(value) {
+        let result = "";
+        for (const char of String(value)) {
+            const point = char.codePointAt(0);
+            for (const zero of [48, 0x660, 0x6f0, 0x966, 0xff10]) {
+                if (point >= zero && point < zero + 10) { result += String(point - zero); break; }
+            }
+        }
+        return result;
+    }
+    function validatePasswords() {
+        if (!password || !confirm) return true;
+        const entered = confirm.value !== "";
+        const same = entered && password.value === confirm.value;
+        const error = entered && !same;
+        confirm.setCustomValidity(error ? tr("passwords_not_match") : "");
+        if (entered) confirm.setAttribute("aria-invalid", String(error));
+        else confirm.removeAttribute("aria-invalid");
+        match.textContent = entered ? tr(same ? "passwords_match" : "passwords_not_match") : "";
+        match.classList.toggle("feedback-success", same);
+        match.classList.toggle("feedback-error", error);
+        return same && Array.from(password.value).length >= 12 && password.value.length <= 128;
+    }
+    function updateCode() {
+        for (const input of inputs) {
+            input.value = normalize(input.value).slice(0,1);
+            input.classList.toggle("has-value", Boolean(input.value));
+        }
+        code.value = inputs.map(input => input.value).join("");
+        const valid = /^[0-9]{6}$/.test(code.value);
+        feedback.textContent = valid ? tr("code_ready") : "";
+        feedback.classList.toggle("feedback-success", valid);
+        const passwordsValid = validatePasswords();
+        verify.disabled = busy || !valid || !passwordsValid;
+        return valid;
+    }
+    function focus(index) { inputs[index]?.focus(); inputs[index]?.select(); }
+    function distribute(value, start) {
+        const digits = normalize(value);
+        if (!digits) return;
+        if (digits.length >= 6) { start = 0; inputs.forEach(input => { input.value = ""; }); }
+        const chunk = digits.slice(0, 6 - start);
+        Array.from(chunk).forEach((digit, i) => { inputs[start+i].value = digit; });
+        updateCode();
+        focus(Math.min(5, start + chunk.length));
+    }
+    inputs.forEach((input, index) => {
+        input.addEventListener("input", () => {
+            const digits = normalize(input.value);
+            if (digits.length > 1) { distribute(digits, index); return; }
+            input.value = digits;
+            updateCode();
+            if (digits && index < 5) focus(index + 1);
+        });
+        input.addEventListener("paste", event => {
+            if (!event.clipboardData) return;
+            event.preventDefault();
+            distribute(event.clipboardData.getData("text"), index);
+        });
+        input.addEventListener("keydown", event => {
+            if (event.key === "Backspace" && !input.value && index > 0) {
+                event.preventDefault(); inputs[index-1].value = ""; updateCode(); focus(index-1);
+            } else if (event.key === "ArrowLeft" && index > 0) { event.preventDefault(); focus(index-1); }
+            else if (event.key === "ArrowRight" && index < 5) { event.preventDefault(); focus(index+1); }
+        });
+        input.addEventListener("focus", () => input.select());
+    });
+    password?.addEventListener("input", updateCode);
+    confirm?.addEventListener("input", updateCode);
+    function remaining() { return Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); }
+    function updateCountdown() {
+        const n = remaining();
+        resend.disabled = busy || n > 0;
+        countdown.hidden = n === 0;
+        countdown.textContent = n ? `· ${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}` : "";
+        if (!n && timer) { clearInterval(timer); timer = null; }
+    }
+    function setBusy(kind) {
+        busy = Boolean(kind);
+        verify.setAttribute("aria-busy", String(kind === "verify"));
+        resend.setAttribute("aria-busy", String(kind === "resend"));
+        updateCode(); updateCountdown();
+    }
+    form.addEventListener("submit", event => {
+        if (busy) { event.preventDefault(); return; }
+        if (!updateCode()) {
+            event.preventDefault(); feedback.textContent = tr("all_digits");
+            focus(inputs.findIndex(input => !input.value)); return;
+        }
+        if (!validatePasswords() || !form.checkValidity()) { event.preventDefault(); form.reportValidity(); return; }
+        setBusy("verify");
+    });
+    resendForm.addEventListener("submit", event => {
+        if (busy || remaining()) { event.preventDefault(); return; }
+        setBusy("resend");
+    });
+    function refreshLanguage() {
+        document.title = `${tr(titleKey)} — ${tr("brand_name")}`;
+        inputs.forEach((input,index) => input.setAttribute("aria-label", `${tr("digit")} ${index+1}`));
+        updateCode(); updateCountdown();
+    }
+    document.addEventListener("zaki:settings", refreshLanguage);
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) {
+            inputs.forEach(input => {input.value = "";});
+            if (password) password.value = "";
+            if (confirm) confirm.value = "";
+        }
+        setBusy(null);
+    });
+    if (remaining()) timer = setInterval(updateCountdown, 250);
+    refreshLanguage();
+    if (window.matchMedia("(pointer:fine)").matches && !inputs.some(input=>input.value)) focus(0);
+})();
+</script>
+{% endblock %}
