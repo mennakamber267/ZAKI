@@ -1716,12 +1716,13 @@ def answer():
                     {"role": "user", "content": blocks}
                 ]
             ) as stream:
-
                 for chunk in stream.text_stream:
                     reply += chunk
-
-                    yield event({"delta": chunk})
-
+                
+                    yield event({
+                        "delta": chunk,
+                        "html": safe_markdown(reply)
+                    })
             if not reply.strip():
                 raise RuntimeError("The provider returned an empty reply.")
 
