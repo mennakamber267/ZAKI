@@ -373,3 +373,71 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ==================================================
+# TELEGRAM WEBHOOK
+# ==================================================
+
+def register_telegram_webhook(app, backend):
+    from flask import request, abort
+    from threading import Lock
+
+    busy = Lock()
+
+    @app.post("/telegram/webhook")
+    def telegram_webhook():
+
+        if os.getenv("TELEGRAM_ENABLED", "0") != "1":
+            abort(404)
+
+        secret = os.getenv(
+            "TELEGRAM_WEBHOOK_SECRET", ""
+        ).strip()
+
+        token = os.getenv(
+            "TELEGRAM_BOT_TOKEN", ""
+        ).strip()
+
+        supplied = request.headers.get(
+            "X-Telegram-Bot-Api-Secret-Token", ""
+        )
+
+        if not secret or not hmac.compare_digest(
+            secret.encode(), supplied.encode()
+        ):
+            abort(403)
+
+        if not token or not backend.ANTHROPIC_API_KEY:
+            abort(503)
+
+        update = request.get_json(silent=True)
+
+        if not isinstance(update, dict) or type(
+            update.get("update_id")
+        ) is not int:
+            abort(400)
+
+        if not busy.acquire(blocking=False):
+            return "", 503
+
+        try:
+            worker = Worker(backend, token)
+
+            try:
+                if worker.claim(update["update_id"]):
+                    worker.handle(update)
+            finally:
+                worker.http.close()
+                worker.ai.close()
+
+            return "", 200
+
+        except Exception as exc:
+            LOG.warning(
+                "Webhook processing failed: %s",
+                type(exc).__name__
+            )
+            return "", 503
+
+        finally:
+            busy.release()
