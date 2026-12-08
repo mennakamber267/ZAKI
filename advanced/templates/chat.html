@@ -1230,48 +1230,21 @@
                  class="prompt-starters"
                  {% if messages %}hidden{% endif %}>
 
-                <button type="button"
-                        data-prompt="Help me understand a difficult topic.">
-
-                    {{ icon('book') }}
-
-                    <span><span data-i18n="explain_topic">{{ t["explain_topic"] }}</span></span>
-
-                </button>
-
-                <button type="button"
-                        data-prompt="Help me brainstorm creative ideas.">
-
-                    {{ icon('sparkles') }}
-
-                    <span><span data-i18n="brainstorm_ideas">{{ t["brainstorm_ideas"] }}</span></span>
-
-                </button>
-
-                <button type="button"
-                        data-prompt="Help me write and improve a piece of text.">
-
-                    {{ icon('edit') }}
-
-                    <span><span data-i18n="write_something">{{ t["write_something"] }}</span></span>
-
-                </button>
-
-                <button type="button"
-                        data-prompt="Help me solve a programming problem.">
-
-                    {{ icon('code') }}
-
-                    <span><span data-i18n="help_with_code">{{ t["help_with_code"] }}</span></span>
-
-                </button>
+                {% set starter_mode = selected_mode if selected_mode in ['general','study','coding','writing','creative','research','language'] else 'general' %}
+                {% for number in range(1, 4) %}
+                    {% set key = 'starter_' ~ starter_mode ~ '_' ~ number %}
+                    <button type="button" data-prompt="{{ t[key] }}" data-prompt-key="{{ key }}">
+                        {{ icon('sparkles') }}
+                        <span data-i18n="{{ key }}">{{ t[key] }}</span>
+                    </button>
+                {% endfor %}
 
             </div>
 
 
             <!-- Disclaimer -->
 
-            <div class="composer-disclaimer"><span data-i18n="disclaimer">{{ t["disclaimer"] }}</span><a href="{{ url_for('privacy') }}"
+            <div class="composer-disclaimer"><span data-i18n="disclaimer">{{ t["disclaimer"] }}</span> <a href="{{ url_for('privacy') }}"
                    target="_blank"
                    rel="noopener noreferrer"><span data-i18n="privacy">{{ t["privacy"] }}</span></a>
 
@@ -2201,7 +2174,7 @@
 {% block scripts %}
 
 
-<script src="{{ url_for('static', filename='chat.js') }}?v=14" defer></script>
+<script src="{{ url_for('static', filename='chat.js') }}?v=15-localization" defer></script>
 <script>
 (() => {
     const local = {{ chat_local | tojson }};
