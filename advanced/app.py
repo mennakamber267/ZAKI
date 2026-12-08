@@ -7,6 +7,7 @@ import base64
 import hashlib
 import secrets
 import functools
+from authlib.integrations.flask_client import OAuth
 
 import anthropic
 import requests
@@ -45,6 +46,18 @@ from translations import (
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
+# Google Authentication
+oauth = OAuth(app)
+
+oauth.register(
+    name="google",
+    client_id=os.getenv("GOOGLE_CLIENT_ID"),
+    client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
+    server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+    client_kwargs={
+        "scope": "openid email profile"
+    }
+)
 
 app.config.update(
     SESSION_COOKIE_NAME="zaki_v3_session",
@@ -497,6 +510,104 @@ def index():
     return redirect(
         url_for("chat" if session.get("user_id") else "login")
     )
+# Google Login
+@app.get("/auth/google")
+def google_login():
+    return oauth.google.authorize_redirect(
+        "https://zakichats.com/auth/google/callback",
+        prompt="select_account"
+    )
+@app.get("/auth/google/callback")
+def google_callback():
+    try:
+        token = oauth.google.authorize_access_token()
+        info = token.get("userinfo")
+
+        if not info or info.get("email_verified") is not True:
+            flash("Google email verification failed.")
+            return redirect(url_for("login"))
+
+        email = info.get("email", "").strip().lower()
+        google_sub = info.get("sub")
+
+        if not google_sub or not EMAIL_RE.fullmatch(email):
+            flash("Invalid Google account.")
+            return redirect(url_for("login"))
+
+        eid = lookup(email)
+
+        with database_transaction() as db:
+            user = db.execute(
+                """
+                SELECT id, auth_version,
+                       onboarding_completed,
+                       preferred_language,
+                       preferred_theme
+                FROM zaki3_users
+                WHERE google_sub = %s
+                """,
+                (google_sub,)
+            ).fetchone()
+
+            if not user:
+                existing = db.execute(
+                    """
+                    SELECT id FROM zaki3_users
+                    WHERE email_lookup = %s
+                    """,
+                    (eid,)
+                ).fetchone()
+
+                if existing:
+                    flash(
+                        "Account already exists. "
+                        "Please use your existing login method."
+                    )
+                    return redirect(url_for("login", mode="login"))
+
+                user = db.execute(
+                    """
+                    INSERT INTO zaki3_users (
+                        email_lookup,
+                        email_cipher,
+                        google_sub,
+                        preferred_language,
+                        preferred_theme
+                    )
+                    VALUES (%s, %s, %s, %s, %s)
+                    RETURNING id, auth_version,
+                              onboarding_completed,
+                              preferred_language,
+                              preferred_theme
+                    """,
+                    (
+                        eid,
+                        encrypt(email, "email:" + eid),
+                        google_sub,
+                        session.get("lang", "en"),
+                        session.get("theme", "auto")
+                    )
+                ).fetchone()
+
+        session.clear()
+
+        session.update(
+            user_id=user["id"],
+            auth_version=user["auth_version"],
+            lang=normalize_language(
+                user["preferred_language"]
+            ),
+            theme=user["preferred_theme"]
+        )
+
+        if not user["onboarding_completed"]:
+            return redirect(url_for("onboarding"))
+
+        return redirect(url_for("chat"))
+
+    except Exception:
+        flash("Google sign-in failed. Please try again.")
+        return redirect(url_for("login"))
 
 
 @app.route("/login", methods=["GET", "POST"])
