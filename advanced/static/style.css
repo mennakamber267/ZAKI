@@ -5032,3 +5032,53 @@ html[dir="rtl"] .code-block-header {
 /* ==================================================
    END OF FUNCTIONALITY & LAYOUT FIX V11
    ================================================== */
+
+/* ZAKI AI — Response layout correction */
+
+.chat-main,
+.chat-scroll,
+.chat-content,
+.messages,
+.message,
+.message-bubble {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.message-bubble {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.message-bubble table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.message-bubble pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.message-bubble img {
+    max-width: 100%;
+    height: auto;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+button svg,
+button .icon {
+    pointer-events: none;
+}
+
+@media (min-width: 769px) {
+    .sidebar-overlay {
+        display: none !important;
+        pointer-events: none !important;
+    }
+}
