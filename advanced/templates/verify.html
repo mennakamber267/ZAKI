@@ -1,27 +1,361 @@
 
 {% extends "base.html" %}
 
-{% block title %}Verify your email — ZAKI AI{% endblock %}
+{% block title %}
+{{ t.reset_password if mode == 'reset' else t.verify_email }} — {{ t.brand_name }}
+{% endblock %}
 
-{% block body_class %}auth-body verification-body{% endblock %}
+{% block body_class %}
+auth-body verification-body
+{% endblock %}
+
+
+{% block head %}
+
+{{ super() }}
+
+<style>
+
+    /* ================================================
+       ZAKI AI — VERIFICATION PAGE
+       ================================================ */
+
+    .verification-body .auth-layout {
+        isolation: isolate;
+    }
+
+    .verification-body .auth-background,
+    .verification-ring,
+    .verification-emblem {
+        pointer-events: none;
+    }
+
+    .verification-body .auth-header,
+    .verification-body .auth-main,
+    .verification-body .auth-footer {
+        position: relative;
+        z-index: 1;
+    }
+
+    .verification-card {
+        min-width: 0;
+        animation: verificationEntrance .45s ease both;
+    }
+
+    @keyframes verificationEntrance {
+
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    }
+
+    .verification-card h1,
+    .verification-card p,
+    .verification-card small,
+    .verification-email {
+        overflow-wrap: anywhere;
+    }
+
+
+    /* Verification code inputs */
+
+    .verification-card .otp-inputs {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: clamp(5px, 1.8vw, 12px);
+        width: 100%;
+        direction: ltr;
+    }
+
+    .verification-card .otp-input {
+        width: 100%;
+        min-width: 0;
+        height: clamp(44px, 12vw, 60px);
+        padding: 0;
+        text-align: center;
+        font-size: clamp(20px, 5vw, 28px);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        transition:
+            border-color .2s ease,
+            box-shadow .2s ease,
+            background-color .2s ease;
+    }
+
+    .verification-card .otp-input:focus {
+        border-color: #b79b66;
+        box-shadow: 0 0 0 3px rgba(183, 155, 102, .15);
+        outline: none;
+    }
+
+    .verification-card .otp-input.has-value {
+        border-color: #b79b66;
+    }
+
+    .verification-card .otp-inputs.code-complete
+    .otp-input {
+        border-color: #70977a;
+    }
+
+    .verification-email {
+        max-width: 100%;
+    }
+
+    .verification-email bdi {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .verification-card .field-feedback {
+        display: block;
+        min-height: 18px;
+        margin-top: 6px;
+    }
+
+    .verification-card .feedback-success {
+        color: #588b68;
+    }
+
+    .verification-card .feedback-error {
+        color: #c36b62;
+    }
+
+
+    /* Loading state */
+
+    .verification-card button[aria-busy="true"] {
+        cursor: wait;
+        opacity: .75;
+    }
+
+    .verification-spinner {
+        flex-shrink: 0;
+        width: 17px;
+        height: 17px;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+        animation: verificationSpin .75s linear infinite;
+    }
+
+    .verification-card [hidden] {
+        display: none !important;
+    }
+
+    @keyframes verificationSpin {
+
+        to {
+            transform: rotate(360deg);
+        }
+
+    }
+
+
+    /* Resend section */
+
+    .verification-card .resend-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .resend-countdown {
+        direction: ltr;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+
+    /* Accessibility */
+
+    .verification-card a:focus-visible,
+    .verification-card button:focus-visible {
+        outline: 2px solid #b79b66;
+        outline-offset: 4px;
+    }
+
+    .verification-card input[data-password-field] {
+        direction: ltr;
+    }
+
+    [dir="rtl"] .verification-card .back-arrow,
+    [dir="rtl"] .verification-card .direction-arrow {
+        transform: scaleX(-1);
+    }
+
+    @media (max-width: 600px) {
+
+        .verification-card {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .verification-card input {
+            font-size: 16px;
+        }
+
+        .verification-card .otp-input {
+            font-size: 22px;
+        }
+
+        .verification-body .auth-header-actions {
+            flex-wrap: wrap;
+        }
+
+        .verification-body .auth-footer {
+            flex-wrap: wrap;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .verification-card,
+        .verification-ring,
+        .verification-emblem,
+        .verification-body .ambient-orb {
+            animation: none !important;
+        }
+
+        .verification-card *,
+        .verification-card *::before,
+        .verification-card *::after {
+            transition-duration: .01ms !important;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
 
 {% block content %}
 
-{% macro icon(name) %}
-<svg class="icon" aria-hidden="true">
+
+{# ================================================
+   REUSABLE COMPONENTS
+   ================================================ #}
+
+{% macro icon(name, extra='') %}
+
+<svg class="icon {{ extra }}"
+     aria-hidden="true"
+     focusable="false">
+
     <use href="#icon-{{ name }}"></use>
+
 </svg>
+
 {% endmacro %}
 
+
+{% macro translated(key) %}
+
+<span data-i18n="{{ key }}">
+    {{ t.get(key, '') }}
+</span>
+
+{% endmacro %}
+
+
+{% macro password_field(id, name, key) %}
+
+<div class="form-field">
+
+    <label for="{{ id }}">
+
+        {{ translated(key) }}
+
+    </label>
+
+    <div class="input-wrapper">
+
+        {{ icon('lock') }}
+
+        <input type="password"
+               id="{{ id }}"
+               name="{{ name }}"
+               data-password-field
+               dir="ltr"
+               autocomplete="new-password"
+               placeholder="{{ t.get(key, '') }}"
+               data-i18n-placeholder="{{ key }}"
+               minlength="12"
+               maxlength="128"
+
+               {% if name == 'confirm_password' %}
+               aria-describedby="passwordFeedback"
+               {% else %}
+               aria-describedby="passwordRequirement"
+               {% endif %}
+
+               required>
+
+        <button type="button"
+                class="password-toggle"
+                data-toggle-password="{{ id }}"
+                aria-controls="{{ id }}"
+                aria-label="{{ t.password_toggle }}"
+                data-i18n-aria="password_toggle"
+                aria-pressed="false">
+
+            {{ icon('eye') }}
+
+        </button>
+
+    </div>
+
+    {% if name == 'password' %}
+
+    <small id="passwordRequirement"
+           data-i18n="password_min">
+
+        {{ t.password_min }}
+
+    </small>
+
+    {% else %}
+
+    <small id="passwordFeedback"
+           class="field-feedback"
+           aria-live="polite">
+
+    </small>
+
+    {% endif %}
+
+</div>
+
+{% endmacro %}
+
+
+{# ================================================
+   MAIN PAGE
+   ================================================ #}
+
 <div class="auth-layout">
+
 
     <!-- Animated background -->
 
     <div class="auth-background" aria-hidden="true">
 
         <div class="ambient-orb orb-one"></div>
+
         <div class="ambient-orb orb-two"></div>
+
         <div class="ambient-orb orb-three"></div>
+
         <div class="background-grid"></div>
 
     </div>
@@ -34,28 +368,33 @@
         <a class="brand"
            href="{{ url_for('login', mode='welcome') }}">
 
-            <img
-                src="{{ url_for('static', filename='logo.svg') }}"
-                alt="ZAKI AI"
-                class="brand-logo">
+            <img src="{{ url_for('static', filename='logo.svg') }}"
+                 alt=""
+                 class="brand-logo">
 
-            <span>ZAKI AI</span>
+            {{ translated('brand_name') }}
 
         </a>
 
+
         <div class="auth-header-actions">
+
+
+            <!-- Website language -->
 
             <div class="header-select">
 
                 {{ icon('globe') }}
 
                 <select data-language-select
-                        aria-label="Language">
+                        aria-label="{{ t.language }}"
+                        data-i18n-aria="language">
 
                     {% for code, label in languages.items() %}
 
                     <option value="{{ code }}"
-                        {% if lang == code %}selected{% endif %}>
+                            lang="{{ code }}"
+                            {% if lang == code %}selected{% endif %}>
 
                         {{ label }}
 
@@ -67,26 +406,39 @@
 
             </div>
 
+
+            <!-- Appearance selector -->
+
             <div class="header-select">
 
                 {{ icon('sun') }}
 
                 <select data-theme-select
-                        aria-label="Appearance">
+                        aria-label="{{ t.appearance }}"
+                        data-i18n-aria="appearance">
 
                     <option value="auto"
-                        {% if theme == 'auto' %}selected{% endif %}>
-                        System
+                            data-i18n="auto"
+                            {% if theme == 'auto' %}selected{% endif %}>
+
+                        {{ t.auto }}
+
                     </option>
 
                     <option value="light"
-                        {% if theme == 'light' %}selected{% endif %}>
-                        Light
+                            data-i18n="light"
+                            {% if theme == 'light' %}selected{% endif %}>
+
+                        {{ t.light }}
+
                     </option>
 
                     <option value="dark"
-                        {% if theme == 'dark' %}selected{% endif %}>
-                        Dark
+                            data-i18n="dark"
+                            {% if theme == 'dark' %}selected{% endif %}>
+
+                        {{ t.dark }}
+
                     </option>
 
                 </select>
@@ -98,25 +450,31 @@
     </header>
 
 
-    <!-- Verification page -->
+    <!-- Main verification card -->
 
     <main class="auth-main">
 
-        <section class="auth-card verification-card">
+        <section class="auth-card verification-card"
+                 aria-labelledby="verificationTitle">
+
+
+            <!-- Back navigation -->
 
             <a href="{{ url_for('login', mode=mode) }}"
                class="back-link">
 
-                <span class="back-arrow">←</span>
+                <span class="back-arrow"
+                      aria-hidden="true">←</span>
 
-                Back
+                {{ translated('back') }}
 
             </a>
 
 
-            <!-- Verification illustration -->
+            <!-- Animated verification emblem -->
 
-            <div class="verification-emblem">
+            <div class="verification-emblem"
+                 aria-hidden="true">
 
                 <div class="verification-ring ring-one"></div>
 
@@ -137,47 +495,70 @@
             </div>
 
 
-            <!-- Page heading -->
+            <!-- Mode-specific heading -->
 
             <div class="auth-card-heading">
 
                 {% if mode == 'signup' %}
 
                     <div class="auth-step">
-                        ACCOUNT VERIFICATION
+
+                        {{ translated('account_verification') }}
+
                     </div>
 
-                    <h1>Verify your email.</h1>
+                    <h1 id="verificationTitle">
+
+                        {{ translated('verify_email') }}
+
+                    </h1>
 
                     <p>
-                        You're one step closer to your
-                        personal AI workspace.
+
+                        {{ translated('signup_verify_intro') }}
+
                     </p>
+
 
                 {% elif mode == 'reset' %}
 
                     <div class="auth-step">
-                        ACCOUNT RECOVERY
+
+                        {{ translated('account_recovery') }}
+
                     </div>
 
-                    <h1>Reset your password.</h1>
+                    <h1 id="verificationTitle">
+
+                        {{ translated('reset_password') }}
+
+                    </h1>
 
                     <p>
-                        Verify your identity and choose
-                        a new password.
+
+                        {{ translated('reset_verify_intro') }}
+
                     </p>
+
 
                 {% else %}
 
                     <div class="auth-step">
-                        SECURE SIGN IN
+
+                        {{ translated('secure_signin') }}
+
                     </div>
 
-                    <h1>Check your inbox.</h1>
+                    <h1 id="verificationTitle">
+
+                        {{ translated('check_inbox') }}
+
+                    </h1>
 
                     <p>
-                        Enter the verification code
-                        to securely access your account.
+
+                        {{ translated('login_verify_intro') }}
+
                     </p>
 
                 {% endif %}
@@ -185,19 +566,25 @@
             </div>
 
 
-            <!-- Masked email -->
+            <!-- Masked email address -->
 
-            {% set email_parts = email.split('@') %}
+            {% set email_parts = (email or '').split('@') %}
+
+            {% if email_parts | length == 2 %}
 
             <div class="verification-email">
 
                 {{ icon('mail') }}
 
-                <span>
-                    {{ email_parts[0][:1] }}***@{{ email_parts[-1] }}
-                </span>
+                <bdi dir="ltr">
+
+                    {{ email_parts[0][:1] }}***@{{ email_parts[1] }}
+
+                </bdi>
 
             </div>
+
+            {% endif %}
 
 
             <!-- Verification form -->
@@ -205,8 +592,7 @@
             <form method="POST"
                   action="{{ url_for('verify') }}"
                   id="verificationForm"
-                  class="auth-form verification-form"
-                  data-single-submit>
+                  class="auth-form verification-form">
 
                 <input type="hidden"
                        name="csrf"
@@ -214,189 +600,142 @@
 
                 <input type="hidden"
                        name="code"
-                       id="completeCode">
+                       id="completeCode"
+                       value="">
 
+
+                <!-- Six-digit verification code -->
 
                 <div class="form-field">
 
                     <label id="codeLabel"
                            class="verification-label">
 
-                        Enter your 6-digit code
+                        {{ translated('six_digits') }}
 
                     </label>
 
-
-                    <!-- Individual code inputs -->
 
                     <div class="otp-inputs"
                          id="otpInputs"
                          role="group"
                          aria-labelledby="codeLabel"
+                         aria-describedby="codeFeedback"
                          dir="ltr">
 
                         {% for number in range(1, 7) %}
 
                         <input type="text"
+                               id="otpDigit{{ number }}"
                                class="otp-input"
                                inputmode="numeric"
-                               pattern="[0-9]"
-                               maxlength="1"
-                               aria-label="Digit {{ number }}"
                                autocomplete="{{ 'one-time-code' if number == 1 else 'off' }}"
+                               autocapitalize="off"
+                               autocorrect="off"
+                               spellcheck="false"
+                               maxlength="{{ 6 if number == 1 else 1 }}"
+                               pattern="[0-9]"
+                               data-digit="{{ number }}"
+                               aria-label="{{ t.digit }} {{ number }}"
                                required>
 
                         {% endfor %}
 
                     </div>
 
+
                     <small id="codeFeedback"
                            class="field-feedback"
                            aria-live="polite">
+
                     </small>
 
                 </div>
 
 
-                <!-- Password recovery fields -->
+                <!-- Password reset fields -->
 
                 {% if mode == 'reset' %}
 
-                <div class="auth-divider"></div>
+                    <div class="auth-divider"
+                         aria-hidden="true"></div>
 
-                <div class="form-field">
+                    {{ password_field(
+                        'newPassword',
+                        'password',
+                        'new_password'
+                    ) }}
 
-                    <label for="newPassword">
-                        New password
-                    </label>
-
-                    <div class="input-wrapper">
-
-                        {{ icon('lock') }}
-
-                        <input type="password"
-                               id="newPassword"
-                               name="password"
-                               autocomplete="new-password"
-                               placeholder="Enter a new password"
-                               minlength="12"
-                               maxlength="128"
-                               required>
-
-                        <button type="button"
-                                class="password-toggle"
-                                data-toggle-password="newPassword"
-                                aria-label="Show or hide password"
-                                aria-pressed="false">
-
-                            {{ icon('eye') }}
-
-                        </button>
-
-                    </div>
-
-                    <small>
-                        Use at least 12 characters.
-                    </small>
-
-                </div>
-
-
-                <div class="form-field">
-
-                    <label for="confirmPassword">
-                        Confirm new password
-                    </label>
-
-                    <div class="input-wrapper">
-
-                        {{ icon('lock') }}
-
-                        <input type="password"
-                               id="confirmPassword"
-                               name="confirm_password"
-                               autocomplete="new-password"
-                               placeholder="Repeat your new password"
-                               minlength="12"
-                               maxlength="128"
-                               required>
-
-                        <button type="button"
-                                class="password-toggle"
-                                data-toggle-password="confirmPassword"
-                                aria-label="Show or hide password"
-                                aria-pressed="false">
-
-                            {{ icon('eye') }}
-
-                        </button>
-
-                    </div>
-
-                    <small id="passwordFeedback"
-                           class="field-feedback"
-                           aria-live="polite">
-                    </small>
-
-                </div>
+                    {{ password_field(
+                        'confirmPassword',
+                        'confirm_password',
+                        'confirm_password'
+                    ) }}
 
                 {% endif %}
 
 
-                <!-- Verify button -->
+                <!-- Verification submit button -->
 
                 <button type="submit"
-                        class="primary-button full-width"
                         id="verifyButton"
+                        class="primary-button full-width"
                         disabled>
 
-                    <span>
+                    {% if mode == 'reset' %}
 
-                        {% if mode == 'reset' %}
+                        {{ translated('reset_password') }}
 
-                            Reset password
+                    {% else %}
 
-                        {% else %}
+                        {{ translated('verify') }}
 
-                            Verify and continue
+                    {% endif %}
 
-                        {% endif %}
+                    <span id="verifyArrow">
+
+                        {{ icon('arrow-right', 'direction-arrow') }}
 
                     </span>
 
-                    {{ icon('arrow-right') }}
+                    <span id="verifySpinner"
+                          class="verification-spinner"
+                          aria-hidden="true"
+                          hidden></span>
 
                 </button>
 
             </form>
 
 
-            <!-- Code expiration notice -->
+            <!-- Expiration information -->
 
             <div class="verification-expiry">
 
                 {{ icon('clock') }}
 
-                <span>
-                    Verification codes expire after 5 minutes.
-                </span>
+                {{ translated('expires_five') }}
 
             </div>
 
 
-            <div class="auth-divider"></div>
+            <div class="auth-divider"
+                 aria-hidden="true"></div>
 
 
-            <!-- Resend code -->
+            <!-- Resend verification code -->
 
             <div class="resend-section">
 
-                <p>Didn't receive the email?</p>
+                <p>
+
+                    {{ translated('no_email') }}
+
+                </p>
 
                 <form method="POST"
                       action="{{ url_for('resend_code') }}"
-                      id="resendForm"
-                      data-single-submit>
+                      id="resendForm">
 
                     <input type="hidden"
                            name="csrf"
@@ -404,46 +743,57 @@
 
                     <button type="submit"
                             class="text-button resend-button"
-                            id="resendButton"
-                            disabled>
+                            id="resendButton">
 
-                        {{ icon('refresh') }}
+                        <span id="resendIcon">
 
-                        <span id="resendText">
-                            Resend code in 00:60
+                            {{ icon('refresh') }}
+
                         </span>
+
+                        <span id="resendSpinner"
+                              class="verification-spinner"
+                              aria-hidden="true"
+                              hidden></span>
+
+                        {{ translated('resend_code') }}
+
+                        <span id="resendCountdown"
+                              class="resend-countdown"
+                              dir="ltr"
+                              aria-hidden="true"
+                              hidden></span>
 
                     </button>
 
                 </form>
 
                 <small>
-                    Check your spam or junk folder too.
+
+                    {{ translated('spam_folder') }}
+
                 </small>
 
             </div>
 
 
-            <!-- Change email -->
+            <!-- Change email address -->
 
             <a href="{{ url_for('login', mode=mode) }}"
                class="change-email-link">
 
-                Use a different email address
+                {{ translated('different_email') }}
 
             </a>
 
 
-            <!-- Security note -->
+            <!-- Security information -->
 
             <div class="security-note">
 
                 {{ icon('shield') }}
 
-                <span>
-                    Never share your verification code
-                    with anyone.
-                </span>
+                {{ translated('never_share') }}
 
             </div>
 
@@ -457,18 +807,23 @@
     <footer class="auth-footer">
 
         <div class="footer-brand">
-            ZAKI AI
+
+            {{ translated('brand_name') }}
+
         </div>
 
         <div class="footer-links">
 
             <a href="{{ url_for('privacy') }}">
-                Privacy Policy
+
+                {{ translated('privacy_policy') }}
+
             </a>
 
-            <span class="footer-dot">·</span>
+            <span class="footer-dot"
+                  aria-hidden="true">·</span>
 
-            <span>Designed around you.</span>
+            {{ translated('designed_around_you') }}
 
         </div>
 
@@ -481,89 +836,259 @@
 
 {% block scripts %}
 
+{{ super() }}
+
 <script>
 
 (() => {
 
     "use strict";
 
+
+    // ================================================
+    // PAGE REFERENCES
+    // ================================================
+
+    const $ = id => document.getElementById(id);
+
+    const form = $("verificationForm");
+
     const inputs = Array.from(
         document.querySelectorAll(".otp-input")
     );
 
-    const form = document.getElementById(
-        "verificationForm"
-    );
+    const otpGroup = $("otpInputs");
 
-    const completeCode = document.getElementById(
-        "completeCode"
-    );
+    const completeCode = $("completeCode");
 
-    const verifyButton = document.getElementById(
-        "verifyButton"
-    );
+    const verifyButton = $("verifyButton");
 
-    const codeFeedback = document.getElementById(
-        "codeFeedback"
-    );
+    const verifySpinner = $("verifySpinner");
 
-    const password = document.getElementById(
-        "newPassword"
-    );
+    const verifyArrow = $("verifyArrow");
 
-    const confirmPassword = document.getElementById(
-        "confirmPassword"
-    );
+    const codeFeedback = $("codeFeedback");
 
-    const passwordFeedback = document.getElementById(
-        "passwordFeedback"
-    );
+    const password = $("newPassword");
+
+    const confirmPassword = $("confirmPassword");
+
+    const passwordFeedback = $("passwordFeedback");
+
+    const resendForm = $("resendForm");
+
+    const resendButton = $("resendButton");
+
+    const resendCountdown = $("resendCountdown");
+
+    const resendSpinner = $("resendSpinner");
+
+    const resendIcon = $("resendIcon");
+
+    const initialTranslations = {{ t | tojson }};
+
+    const pageMode = {{ mode | tojson }};
+
+    const serverResendRemaining =
+        {{ resend_remaining | default(none) | tojson }};
 
 
-    // Normalize Arabic and Persian digits.
+    if (
+        !form ||
+        !completeCode ||
+        !verifyButton ||
+        inputs.length !== 6
+    ) {
+        return;
+    }
 
-    function normalizeDigits(value) {
 
-        return String(value)
+    let busy = false;
 
-            .replace(/[٠-٩]/g, digit =>
-                String(digit.charCodeAt(0) - 1632)
-            )
+    let countdownTimer = null;
 
-            .replace(/[۰-۹]/g, digit =>
-                String(digit.charCodeAt(0) - 1776)
-            )
+    let deadline = 0;
 
-            .replace(/[^0-9]/g, "");
+
+    // ================================================
+    // TRANSLATION HELPER
+    // ================================================
+
+    function tr(key) {
+
+        return (
+            window.ZAKI?.translations?.[key] ??
+            initialTranslations[key] ??
+            ""
+        );
 
     }
 
 
-    // Combine the six digits.
+    // ================================================
+    // INTERNATIONAL DIGIT NORMALIZATION
+    //
+    // Supports Latin, Arabic, Persian, Hindi
+    // and full-width East Asian digits.
+    // ================================================
+
+    function normalizeDigits(value) {
+
+        const zeroPoints = [
+
+            0x0030, // Latin
+            0x0660, // Arabic
+            0x06F0, // Persian / Urdu
+            0x0966, // Devanagari
+            0xFF10  // Full-width digits
+
+        ];
+
+        let result = "";
+
+        for (const char of String(value || "")) {
+
+            const point = char.codePointAt(0);
+
+            for (const zero of zeroPoints) {
+
+                if (
+                    point >= zero &&
+                    point <= zero + 9
+                ) {
+
+                    result += String(point - zero);
+
+                    break;
+
+                }
+
+            }
+
+        }
+
+        return result;
+
+    }
+
+
+    // ================================================
+    // PASSWORD CONFIRMATION
+    // ================================================
+
+    function validatePasswords() {
+
+        if (!password || !confirmPassword) {
+            return true;
+        }
+
+        const confirmationEntered =
+            confirmPassword.value.length > 0;
+
+        const matches =
+            confirmationEntered &&
+            password.value === confirmPassword.value;
+
+        confirmPassword.setCustomValidity(
+
+            !confirmationEntered || matches
+
+                ? ""
+
+                : tr("passwords_not_match")
+
+        );
+
+        if (passwordFeedback) {
+
+            passwordFeedback.textContent =
+
+                !confirmationEntered
+
+                    ? ""
+
+                    : matches
+
+                        ? tr("passwords_match")
+
+                        : tr("passwords_not_match");
+
+            passwordFeedback.classList.toggle(
+                "feedback-success",
+                matches
+            );
+
+            passwordFeedback.classList.toggle(
+                "feedback-error",
+                confirmationEntered && !matches
+            );
+
+        }
+
+        if (confirmationEntered) {
+
+            confirmPassword.setAttribute(
+                "aria-invalid",
+                String(!matches)
+            );
+
+        } else {
+
+            confirmPassword.removeAttribute(
+                "aria-invalid"
+            );
+
+        }
+
+        return (
+
+            matches &&
+            password.value.length >= 12 &&
+            password.value.length <= 128
+
+        );
+
+    }
+
+
+    // ================================================
+    // VERIFICATION CODE STATE
+    // ================================================
 
     function updateCode() {
 
-        const code = inputs.map(
-            input => input.value
-        ).join("");
+        const digits = inputs.map(input => {
 
-        completeCode.value = code;
+            const value = normalizeDigits(
+                input.value
+            ).slice(0, 1);
 
-        const valid = /^[0-9]{6}$/.test(code);
-
-        verifyButton.disabled = !valid;
-
-        inputs.forEach(input => {
+            input.value = value;
 
             input.classList.toggle(
                 "has-value",
-                input.value !== ""
+                value !== ""
             );
+
+            return value;
 
         });
 
+        const valid = digits.every(
+            digit => /^[0-9]$/.test(digit)
+        );
+
+        completeCode.value = digits.join("");
+
+        otpGroup.classList.toggle(
+            "code-complete",
+            valid
+        );
+
         codeFeedback.textContent = valid
-            ? "Code ready to verify."
+
+            ? tr("code_ready")
+
             : "";
 
         codeFeedback.classList.toggle(
@@ -571,52 +1096,108 @@
             valid
         );
 
+        const passwordsValid = validatePasswords();
+
+        verifyButton.disabled =
+
+            busy ||
+            !valid ||
+            !passwordsValid;
+
+        return valid;
+
     }
 
 
-    // Distribute a pasted or autofilled code.
+    // ================================================
+    // FOCUS MANAGEMENT
+    // ================================================
+
+    function focusDigit(index) {
+
+        const input = inputs[index];
+
+        if (!input) {
+            return;
+        }
+
+        input.focus({
+            preventScroll: true
+        });
+
+        input.select();
+
+    }
+
+
+    // ================================================
+    // FULL CODE PASTE AND AUTOFILL
+    // ================================================
 
     function distributeCode(value, start = 0) {
 
         const digits = normalizeDigits(value);
 
-        if (!digits) return;
+        if (!digits) {
+            return;
+        }
 
-        if (digits.length === 6) {
+        if (digits.length >= 6) {
+
             start = 0;
+
+            inputs.forEach(input => {
+
+                input.value = "";
+
+            });
+
         }
 
         const available = inputs.length - start;
 
-        const selected = digits.slice(0, available);
-
-        selected.split("").forEach((digit, index) => {
-
-            inputs[start + index].value = digit;
-
-        });
-
-        const next = Math.min(
-            start + selected.length,
-            inputs.length - 1
+        const selected = digits.slice(
+            0,
+            available
         );
 
-        inputs[next].focus();
+        Array.from(selected).forEach(
+            (digit, index) => {
 
-        inputs[next].select();
+                inputs[start + index].value = digit;
+
+            }
+        );
+
+        const next = Math.min(
+
+            start + selected.length,
+
+            inputs.length - 1
+
+        );
 
         updateCode();
+
+        focusDigit(next);
 
     }
 
 
-    // Input behavior.
+    // ================================================
+    // INTERACTIVE OTP INPUTS
+    // ================================================
 
     inputs.forEach((input, index) => {
 
+
+        // Typing and mobile code autofill.
+
         input.addEventListener("input", () => {
 
-            const digits = normalizeDigits(input.value);
+            const digits = normalizeDigits(
+                input.value
+            );
 
             if (digits.length > 1) {
 
@@ -628,30 +1209,37 @@
 
             input.value = digits;
 
-            if (digits && index < inputs.length - 1) {
+            updateCode();
 
-                inputs[index + 1].focus();
+            if (
+                digits &&
+                index < inputs.length - 1
+            ) {
 
-                inputs[index + 1].select();
+                focusDigit(index + 1);
 
             }
-
-            updateCode();
 
         });
 
 
-        // Paste a full verification code.
+        // Paste the complete verification code.
 
         input.addEventListener("paste", event => {
 
+            if (!event.clipboardData) {
+                return;
+            }
+
             event.preventDefault();
 
-            const pasted = event.clipboardData.getData(
-                "text"
-            );
+            distributeCode(
 
-            distributeCode(pasted, index);
+                event.clipboardData.getData("text"),
+
+                index
+
+            );
 
         });
 
@@ -661,49 +1249,67 @@
         input.addEventListener("keydown", event => {
 
             if (
-                event.key === "Backspace"
-                && !input.value
-                && index > 0
+
+                event.key === "Backspace" &&
+                !input.value &&
+                index > 0
+
             ) {
 
                 event.preventDefault();
 
                 inputs[index - 1].value = "";
 
-                inputs[index - 1].focus();
+                focusDigit(index - 1);
 
                 updateCode();
 
-            }
-
-            if (
-                event.key === "ArrowLeft"
-                && index > 0
-            ) {
-
-                event.preventDefault();
-
-                inputs[index - 1].focus();
-
-                inputs[index - 1].select();
+                return;
 
             }
 
             if (
-                event.key === "ArrowRight"
-                && index < inputs.length - 1
+                event.key === "ArrowLeft" &&
+                index > 0
             ) {
 
                 event.preventDefault();
 
-                inputs[index + 1].focus();
+                focusDigit(index - 1);
 
-                inputs[index + 1].select();
+            }
+
+            if (
+                event.key === "ArrowRight" &&
+                index < inputs.length - 1
+            ) {
+
+                event.preventDefault();
+
+                focusDigit(index + 1);
+
+            }
+
+            if (event.key === "Home") {
+
+                event.preventDefault();
+
+                focusDigit(0);
+
+            }
+
+            if (event.key === "End") {
+
+                event.preventDefault();
+
+                focusDigit(inputs.length - 1);
 
             }
 
         });
 
+
+        // Select the digit for easy correction.
 
         input.addEventListener("focus", () => {
 
@@ -714,126 +1320,114 @@
     });
 
 
-    // Password confirmation.
+    // ================================================
+    // DYNAMIC PASSWORD VALIDATION
+    // ================================================
 
-    function validatePasswords() {
-
-        if (!password || !confirmPassword) {
-            return true;
-        }
-
-        const matches =
-            password.value === confirmPassword.value;
-
-        confirmPassword.setCustomValidity(
-            matches ? "" : "Passwords do not match."
-        );
-
-        if (!confirmPassword.value) {
-
-            passwordFeedback.textContent = "";
-
-            return matches;
-
-        }
-
-        passwordFeedback.textContent = matches
-            ? "Passwords match."
-            : "Passwords do not match.";
-
-        passwordFeedback.classList.toggle(
-            "feedback-success",
-            matches
-        );
-
-        passwordFeedback.classList.toggle(
-            "feedback-error",
-            !matches
-        );
-
-        return matches;
-
-    }
-
-
-    if (password && confirmPassword) {
+    if (password) {
 
         password.addEventListener(
             "input",
-            validatePasswords
+            updateCode
         );
+
+    }
+
+    if (confirmPassword) {
 
         confirmPassword.addEventListener(
             "input",
-            validatePasswords
+            updateCode
         );
 
     }
 
 
-    // Final form validation.
+    // ================================================
+    // LOADING STATE
+    // ================================================
 
-    form.addEventListener("submit", event => {
+    function setBusy(type = null) {
+
+        busy = type !== null;
+
+        const verifying = type === "verify";
+
+        const resending = type === "resend";
+
+        verifyButton.setAttribute(
+
+            "aria-busy",
+
+            String(verifying)
+
+        );
+
+        resendButton.setAttribute(
+
+            "aria-busy",
+
+            String(resending)
+
+        );
+
+        verifySpinner.hidden = !verifying;
+
+        verifyArrow.hidden = verifying;
+
+        resendSpinner.hidden = !resending;
+
+        resendIcon.hidden = resending;
 
         updateCode();
 
-        if (!/^[0-9]{6}$/.test(completeCode.value)) {
+        updateCountdown();
+
+    }
+
+
+    // ================================================
+    // FINAL VERIFICATION SUBMISSION
+    // ================================================
+
+    form.addEventListener("submit", event => {
+
+        if (busy) {
 
             event.preventDefault();
-
-            codeFeedback.textContent =
-                "Enter all six digits.";
-
-            delete form.dataset.submitting;
 
             return;
 
         }
 
-        if (!validatePasswords()) {
+        if (
+
+            !updateCode() ||
+
+            !/^[0-9]{6}$/.test(
+                completeCode.value
+            )
+
+        ) {
 
             event.preventDefault();
 
-            confirmPassword.reportValidity();
+            codeFeedback.textContent =
+                tr("all_digits");
 
-            delete form.dataset.submitting;
+            codeFeedback.classList.remove(
+                "feedback-success"
+            );
 
-        }
+            const missingIndex = inputs.findIndex(
 
-    });
+                input => !input.value
 
+            );
 
-    // Resend countdown.
-    // The server independently enforces the actual limit.
+            if (missingIndex !== -1) {
 
-    const resendButton = document.getElementById(
-        "resendButton"
-    );
-
-    const resendText = document.getElementById(
-        "resendText"
-    );
-
-    const deadline = Date.now() + 60000;
-
-    let timer = null;
-
-    function updateCountdown() {
-
-        const remaining = Math.max(
-            0,
-            Math.ceil((deadline - Date.now()) / 1000)
-        );
-
-        if (remaining === 0) {
-
-            resendButton.disabled = false;
-
-            resendText.textContent = "Resend code";
-
-            if (timer !== null) {
-
-                clearInterval(timer);
+                focusDigit(missingIndex);
 
             }
 
@@ -841,35 +1435,387 @@
 
         }
 
-        const minutes = String(
-            Math.floor(remaining / 60)
-        ).padStart(2, "0");
+        if (
+            !validatePasswords() ||
+            !form.checkValidity()
+        ) {
 
-        const seconds = String(
-            remaining % 60
-        ).padStart(2, "0");
+            event.preventDefault();
 
-        resendButton.disabled = true;
+            form.reportValidity();
 
-        resendText.textContent =
-            `Resend code in ${minutes}:${seconds}`;
+            return;
+
+        }
+
+        // The code and password fields remain enabled
+        // so their values are included in the POST.
+
+        setBusy("verify");
+
+    });
+
+
+    // ================================================
+    // RESEND COUNTDOWN
+    //
+    // The server enforces the real cooldown.
+    // A browser timer is only a visual indicator.
+    // ================================================
+
+    function getRemainingSeconds() {
+
+        return Math.max(
+
+            0,
+
+            Math.ceil(
+                (deadline - Date.now()) / 1000
+            )
+
+        );
 
     }
 
-    timer = setInterval(updateCountdown, 250);
 
-    updateCountdown();
+    function updateCountdown() {
 
-    updateCode();
+        const remaining = getRemainingSeconds();
 
-    // Focus the first input on desktop.
+        resendButton.disabled =
+
+            busy || remaining > 0;
+
+        resendCountdown.hidden =
+
+            remaining === 0;
+
+        if (remaining > 0) {
+
+            const minutes = String(
+
+                Math.floor(remaining / 60)
+
+            ).padStart(2, "0");
+
+            const seconds = String(
+
+                remaining % 60
+
+            ).padStart(2, "0");
+
+            resendCountdown.textContent =
+
+                `· ${minutes}:${seconds}`;
+
+        } else {
+
+            resendCountdown.textContent = "";
+
+        }
+
+        if (
+            remaining === 0 &&
+            countdownTimer !== null
+        ) {
+
+            clearInterval(countdownTimer);
+
+            countdownTimer = null;
+
+        }
+
+    }
+
+
+    function startCountdown(seconds) {
+
+        if (countdownTimer !== null) {
+
+            clearInterval(countdownTimer);
+
+            countdownTimer = null;
+
+        }
+
+        const safeSeconds = Math.max(
+
+            0,
+
+            Math.min(
+                60,
+                Number(seconds) || 0
+            )
+
+        );
+
+        deadline =
+
+            Date.now() + safeSeconds * 1000;
+
+        if (safeSeconds > 0) {
+
+            countdownTimer = setInterval(
+
+                updateCountdown,
+
+                250
+
+            );
+
+        }
+
+        updateCountdown();
+
+    }
+
+
+    resendForm.addEventListener("submit", event => {
+
+        if (
+
+            busy ||
+
+            getRemainingSeconds() > 0
+
+        ) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        setBusy("resend");
+
+    });
+
+
+    // ================================================
+    // DYNAMIC TRANSLATIONS
+    // ================================================
+
+    function refreshLanguage() {
+
+
+        // Translate ordinary text nodes.
+
+        document.querySelectorAll("[data-i18n]")
+            .forEach(element => {
+
+                const translation = tr(
+                    element.dataset.i18n
+                );
+
+                if (translation) {
+
+                    element.textContent =
+                        translation;
+
+                }
+
+            });
+
+
+        // Translate input placeholders.
+
+        document.querySelectorAll(
+            "[data-i18n-placeholder]"
+        ).forEach(element => {
+
+            const translation = tr(
+
+                element.dataset.i18nPlaceholder
+
+            );
+
+            if (translation) {
+
+                element.placeholder =
+                    translation;
+
+            }
+
+        });
+
+
+        // Translate accessible control names.
+
+        document.querySelectorAll(
+            "[data-i18n-aria]"
+        ).forEach(element => {
+
+            const translation = tr(
+
+                element.dataset.i18nAria
+
+            );
+
+            if (translation) {
+
+                element.setAttribute(
+
+                    "aria-label",
+
+                    translation
+
+                );
+
+            }
+
+        });
+
+
+        // Translate individual OTP digit labels.
+
+        inputs.forEach((input, index) => {
+
+            const digitLabel = tr("digit");
+
+            input.setAttribute(
+
+                "aria-label",
+
+                `${digitLabel} ${index + 1}`
+
+            );
+
+        });
+
+
+        // Translate appearance options.
+
+        document.querySelectorAll(
+            "[data-theme-select]"
+        ).forEach(select => {
+
+            Array.from(select.options)
+                .forEach(option => {
+
+                    const translation = tr(
+                        option.value
+                    );
+
+                    if (translation) {
+
+                        option.textContent =
+                            translation;
+
+                    }
+
+                });
+
+        });
+
+
+        // Update browser tab title.
+
+        const titleKey =
+
+            pageMode === "reset"
+
+                ? "reset_password"
+
+                : "verify_email";
+
+        document.title =
+
+            `${tr(titleKey)} — ${tr("brand_name")}`;
+
+
+        // Translate dynamic feedback without clearing
+        // the verification code or password fields.
+
+        updateCode();
+
+        updateCountdown();
+
+    }
+
+
+    document.addEventListener(
+
+        "zaki:settings",
+
+        refreshLanguage
+
+    );
+
+
+    // ================================================
+    // BROWSER BACK / FORWARD CACHE
+    // ================================================
+
+    window.addEventListener("pageshow", event => {
+
+        setBusy(null);
+
+        if (event.persisted) {
+
+            // Do not retain authentication secrets when
+            // restoring an old verification page.
+
+            inputs.forEach(input => {
+
+                input.value = "";
+
+            });
+
+            completeCode.value = "";
+
+            if (password) {
+
+                password.value = "";
+
+            }
+
+            if (confirmPassword) {
+
+                confirmPassword.value = "";
+
+            }
+
+            updateCode();
+
+        }
+
+        updateCountdown();
+
+    });
+
+
+    // ================================================
+    // INITIALIZATION
+    // ================================================
+
+    // Until app.py supplies the exact remaining
+    // cooldown, allow the server to enforce it.
+
+    startCountdown(
+
+        serverResendRemaining === null
+
+            ? 0
+
+            : serverResendRemaining
+
+    );
+
+    refreshLanguage();
+
+
+    // Desktop autofocus only, so mobile devices
+    // do not open their keyboard unexpectedly.
 
     if (
-        inputs.length
-        && window.matchMedia("(pointer: fine)").matches
+
+        window.matchMedia("(pointer: fine)").matches &&
+
+        !inputs.some(input => input.value)
+
     ) {
 
-        inputs[0].focus();
+        focusDigit(0);
 
     }
 
