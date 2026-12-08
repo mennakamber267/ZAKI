@@ -1,113 +1,1207 @@
 
 {% extends "base.html" %}
 
-{% block title %}Privacy | ZAKI AI{% endblock %}
+{% block title %}Privacy & Data Protection — ZAKI AI{% endblock %}
+
+{% block body_class %}privacy-body{% endblock %}
 
 {% block content %}
 
-<main class="privacy-page"
-      style="max-width:850px;margin:auto;padding:30px;line-height:1.8">
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
 
-    <a href="{{ url_for('index') }}">
-        ← Back to ZAKI AI
-    </a>
+<div class="privacy-layout">
 
-    <h1>Privacy & Data Protection</h1>
+    <!-- Background -->
 
-    <p>Your privacy matters.</p>
+    <div class="auth-background" aria-hidden="true">
+        <div class="ambient-orb orb-one"></div>
+        <div class="ambient-orb orb-two"></div>
+        <div class="background-grid"></div>
+    </div>
 
-    <h2>1. Information we collect</h2>
 
-    <p>
-        ZAKI AI processes account information,
-        conversations, uploaded attachments,
-        preferences and service usage information
-        to provide its features.
-    </p>
+    <!-- Header -->
 
-    <h2>2. Account security</h2>
+    <header class="auth-header">
 
-    <p>
-        Passwords are stored using password hashing.
-        Email verification codes help protect accounts.
-        Selected account information and saved
-        conversations are encrypted before being
-        stored in the database.
-    </p>
+        <a href="{{ url_for('index') }}"
+           class="brand">
 
-    <h2>3. Artificial intelligence services</h2>
+            <img src="{{ url_for('static', filename='logo.svg') }}"
+                 alt="ZAKI AI"
+                 class="brand-logo">
 
-    <p>
-        Depending on the features you use, your
-        requests and attachments may be processed
-        by third-party service providers, including
-        Anthropic, OpenAI and Tavily.
-    </p>
+            <span>ZAKI AI</span>
 
-    <h2>4. Infrastructure providers</h2>
+        </a>
 
-    <p>
-        ZAKI AI uses Render for hosting, Supabase
-        for database services and Brevo for
-        transactional verification emails.
-    </p>
+        <div class="auth-header-actions">
 
-    <h2>5. Temporary conversations</h2>
+            <div class="header-select">
 
-    <p>
-        Temporary conversations are not saved to
-        your ZAKI AI conversation history.
-        Requests may still be processed by external
-        AI providers and subject to their policies.
-    </p>
+                {{ icon('globe') }}
 
-    <h2>6. Personalization</h2>
+                <select data-language-select
+                        aria-label="Language">
 
-    <p>
-        You can manage your personal preferences
-        and personalization settings through
-        your account settings.
-    </p>
+                    {% for code, label in languages.items() %}
 
-    <h2>7. Your information</h2>
+                    <option value="{{ code }}"
+                        {% if lang == code %}selected{% endif %}>
 
-    <p>
-        You can manage, rename, delete and export
-        saved conversations. You can also request
-        account deletion through account settings.
-    </p>
+                        {{ label }}
 
-    <h2>8. Security limitations</h2>
+                    </option>
 
-    <p>
-        Although ZAKI AI uses security measures,
-        no online service can guarantee complete
-        security. Avoid sharing passwords,
-        financial credentials or highly sensitive
-        personal information in conversations.
-    </p>
+                    {% endfor %}
 
-    <h2>9. AI-generated information</h2>
+                </select>
 
-    <p>
-        Artificial intelligence can produce
-        inaccurate or incomplete information.
-        Verify important information independently.
-    </p>
+            </div>
 
-    <h2>10. Policy changes</h2>
+            <div class="header-select">
 
-    <p>
-        This policy may be updated when ZAKI AI
-        introduces new features or changes its
-        data processing practices.
-    </p>
+                {{ icon('sun') }}
 
-    <a class="primary-button"
-       href="{{ url_for('index') }}">
-        Return to ZAKI AI
-    </a>
+                <select data-theme-select
+                        aria-label="Appearance">
 
-</main>
+                    <option value="auto"
+                        {% if theme == 'auto' %}selected{% endif %}>
+                        System
+                    </option>
+
+                    <option value="light"
+                        {% if theme == 'light' %}selected{% endif %}>
+                        Light
+                    </option>
+
+                    <option value="dark"
+                        {% if theme == 'dark' %}selected{% endif %}>
+                        Dark
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main class="privacy-main">
+
+        <a href="{{ url_for('index') }}"
+           class="back-link">
+
+            <span class="back-arrow">←</span>
+
+            Return to ZAKI
+
+        </a>
+
+
+        <!-- Hero section -->
+
+        <section class="privacy-hero">
+
+            <div class="privacy-emblem">
+
+                {{ icon('shield') }}
+
+            </div>
+
+            <div class="privacy-eyebrow">
+
+                PRIVACY & TRANSPARENCY
+
+            </div>
+
+            <h1>
+
+                Your data.
+
+                <span class="gold-text">
+                    Your choices.
+                </span>
+
+            </h1>
+
+            <p>
+
+                Understand how ZAKI AI processes your
+                information and the choices available to you.
+
+            </p>
+
+        </section>
+
+
+        <!-- Privacy highlights -->
+
+        <div class="privacy-highlights">
+
+            <article class="privacy-highlight">
+
+                <div class="privacy-feature-icon">
+
+                    {{ icon('lock') }}
+
+                </div>
+
+                <h3>Data protection</h3>
+
+                <p>
+
+                    Application-level encryption for
+                    supported personal information and
+                    saved conversation content.
+
+                </p>
+
+            </article>
+
+            <article class="privacy-highlight">
+
+                <div class="privacy-feature-icon">
+
+                    {{ icon('shield') }}
+
+                </div>
+
+                <h3>Account security</h3>
+
+                <p>
+
+                    Password hashing and email
+                    verification help protect
+                    access to your account.
+
+                </p>
+
+            </article>
+
+            <article class="privacy-highlight">
+
+                <div class="privacy-feature-icon">
+
+                    {{ icon('settings') }}
+
+                </div>
+
+                <h3>Your controls</h3>
+
+                <p>
+
+                    Manage personalization,
+                    conversations and account data.
+
+                </p>
+
+            </article>
+
+        </div>
+
+
+        <!-- Privacy content -->
+
+        <div class="privacy-document">
+
+
+            <!-- Table of contents -->
+
+            <aside class="privacy-navigation">
+
+                <h3>On this page</h3>
+
+                <a href="#overview">Overview</a>
+
+                <a href="#information">Information collected</a>
+
+                <a href="#usage">How information is used</a>
+
+                <a href="#security">Data security</a>
+
+                <a href="#providers">Service providers</a>
+
+                <a href="#conversations">Conversations</a>
+
+                <a href="#personalization">Personalization</a>
+
+                <a href="#temporary">Temporary chats</a>
+
+                <a href="#attachments">Files and voice</a>
+
+                <a href="#cookies">Cookies</a>
+
+                <a href="#retention">Data retention</a>
+
+                <a href="#rights">Your choices and rights</a>
+
+                <a href="#limitations">AI limitations</a>
+
+                <a href="#changes">Policy changes</a>
+
+                <a href="#contact">Contact</a>
+
+            </aside>
+
+
+            <article class="privacy-article">
+
+                <!-- 01 -->
+
+                <section id="overview"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">01</span>
+
+                    <h2>Overview</h2>
+
+                    <p>
+
+                        ZAKI AI is an artificial intelligence
+                        chat platform designed to support
+                        learning, research, writing, programming,
+                        creativity and everyday assistance.
+
+                    </p>
+
+                    <p>
+
+                        This policy describes how information
+                        may be collected, processed, stored
+                        and shared when you use the platform.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 02 -->
+
+                <section id="information"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">02</span>
+
+                    <h2>Information we collect</h2>
+
+                    <p>
+
+                        Depending on the features you use,
+                        ZAKI AI may process the following
+                        information:
+
+                    </p>
+
+                    <ul>
+
+                        <li>Your registered email address.</li>
+
+                        <li>Your password in securely hashed form.</li>
+
+                        <li>Your preferred display name.</li>
+
+                        <li>Messages and saved conversations.</li>
+
+                        <li>Files and images you choose to submit.</li>
+
+                        <li>Language and appearance preferences.</li>
+
+                        <li>Personalization preferences.</li>
+
+                        <li>Authentication and service usage records.</li>
+
+                        <li>Technical information needed for security.</li>
+
+                    </ul>
+
+                    <div class="privacy-note">
+
+                        {{ icon('info') }}
+
+                        <p>
+
+                            Avoid submitting passwords,
+                            financial credentials, confidential
+                            documents or unnecessary sensitive
+                            personal information in conversations.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 03 -->
+
+                <section id="usage"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">03</span>
+
+                    <h2>How information is used</h2>
+
+                    <p>
+
+                        Information may be processed to:
+
+                    </p>
+
+                    <ul>
+
+                        <li>Create and authenticate accounts.</li>
+
+                        <li>Deliver email verification codes.</li>
+
+                        <li>Generate AI responses.</li>
+
+                        <li>Maintain saved conversation history.</li>
+
+                        <li>Apply your selected preferences.</li>
+
+                        <li>Support account recovery.</li>
+
+                        <li>Prevent abuse and unauthorized access.</li>
+
+                        <li>Diagnose technical problems.</li>
+
+                        <li>Maintain and improve service reliability.</li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 04 -->
+
+                <section id="security"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">04</span>
+
+                    <h2>Data security</h2>
+
+                    <p>
+
+                        ZAKI AI is designed to use security
+                        measures including:
+
+                    </p>
+
+                    <div class="privacy-security-grid">
+
+                        <div>
+
+                            {{ icon('lock') }}
+
+                            <strong>Encryption</strong>
+
+                            <p>
+
+                                AES-256-GCM encryption for
+                                supported stored personal
+                                information and messages.
+
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            {{ icon('shield') }}
+
+                            <strong>Password hashing</strong>
+
+                            <p>
+
+                                Passwords are designed to be
+                                stored as hashes rather than
+                                readable text.
+
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            {{ icon('mail') }}
+
+                            <strong>Email verification</strong>
+
+                            <p>
+
+                                Time-limited verification codes
+                                help protect account access.
+
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            {{ icon('user') }}
+
+                            <strong>Access controls</strong>
+
+                            <p>
+
+                                Account ownership checks help
+                                prevent users from accessing
+                                other users' conversations.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p>
+
+                        Application-level encryption is not
+                        end-to-end encryption. The application
+                        must decrypt relevant information to
+                        provide its features and generate
+                        AI responses.
+
+                    </p>
+
+                    <p>
+
+                        Authorized operators with sufficient
+                        system access may technically be able
+                        to access decrypted information.
+                        No online service can guarantee
+                        absolute security.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 05 -->
+
+                <section id="providers"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">05</span>
+
+                    <h2>Third-party service providers</h2>
+
+                    <p>
+
+                        ZAKI AI uses external infrastructure
+                        and may send information to external
+                        providers when necessary to deliver
+                        its features.
+
+                    </p>
+
+                    <div class="provider-list">
+
+                        <div class="provider-item">
+
+                            <strong>Anthropic</strong>
+
+                            <p>
+
+                                AI response generation and
+                                supported document or image
+                                analysis.
+
+                            </p>
+
+                            <a href="https://www.anthropic.com/legal/privacy"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Privacy policy ↗
+
+                            </a>
+
+                        </div>
+
+                        <div class="provider-item">
+
+                            <strong>Supabase</strong>
+
+                            <p>
+
+                                Database infrastructure
+                                and application data storage.
+
+                            </p>
+
+                            <a href="https://supabase.com/privacy"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Privacy policy ↗
+
+                            </a>
+
+                        </div>
+
+                        <div class="provider-item">
+
+                            <strong>Render</strong>
+
+                            <p>
+
+                                Application hosting and
+                                server infrastructure.
+
+                            </p>
+
+                            <a href="https://render.com/privacy"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Privacy policy ↗
+
+                            </a>
+
+                        </div>
+
+                        <div class="provider-item">
+
+                            <strong>Brevo</strong>
+
+                            <p>
+
+                                Delivery of verification
+                                and account-related emails.
+
+                            </p>
+
+                            <a href="https://www.brevo.com/legal/privacypolicy/"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Privacy policy ↗
+
+                            </a>
+
+                        </div>
+
+                        <div class="provider-item">
+
+                            <strong>OpenAI</strong>
+
+                            <p>
+
+                                Image generation when
+                                the feature is configured
+                                and requested.
+
+                            </p>
+
+                            <a href="https://openai.com/policies/privacy-policy/"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Privacy policy ↗
+
+                            </a>
+
+                        </div>
+
+                        <div class="provider-item">
+
+                            <strong>Tavily</strong>
+
+                            <p>
+
+                                Web search and research
+                                when the feature is configured
+                                and used.
+
+                            </p>
+
+                            <a href="https://tavily.com/privacy"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Privacy policy ↗
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <p>
+
+                        These providers may process information
+                        according to their own terms, privacy
+                        policies and applicable agreements.
+                        Processing may occur outside your
+                        country of residence.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 06 -->
+
+                <section id="conversations"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">06</span>
+
+                    <h2>Saved conversations</h2>
+
+                    <p>
+
+                        Regular conversations are intended
+                        to be saved to your account so that
+                        you can return to them later.
+
+                    </p>
+
+                    <p>
+
+                        Relevant conversation history may be
+                        sent to the AI provider to help
+                        maintain context and generate
+                        appropriate responses.
+
+                    </p>
+
+                    <p>
+
+                        Available conversation controls
+                        include renaming, pinning, archiving,
+                        exporting and deleting conversations.
+
+                    </p>
+
+                    <p>
+
+                        Archiving a conversation hides it
+                        from your regular history.
+                        It does not delete the conversation.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 07 -->
+
+                <section id="personalization"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">07</span>
+
+                    <h2>Personalization</h2>
+
+                    <p>
+
+                        ZAKI AI may use your preferred name
+                        and saved preferences to make
+                        responses more relevant to you.
+
+                    </p>
+
+                    <p>
+
+                        You can manage these preferences
+                        through My Account settings.
+
+                    </p>
+
+                    <p>
+
+                        Disabling personalization is intended
+                        to stop saved personalization preferences
+                        from being included in future AI requests.
+                        It does not automatically delete previously
+                        saved conversations or preferences.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 08 -->
+
+                <section id="temporary"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">08</span>
+
+                    <h2>Temporary conversations</h2>
+
+                    <p>
+
+                        Temporary chat mode is designed
+                        to prevent conversation content
+                        from being added to your regular
+                        saved chat history.
+
+                    </p>
+
+                    <p>
+
+                        Temporary messages must still be
+                        processed by the application and
+                        relevant AI service providers.
+
+                    </p>
+
+                    <div class="privacy-note">
+
+                        {{ icon('info') }}
+
+                        <p>
+
+                            Temporary chat does not mean
+                            anonymous communication or
+                            guaranteed zero retention.
+                            Security records, usage records
+                            and provider retention policies
+                            may still apply.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 09 -->
+
+                <section id="attachments"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">09</span>
+
+                    <h2>Files, images and voice</h2>
+
+                    <p>
+
+                        Uploaded files and images may be
+                        processed by external AI providers
+                        to answer your requests.
+
+                    </p>
+
+                    <p>
+
+                        Voice input and read-aloud features
+                        may use speech recognition and
+                        speech synthesis services provided
+                        by your browser or operating system.
+
+                    </p>
+
+                    <p>
+
+                        Depending on your device and browser,
+                        voice processing may involve external
+                        speech services.
+
+                    </p>
+
+                    <p>
+
+                        Only upload information that you
+                        have permission to share.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 10 -->
+
+                <section id="cookies"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">10</span>
+
+                    <h2>Cookies and local storage</h2>
+
+                    <p>
+
+                        ZAKI AI uses session cookies and
+                        may use browser storage to support
+                        authentication, security and
+                        interface preferences.
+
+                    </p>
+
+                    <p>
+
+                        Disabling essential cookies may
+                        prevent login and other account
+                        features from working correctly.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 11 -->
+
+                <section id="retention"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">11</span>
+
+                    <h2>Data retention and deletion</h2>
+
+                    <p>
+
+                        Account information and saved
+                        conversations may be retained
+                        while your account remains active.
+
+                    </p>
+
+                    <p>
+
+                        Verification codes are designed
+                        to expire after five minutes.
+
+                    </p>
+
+                    <p>
+
+                        Deleting conversations or your
+                        account is intended to remove the
+                        associated records from the active
+                        application database.
+
+                    </p>
+
+                    <p>
+
+                        Backups, security records and
+                        information processed by external
+                        providers may remain subject to
+                        separate retention periods and
+                        legal obligations.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 12 -->
+
+                <section id="rights"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">12</span>
+
+                    <h2>Your choices and rights</h2>
+
+                    <p>
+
+                        Depending on applicable law,
+                        you may have rights relating to
+                        access, correction, deletion,
+                        restriction, objection and
+                        portability of your personal data.
+
+                    </p>
+
+                    <p>
+
+                        Available account controls are
+                        intended to allow you to:
+
+                    </p>
+
+                    <ul>
+
+                        <li>Update your preferred name.</li>
+
+                        <li>Manage personalization preferences.</li>
+
+                        <li>Export saved conversations.</li>
+
+                        <li>Delete individual conversations.</li>
+
+                        <li>Use temporary conversations.</li>
+
+                        <li>Request account deletion.</li>
+
+                    </ul>
+
+                    <p>
+
+                        Some rights may require a separate
+                        request and identity verification.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 13 -->
+
+                <section id="limitations"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">13</span>
+
+                    <h2>AI limitations and responsible use</h2>
+
+                    <p>
+
+                        AI-generated information may be
+                        incorrect, incomplete or outdated.
+
+                    </p>
+
+                    <p>
+
+                        ZAKI AI should not be treated as
+                        a replacement for qualified medical,
+                        legal, financial or other professional
+                        advice.
+
+                    </p>
+
+                    <p>
+
+                        Users should independently verify
+                        important information and use
+                        the platform responsibly.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 14 -->
+
+                <section id="changes"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">14</span>
+
+                    <h2>Changes to this policy</h2>
+
+                    <p>
+
+                        This policy may be updated as
+                        ZAKI AI develops, introduces new
+                        features or changes its data
+                        processing practices.
+
+                    </p>
+
+                    <p>
+
+                        Material changes should be
+                        communicated where required
+                        by applicable law.
+
+                    </p>
+
+                </section>
+
+
+                <!-- 15 -->
+
+                <section id="contact"
+                         class="privacy-section">
+
+                    <span class="privacy-section-number">15</span>
+
+                    <h2>Contact and privacy requests</h2>
+
+                    <p>
+
+                        For privacy questions, account
+                        concerns or requests concerning
+                        personal information, contact
+                        the operator of ZAKI AI.
+
+                    </p>
+
+                    <!--
+                    IMPORTANT:
+                    Replace this notice with the actual
+                    operator identity and verified privacy
+                    contact email before public deployment.
+                    -->
+
+                    <div class="privacy-note">
+
+                        {{ icon('mail') }}
+
+                        <p>
+
+                            The official privacy contact
+                            information has not yet been
+                            published.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Return button -->
+
+                <div class="privacy-bottom">
+
+                    <img src="{{ url_for('static', filename='logo.svg') }}"
+                         alt="ZAKI AI"
+                         class="privacy-bottom-logo">
+
+                    <h2>Designed around you.</h2>
+
+                    <p>
+
+                        Understand your choices.
+                        Stay informed about your data.
+
+                    </p>
+
+                    <a href="{{ url_for('index') }}"
+                       class="primary-button">
+
+                        Return to ZAKI
+
+                        {{ icon('arrow-right') }}
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="auth-footer">
+
+        <div class="footer-brand">
+
+            ZAKI AI
+
+        </div>
+
+        <div class="footer-links">
+
+            <a href="#overview">
+
+                Privacy & Data Protection
+
+            </a>
+
+            <span class="footer-dot">·</span>
+
+            <a href="{{ url_for('index') }}">
+
+                Home
+
+            </a>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+(() => {
+
+    "use strict";
+
+    const links = Array.from(
+        document.querySelectorAll(
+            ".privacy-navigation a"
+        )
+    );
+
+    const sections = Array.from(
+        document.querySelectorAll(
+            ".privacy-section"
+        )
+    );
+
+    if ("IntersectionObserver" in window) {
+
+        const observer = new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if (!entry.isIntersecting) return;
+
+                    links.forEach(link => {
+
+                        const active =
+                            link.getAttribute("href")
+                            === "#" + entry.target.id;
+
+                        link.classList.toggle(
+                            "active",
+                            active
+                        );
+
+                        if (active) {
+
+                            link.setAttribute(
+                                "aria-current",
+                                "location"
+                            );
+
+                        } else {
+
+                            link.removeAttribute(
+                                "aria-current"
+                            );
+
+                        }
+
+                    });
+
+                });
+
+            },
+            {
+                rootMargin: "-15% 0px -65% 0px",
+                threshold: 0
+            }
+        );
+
+        sections.forEach(section => {
+
+            observer.observe(section);
+
+        });
+
+    }
+
+})();
+
+</script>
 
 {% endblock %}
