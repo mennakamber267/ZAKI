@@ -62,3 +62,12 @@ REVOKE ALL ON public.zaki3_recovery_codes
 FROM anon, authenticated, PUBLIC;
 
 COMMIT;
+BEGIN;
+
+ALTER TABLE public.zaki3_users
+ADD COLUMN IF NOT EXISTS google_sub TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS zaki3_users_google_sub_idx
+ON public.zaki3_users (google_sub);
+
+COMMIT;
