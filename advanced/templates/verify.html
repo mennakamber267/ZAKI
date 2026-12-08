@@ -1,77 +1,880 @@
+
 {% extends "base.html" %}
 
-{% block title %}Verification | ZAKI AI{% endblock %}
+{% block title %}Verify your email — ZAKI AI{% endblock %}
+
+{% block body_class %}auth-body verification-body{% endblock %}
 
 {% block content %}
 
-<main class="auth-page">
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
 
-    <section class="auth-card">
+<div class="auth-layout">
 
-        <div class="logo">Z</div>
+    <!-- Animated background -->
 
-        <h1>Verify your email</h1>
+    <div class="auth-background" aria-hidden="true">
 
-        <p>
-            Enter the six-digit verification code
-            sent to {{ email }}.
-        </p>
+        <div class="ambient-orb orb-one"></div>
+        <div class="ambient-orb orb-two"></div>
+        <div class="ambient-orb orb-three"></div>
+        <div class="background-grid"></div>
 
-        <form method="POST"
-              action="{{ url_for('verify') }}">
+    </div>
 
-            <input type="hidden"
-                   name="csrf"
-                   value="{{ csrf }}">
 
-            <input type="text"
-                   class="verification-code"
-                   name="code"
-                   maxlength="6"
-                   minlength="6"
-                   pattern="[0-9]{6}"
-                   inputmode="numeric"
-                   autocomplete="one-time-code"
-                   placeholder="000000"
-                   required>
+    <!-- Header -->
 
-            {% if mode == 'reset' %}
+    <header class="auth-header">
 
-                <label>New password</label>
+        <a class="brand"
+           href="{{ url_for('login', mode='welcome') }}">
 
-                <input type="password"
-                       name="password"
-                       minlength="12"
-                       maxlength="128"
-                       autocomplete="new-password"
-                       required>
+            <img
+                src="{{ url_for('static', filename='logo.svg') }}"
+                alt="ZAKI AI"
+                class="brand-logo">
 
-                <label>Confirm password</label>
+            <span>ZAKI AI</span>
 
-                <input type="password"
-                       name="confirm_password"
-                       minlength="12"
-                       maxlength="128"
-                       autocomplete="new-password"
-                       required>
-
-            {% endif %}
-
-            <button class="primary-button"
-                    type="submit">
-                Verify
-            </button>
-
-        </form>
-
-        <p>The code expires after five minutes.</p>
-
-        <a href="{{ url_for('login', mode=mode) }}">
-            Go back or request another code
         </a>
 
-    </section>
+        <div class="auth-header-actions">
 
-</main>
+            <div class="header-select">
+
+                {{ icon('globe') }}
+
+                <select data-language-select
+                        aria-label="Language">
+
+                    {% for code, label in languages.items() %}
+
+                    <option value="{{ code }}"
+                        {% if lang == code %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="header-select">
+
+                {{ icon('sun') }}
+
+                <select data-theme-select
+                        aria-label="Appearance">
+
+                    <option value="auto"
+                        {% if theme == 'auto' %}selected{% endif %}>
+                        System
+                    </option>
+
+                    <option value="light"
+                        {% if theme == 'light' %}selected{% endif %}>
+                        Light
+                    </option>
+
+                    <option value="dark"
+                        {% if theme == 'dark' %}selected{% endif %}>
+                        Dark
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Verification page -->
+
+    <main class="auth-main">
+
+        <section class="auth-card verification-card">
+
+            <a href="{{ url_for('login', mode=mode) }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+
+                Back
+
+            </a>
+
+
+            <!-- Verification illustration -->
+
+            <div class="verification-emblem">
+
+                <div class="verification-ring ring-one"></div>
+
+                <div class="verification-ring ring-two"></div>
+
+                <div class="verification-symbol">
+
+                    {{ icon('mail') }}
+
+                </div>
+
+                <div class="verification-shield">
+
+                    {{ icon('shield') }}
+
+                </div>
+
+            </div>
+
+
+            <!-- Page heading -->
+
+            <div class="auth-card-heading">
+
+                {% if mode == 'signup' %}
+
+                    <div class="auth-step">
+                        ACCOUNT VERIFICATION
+                    </div>
+
+                    <h1>Verify your email.</h1>
+
+                    <p>
+                        You're one step closer to your
+                        personal AI workspace.
+                    </p>
+
+                {% elif mode == 'reset' %}
+
+                    <div class="auth-step">
+                        ACCOUNT RECOVERY
+                    </div>
+
+                    <h1>Reset your password.</h1>
+
+                    <p>
+                        Verify your identity and choose
+                        a new password.
+                    </p>
+
+                {% else %}
+
+                    <div class="auth-step">
+                        SECURE SIGN IN
+                    </div>
+
+                    <h1>Check your inbox.</h1>
+
+                    <p>
+                        Enter the verification code
+                        to securely access your account.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Masked email -->
+
+            {% set email_parts = email.split('@') %}
+
+            <div class="verification-email">
+
+                {{ icon('mail') }}
+
+                <span>
+                    {{ email_parts[0][:1] }}***@{{ email_parts[-1] }}
+                </span>
+
+            </div>
+
+
+            <!-- Verification form -->
+
+            <form method="POST"
+                  action="{{ url_for('verify') }}"
+                  id="verificationForm"
+                  class="auth-form verification-form"
+                  data-single-submit>
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="code"
+                       id="completeCode">
+
+
+                <div class="form-field">
+
+                    <label id="codeLabel"
+                           class="verification-label">
+
+                        Enter your 6-digit code
+
+                    </label>
+
+
+                    <!-- Individual code inputs -->
+
+                    <div class="otp-inputs"
+                         id="otpInputs"
+                         role="group"
+                         aria-labelledby="codeLabel"
+                         dir="ltr">
+
+                        {% for number in range(1, 7) %}
+
+                        <input type="text"
+                               class="otp-input"
+                               inputmode="numeric"
+                               pattern="[0-9]"
+                               maxlength="1"
+                               aria-label="Digit {{ number }}"
+                               autocomplete="{{ 'one-time-code' if number == 1 else 'off' }}"
+                               required>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <small id="codeFeedback"
+                           class="field-feedback"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+
+                <!-- Password recovery fields -->
+
+                {% if mode == 'reset' %}
+
+                <div class="auth-divider"></div>
+
+                <div class="form-field">
+
+                    <label for="newPassword">
+                        New password
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password"
+                               id="newPassword"
+                               name="password"
+                               autocomplete="new-password"
+                               placeholder="Enter a new password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="newPassword"
+                                aria-label="Show or hide password"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                    <small>
+                        Use at least 12 characters.
+                    </small>
+
+                </div>
+
+
+                <div class="form-field">
+
+                    <label for="confirmPassword">
+                        Confirm new password
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirm_password"
+                               autocomplete="new-password"
+                               placeholder="Repeat your new password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="confirmPassword"
+                                aria-label="Show or hide password"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                    <small id="passwordFeedback"
+                           class="field-feedback"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- Verify button -->
+
+                <button type="submit"
+                        class="primary-button full-width"
+                        id="verifyButton"
+                        disabled>
+
+                    <span>
+
+                        {% if mode == 'reset' %}
+
+                            Reset password
+
+                        {% else %}
+
+                            Verify and continue
+
+                        {% endif %}
+
+                    </span>
+
+                    {{ icon('arrow-right') }}
+
+                </button>
+
+            </form>
+
+
+            <!-- Code expiration notice -->
+
+            <div class="verification-expiry">
+
+                {{ icon('clock') }}
+
+                <span>
+                    Verification codes expire after 5 minutes.
+                </span>
+
+            </div>
+
+
+            <div class="auth-divider"></div>
+
+
+            <!-- Resend code -->
+
+            <div class="resend-section">
+
+                <p>Didn't receive the email?</p>
+
+                <form method="POST"
+                      action="{{ url_for('resend_code') }}"
+                      id="resendForm"
+                      data-single-submit>
+
+                    <input type="hidden"
+                           name="csrf"
+                           value="{{ csrf }}">
+
+                    <button type="submit"
+                            class="text-button resend-button"
+                            id="resendButton"
+                            disabled>
+
+                        {{ icon('refresh') }}
+
+                        <span id="resendText">
+                            Resend code in 00:60
+                        </span>
+
+                    </button>
+
+                </form>
+
+                <small>
+                    Check your spam or junk folder too.
+                </small>
+
+            </div>
+
+
+            <!-- Change email -->
+
+            <a href="{{ url_for('login', mode=mode) }}"
+               class="change-email-link">
+
+                Use a different email address
+
+            </a>
+
+
+            <!-- Security note -->
+
+            <div class="security-note">
+
+                {{ icon('shield') }}
+
+                <span>
+                    Never share your verification code
+                    with anyone.
+                </span>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="auth-footer">
+
+        <div class="footer-brand">
+            ZAKI AI
+        </div>
+
+        <div class="footer-links">
+
+            <a href="{{ url_for('privacy') }}">
+                Privacy Policy
+            </a>
+
+            <span class="footer-dot">·</span>
+
+            <span>Designed around you.</span>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+(() => {
+
+    "use strict";
+
+    const inputs = Array.from(
+        document.querySelectorAll(".otp-input")
+    );
+
+    const form = document.getElementById(
+        "verificationForm"
+    );
+
+    const completeCode = document.getElementById(
+        "completeCode"
+    );
+
+    const verifyButton = document.getElementById(
+        "verifyButton"
+    );
+
+    const codeFeedback = document.getElementById(
+        "codeFeedback"
+    );
+
+    const password = document.getElementById(
+        "newPassword"
+    );
+
+    const confirmPassword = document.getElementById(
+        "confirmPassword"
+    );
+
+    const passwordFeedback = document.getElementById(
+        "passwordFeedback"
+    );
+
+
+    // Normalize Arabic and Persian digits.
+
+    function normalizeDigits(value) {
+
+        return String(value)
+
+            .replace(/[٠-٩]/g, digit =>
+                String(digit.charCodeAt(0) - 1632)
+            )
+
+            .replace(/[۰-۹]/g, digit =>
+                String(digit.charCodeAt(0) - 1776)
+            )
+
+            .replace(/[^0-9]/g, "");
+
+    }
+
+
+    // Combine the six digits.
+
+    function updateCode() {
+
+        const code = inputs.map(
+            input => input.value
+        ).join("");
+
+        completeCode.value = code;
+
+        const valid = /^[0-9]{6}$/.test(code);
+
+        verifyButton.disabled = !valid;
+
+        inputs.forEach(input => {
+
+            input.classList.toggle(
+                "has-value",
+                input.value !== ""
+            );
+
+        });
+
+        codeFeedback.textContent = valid
+            ? "Code ready to verify."
+            : "";
+
+        codeFeedback.classList.toggle(
+            "feedback-success",
+            valid
+        );
+
+    }
+
+
+    // Distribute a pasted or autofilled code.
+
+    function distributeCode(value, start = 0) {
+
+        const digits = normalizeDigits(value);
+
+        if (!digits) return;
+
+        if (digits.length === 6) {
+            start = 0;
+        }
+
+        const available = inputs.length - start;
+
+        const selected = digits.slice(0, available);
+
+        selected.split("").forEach((digit, index) => {
+
+            inputs[start + index].value = digit;
+
+        });
+
+        const next = Math.min(
+            start + selected.length,
+            inputs.length - 1
+        );
+
+        inputs[next].focus();
+
+        inputs[next].select();
+
+        updateCode();
+
+    }
+
+
+    // Input behavior.
+
+    inputs.forEach((input, index) => {
+
+        input.addEventListener("input", () => {
+
+            const digits = normalizeDigits(input.value);
+
+            if (digits.length > 1) {
+
+                distributeCode(digits, index);
+
+                return;
+
+            }
+
+            input.value = digits;
+
+            if (digits && index < inputs.length - 1) {
+
+                inputs[index + 1].focus();
+
+                inputs[index + 1].select();
+
+            }
+
+            updateCode();
+
+        });
+
+
+        // Paste a full verification code.
+
+        input.addEventListener("paste", event => {
+
+            event.preventDefault();
+
+            const pasted = event.clipboardData.getData(
+                "text"
+            );
+
+            distributeCode(pasted, index);
+
+        });
+
+
+        // Keyboard navigation.
+
+        input.addEventListener("keydown", event => {
+
+            if (
+                event.key === "Backspace"
+                && !input.value
+                && index > 0
+            ) {
+
+                event.preventDefault();
+
+                inputs[index - 1].value = "";
+
+                inputs[index - 1].focus();
+
+                updateCode();
+
+            }
+
+            if (
+                event.key === "ArrowLeft"
+                && index > 0
+            ) {
+
+                event.preventDefault();
+
+                inputs[index - 1].focus();
+
+                inputs[index - 1].select();
+
+            }
+
+            if (
+                event.key === "ArrowRight"
+                && index < inputs.length - 1
+            ) {
+
+                event.preventDefault();
+
+                inputs[index + 1].focus();
+
+                inputs[index + 1].select();
+
+            }
+
+        });
+
+
+        input.addEventListener("focus", () => {
+
+            input.select();
+
+        });
+
+    });
+
+
+    // Password confirmation.
+
+    function validatePasswords() {
+
+        if (!password || !confirmPassword) {
+            return true;
+        }
+
+        const matches =
+            password.value === confirmPassword.value;
+
+        confirmPassword.setCustomValidity(
+            matches ? "" : "Passwords do not match."
+        );
+
+        if (!confirmPassword.value) {
+
+            passwordFeedback.textContent = "";
+
+            return matches;
+
+        }
+
+        passwordFeedback.textContent = matches
+            ? "Passwords match."
+            : "Passwords do not match.";
+
+        passwordFeedback.classList.toggle(
+            "feedback-success",
+            matches
+        );
+
+        passwordFeedback.classList.toggle(
+            "feedback-error",
+            !matches
+        );
+
+        return matches;
+
+    }
+
+
+    if (password && confirmPassword) {
+
+        password.addEventListener(
+            "input",
+            validatePasswords
+        );
+
+        confirmPassword.addEventListener(
+            "input",
+            validatePasswords
+        );
+
+    }
+
+
+    // Final form validation.
+
+    form.addEventListener("submit", event => {
+
+        updateCode();
+
+        if (!/^[0-9]{6}$/.test(completeCode.value)) {
+
+            event.preventDefault();
+
+            codeFeedback.textContent =
+                "Enter all six digits.";
+
+            delete form.dataset.submitting;
+
+            return;
+
+        }
+
+        if (!validatePasswords()) {
+
+            event.preventDefault();
+
+            confirmPassword.reportValidity();
+
+            delete form.dataset.submitting;
+
+        }
+
+    });
+
+
+    // Resend countdown.
+    // The server independently enforces the actual limit.
+
+    const resendButton = document.getElementById(
+        "resendButton"
+    );
+
+    const resendText = document.getElementById(
+        "resendText"
+    );
+
+    const deadline = Date.now() + 60000;
+
+    let timer = null;
+
+    function updateCountdown() {
+
+        const remaining = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000)
+        );
+
+        if (remaining === 0) {
+
+            resendButton.disabled = false;
+
+            resendText.textContent = "Resend code";
+
+            if (timer !== null) {
+
+                clearInterval(timer);
+
+            }
+
+            return;
+
+        }
+
+        const minutes = String(
+            Math.floor(remaining / 60)
+        ).padStart(2, "0");
+
+        const seconds = String(
+            remaining % 60
+        ).padStart(2, "0");
+
+        resendButton.disabled = true;
+
+        resendText.textContent =
+            `Resend code in ${minutes}:${seconds}`;
+
+    }
+
+    timer = setInterval(updateCountdown, 250);
+
+    updateCountdown();
+
+    updateCode();
+
+    // Focus the first input on desktop.
+
+    if (
+        inputs.length
+        && window.matchMedia("(pointer: fine)").matches
+    ) {
+
+        inputs[0].focus();
+
+    }
+
+})();
+
+</script>
 
 {% endblock %}
