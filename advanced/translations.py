@@ -2481,3 +2481,92 @@ for _language in LANGUAGES:
     TRANSLATIONS[_language].update(_LOCALIZED_UPGRADE[_language])
 validate_translations()
 
+
+
+# Chat prompt starters and help label — all 15 languages.
+_CHAT_STARTER_KEYS = ('starter_general_1', 'starter_general_2', 'starter_general_3', 'starter_study_1', 'starter_study_2', 'starter_study_3', 'starter_coding_1', 'starter_coding_2', 'starter_coding_3', 'starter_writing_1', 'starter_writing_2', 'starter_writing_3', 'starter_creative_1', 'starter_creative_2', 'starter_creative_3', 'starter_research_1', 'starter_research_2', 'starter_research_3', 'starter_language_1', 'starter_language_2', 'starter_language_3', 'help')
+_CHAT_STARTER_VALUES = {'en': 'Explain something interesting|Help me organize my day|Compare two different ideas|Teach me a difficult '
+       'concept|Create a practice exam|Test my understanding|Help me debug my code|Explain an algorithm|Write code '
+       'with edge cases|Improve my writing|Write a professional email|Give me two versions of an introduction|Create a '
+       'mood and color palette|Brainstorm creative ideas|Design an image concept|Research a topic with reliable '
+       'sources|Compare recent studies|Create a referenced research summary|Practice English conversation|Correct my '
+       'grammar|Teach me useful vocabulary|Help',
+ 'ar': 'اشرح لي شيئًا ممتعًا|ساعدني في تنظيم يومي|قارن بين فكرتين مختلفتين|علّمني مفهومًا صعبًا|أنشئ اختبارًا '
+       'تدريبيًا|اختبر مدى فهمي|ساعدني في تصحيح أخطاء الكود|اشرح خوارزمية|اكتب كودًا يراعي الحالات الحدية|حسّن أسلوبي '
+       'في الكتابة|اكتب بريدًا إلكترونيًا احترافيًا|أعطني نسختين من مقدمة|أنشئ لوحة للأجواء والألوان|اقترح أفكارًا '
+       'إبداعية|صمّم فكرة لصورة|ابحث في موضوع باستخدام مصادر موثوقة|قارن بين الدراسات الحديثة|أنشئ ملخصًا بحثيًا '
+       'موثقًا بالمراجع|تدرّب معي على المحادثة بالإنجليزية|صحّح أخطائي النحوية|علّمني مفردات مفيدة|المساعدة',
+ 'tr': 'İlginç bir şey açıkla|Günümü düzenlememe yardım et|İki farklı fikri karşılaştır|Bana zor bir kavram öğret|Bir '
+       'deneme sınavı hazırla|Anlayıp anlamadığımı test et|Kodumdaki hataları bulmama yardım et|Bir algoritmayı '
+       'açıkla|Sınır durumlarını kapsayan kod yaz|Yazımı geliştir|Profesyonel bir e-posta yaz|Bir girişin iki farklı '
+       'versiyonunu ver|Bir atmosfer ve renk paleti oluştur|Yaratıcı fikirler üret|Bir görsel konsepti '
+       'tasarla|Güvenilir kaynaklarla bir konuyu araştır|Güncel çalışmaları karşılaştır|Kaynakçalı bir araştırma özeti '
+       'hazırla|İngilizce konuşma pratiği yapalım|Dil bilgisi hatalarımı düzelt|Bana yararlı kelimeler öğret|Yardım',
+ 'de': 'Erkläre mir etwas Interessantes|Hilf mir, meinen Tag zu organisieren|Vergleiche zwei verschiedene '
+       'Ideen|Erkläre mir ein schwieriges Konzept|Erstelle eine Übungsprüfung|Teste mein Verständnis|Hilf mir, Fehler '
+       'in meinem Code zu finden|Erkläre einen Algorithmus|Schreibe Code, der Grenzfälle berücksichtigt|Verbessere '
+       'meinen Schreibstil|Schreibe eine professionelle E-Mail|Gib mir zwei Varianten einer Einleitung|Erstelle eine '
+       'Stimmungs- und Farbpalette|Sammle kreative Ideen|Entwirf ein Bildkonzept|Recherchiere ein Thema mit '
+       'zuverlässigen Quellen|Vergleiche aktuelle Studien|Erstelle eine Forschungszusammenfassung mit Quellen|Übe mit '
+       'mir englische Konversation|Korrigiere meine Grammatik|Bringe mir nützliche Wörter bei|Hilfe',
+ 'fr': 'Explique-moi quelque chose d’intéressant|Aide-moi à organiser ma journée|Compare deux idées '
+       'différentes|Explique-moi un concept difficile|Crée un examen blanc|Teste ma compréhension|Aide-moi à déboguer '
+       'mon code|Explique un algorithme|Écris du code qui gère les cas limites|Améliore mon style d’écriture|Rédige un '
+       'e-mail professionnel|Propose deux versions d’une introduction|Crée une ambiance et une palette de '
+       'couleurs|Propose des idées créatives|Conçois un concept d’image|Étudie un sujet avec des sources '
+       'fiables|Compare des études récentes|Crée une synthèse de recherche avec des références|Pratiquons la '
+       'conversation en anglais|Corrige ma grammaire|Apprends-moi du vocabulaire utile|Aide',
+ 'es': 'Explícame algo interesante|Ayúdame a organizar mi día|Compara dos ideas diferentes|Enséñame un concepto '
+       'difícil|Crea un examen de práctica|Pon a prueba mi comprensión|Ayúdame a depurar mi código|Explica un '
+       'algoritmo|Escribe código que contemple casos límite|Mejora mi escritura|Redacta un correo profesional|Dame dos '
+       'versiones de una introducción|Crea una ambientación y una paleta de colores|Propón ideas creativas|Diseña un '
+       'concepto de imagen|Investiga un tema con fuentes fiables|Compara estudios recientes|Crea un resumen de '
+       'investigación con referencias|Practiquemos conversación en inglés|Corrige mi gramática|Enséñame vocabulario '
+       'útil|Ayuda',
+ 'it': 'Spiegami qualcosa di interessante|Aiutami a organizzare la giornata|Confronta due idee diverse|Insegnami un '
+       'concetto difficile|Crea una prova di esame|Verifica la mia comprensione|Aiutami a correggere gli errori nel '
+       'codice|Spiega un algoritmo|Scrivi codice che gestisca i casi limite|Migliora il mio stile di scrittura|Scrivi '
+       'un’e-mail professionale|Dammi due versioni di un’introduzione|Crea un’atmosfera e una palette di '
+       'colori|Proponi idee creative|Progetta un concept per un’immagine|Fai ricerche su un tema con fonti '
+       'affidabili|Confronta studi recenti|Crea una sintesi della ricerca con riferimenti|Facciamo pratica di '
+       'conversazione in inglese|Correggi la mia grammatica|Insegnami parole utili|Aiuto',
+ 'pt': 'Explique algo interessante|Ajude-me a organizar meu dia|Compare duas ideias diferentes|Ensine-me um conceito '
+       'difícil|Crie uma prova simulada|Teste minha compreensão|Ajude-me a depurar meu código|Explique um '
+       'algoritmo|Escreva código que trate casos extremos|Melhore minha escrita|Escreva um e-mail profissional|Dê-me '
+       'duas versões de uma introdução|Crie uma atmosfera e uma paleta de cores|Sugira ideias criativas|Crie um '
+       'conceito de imagem|Pesquise um tema com fontes confiáveis|Compare estudos recentes|Crie um resumo de pesquisa '
+       'com referências|Vamos praticar conversação em inglês|Corrija minha gramática|Ensine-me vocabulário útil|Ajuda',
+ 'ru': 'Расскажи мне что-нибудь интересное|Помоги мне организовать день|Сравни две разные идеи|Объясни мне сложное '
+       'понятие|Составь пробный экзамен|Проверь моё понимание|Помоги найти ошибки в моём коде|Объясни алгоритм|Напиши '
+       'код с учётом граничных случаев|Улучши мой стиль письма|Напиши деловое электронное письмо|Предложи два варианта '
+       'введения|Подбери настроение и цветовую палитру|Предложи творческие идеи|Разработай концепцию '
+       'изображения|Исследуй тему с использованием надёжных источников|Сравни недавние исследования|Подготовь обзор '
+       'исследования со ссылками|Давай практиковать разговорный английский|Исправь мои грамматические ошибки|Научи '
+       'меня полезной лексике|Помощь',
+ 'zh': '给我讲一件有趣的事|帮我安排今天的日程|比较两种不同的想法|教我一个难懂的概念|创建一份模拟试卷|测试我的理解程度|帮我调试代码|解释一个算法|编写考虑边界情况的代码|改进我的写作|写一封专业邮件|给我两个版本的引言|创建氛围和配色方案|构思创意点子|设计一个图像概念|使用可靠来源研究一个主题|比较近期研究|创建附参考文献的研究摘要|练习英语口语对话|纠正我的语法|教我实用词汇|帮助',
+ 'ja': '何か面白いことを教えて|一日の予定を整理するのを手伝って|異なる2つのアイデアを比較して|難しい概念を教えて|模擬試験を作って|私の理解度を確認して|コードのデバッグを手伝って|アルゴリズムを説明して|境界条件を考慮したコードを書いて|文章を改善して|ビジネスメールを書いて|導入文を2通り提案して|雰囲気とカラーパレットを作って|創造的なアイデアを考えて|画像のコンセプトをデザインして|信頼できる情報源でテーマを調査して|最近の研究を比較して|参考文献付きの研究概要を作って|英会話を練習しよう|文法を訂正して|役立つ語彙を教えて|ヘルプ',
+ 'ko': '흥미로운 것을 설명해 줘|하루 일정을 정리하도록 도와줘|서로 다른 두 아이디어를 비교해 줘|어려운 개념을 가르쳐 줘|모의시험을 만들어 줘|내 이해도를 확인해 줘|코드 디버깅을 도와줘|알고리즘을 '
+       '설명해 줘|경계 사례를 고려한 코드를 작성해 줘|내 글을 개선해 줘|전문적인 이메일을 작성해 줘|도입부를 두 가지 버전으로 제안해 줘|분위기와 색상 팔레트를 만들어 줘|창의적인 아이디어를 제안해 '
+       '줘|이미지 콘셉트를 디자인해 줘|신뢰할 수 있는 출처로 주제를 조사해 줘|최근 연구를 비교해 줘|참고문헌을 포함한 연구 요약을 만들어 줘|영어 회화를 연습하자|내 문법을 고쳐 줘|유용한 어휘를 '
+       '가르쳐 줘|도움말',
+ 'hi': 'मुझे कुछ दिलचस्प समझाओ|मेरा दिन व्यवस्थित करने में मदद करो|दो अलग-अलग विचारों की तुलना करो|मुझे एक कठिन '
+       'अवधारणा सिखाओ|एक अभ्यास परीक्षा बनाओ|मेरी समझ की जाँच करो|मेरे कोड की त्रुटियाँ ढूँढने में मदद करो|एक '
+       'एल्गोरिदम समझाओ|सीमांत स्थितियों को ध्यान में रखकर कोड लिखो|मेरे लेखन को बेहतर बनाओ|एक पेशेवर ईमेल लिखो|परिचय '
+       'के दो संस्करण दो|एक माहौल और रंग योजना बनाओ|रचनात्मक विचार सुझाओ|चित्र की अवधारणा तैयार करो|विश्वसनीय स्रोतों '
+       'से किसी विषय पर शोध करो|हालिया अध्ययनों की तुलना करो|संदर्भों सहित शोध सारांश बनाओ|अंग्रेज़ी बातचीत का अभ्यास '
+       'करें|मेरे व्याकरण की गलतियाँ सुधारो|मुझे उपयोगी शब्द सिखाओ|सहायता',
+ 'ur': 'مجھے کوئی دلچسپ بات سمجھائیں|میرا دن منظم کرنے میں مدد کریں|دو مختلف خیالات کا موازنہ کریں|مجھے ایک مشکل تصور '
+       'سکھائیں|ایک مشقی امتحان تیار کریں|میری سمجھ کو جانچیں|میرے کوڈ کی غلطیاں تلاش کرنے میں مدد کریں|ایک الگورتھم '
+       'سمجھائیں|حدی صورتوں کو مدنظر رکھ کر کوڈ لکھیں|میری تحریر بہتر بنائیں|ایک پیشہ ورانہ ای میل لکھیں|تعارف کے دو '
+       'مختلف نمونے دیں|ماحول اور رنگوں کا مجموعہ بنائیں|تخلیقی خیالات تجویز کریں|ایک تصویر کا تصور ڈیزائن کریں|معتبر '
+       'ذرائع سے کسی موضوع پر تحقیق کریں|حالیہ مطالعات کا موازنہ کریں|حوالوں کے ساتھ تحقیقی خلاصہ بنائیں|انگریزی گفتگو '
+       'کی مشق کریں|میری گرامر درست کریں|مجھے مفید الفاظ سکھائیں|مدد',
+ 'fa': 'موضوع جالبی را برایم توضیح بده|کمکم کن روزم را برنامه\u200cریزی کنم|دو ایده متفاوت را مقایسه کن|مفهوم دشواری '
+       'را به من یاد بده|یک آزمون تمرینی بساز|درک مرا ارزیابی کن|برای رفع اشکال کدم کمکم کن|یک الگوریتم را توضیح '
+       'بده|کدی بنویس که حالت\u200cهای مرزی را پوشش دهد|نوشته\u200cام را بهتر کن|یک ایمیل حرفه\u200cای بنویس|دو نسخه '
+       'از یک مقدمه ارائه کن|یک حال\u200cوهوا و پالت رنگ بساز|ایده\u200cهای خلاقانه پیشنهاد بده|مفهومی برای یک تصویر '
+       'طراحی کن|درباره موضوعی با منابع معتبر تحقیق کن|پژوهش\u200cهای اخیر را مقایسه کن|خلاصه پژوهشی همراه با منابع '
+       'تهیه کن|مکالمه انگلیسی تمرین کنیم|اشتباهات دستوری مرا اصلاح کن|واژگان مفید به من یاد بده|راهنما'}
+for _language, _entries in build_translations(_CHAT_STARTER_KEYS, _CHAT_STARTER_VALUES).items():
+    TRANSLATIONS[_language].update(_entries)
+validate_translations()
