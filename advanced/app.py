@@ -200,8 +200,12 @@ def close_db(error=None):
 # SECURITY
 # ==================================================
 
+
 @app.before_request
 def protect_posts():
+    if request.endpoint == "telegram_webhook":
+        return None
+
     if request.method == "POST":
         token = session.get("csrf", "")
 
@@ -216,7 +220,9 @@ def protect_posts():
             if request.path.startswith("/api/") or request.form.get("ajax") == "1":
                 if request.path.startswith("/api/") and not session.get("user_id"):
                     return jsonify(error="Please log in.", code="authentication_required"), 401
+
                 return jsonify(error="Security check failed. Refresh the page and retry.", code="csrf_invalid"), 403
+
             return "Security check failed. Refresh the page and retry.", 403
 
 
@@ -2029,6 +2035,13 @@ def attachment_too_large(error):
 # ==================================================
 # LOCAL DEVELOPMENT
 # ==================================================
+import sys
+from telegram_bot import register_telegram_webhook
+
+register_telegram_webhook(
+    app,
+    sys.modules[__name__]
+)
 
 if __name__ == "__main__":
     app.run(
