@@ -417,7 +417,8 @@
 
                 const matches = (
                     title?.textContent || ""
-                ).toLocaleLowerCase().includes(query);
+                ).toLocaleLowerCase().includes(query) ||
+                    (item.dataset.title || "").toLocaleLowerCase().includes(query);
 
                 item.hidden = !matches;
 
@@ -612,7 +613,24 @@
        05. AI MODES AND PROMPT STARTERS
        ================================================== */
 
+    function localizedStarterTitle(title) {
+        const original = String(title || "").trim();
+        for (const [modeName, config] of Object.entries(modes)) {
+            const index = config.starters.findIndex(text => text === original);
+            if (index !== -1) return tr(`starter_${modeName}_${index + 1}`, original);
+        }
+        return original;
+    }
+
+    function refreshStarterTitles() {
+        $$(".conversation-item[data-title]").forEach(item => {
+            const label = $(".conversation-title", item);
+            if (label) label.textContent = localizedStarterTitle(item.dataset.title);
+        });
+    }
+
     function renderStarters() {
+        refreshStarterTitles();
 
         const container = $("#starters");
 
@@ -3472,7 +3490,7 @@
 
         label.className = "conversation-title";
 
-        label.textContent = title;
+        label.textContent = localizedStarterTitle(title);
 
         link.append(label);
 
@@ -4739,7 +4757,7 @@
 
         ar: {
             greeting: "مرحباً",
-            anonymous: "مرحباً بك في ZAKI AI",
+            anonymous: "مرحباً بك في ذكي",
             subtitle: "كيف يمكنني مساعدتك اليوم؟"
         },
 
