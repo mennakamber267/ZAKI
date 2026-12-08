@@ -1,3 +1,439 @@
+
+# ==================================================
+# ZAKI AI — MULTILINGUAL TRANSLATION SYSTEM
+# ==================================================
+
+LANGUAGES = {
+    "en": "English",
+    "ar": "العربية",
+    "tr": "Türkçe",
+    "de": "Deutsch",
+    "fr": "Français",
+    "es": "Español",
+    "it": "Italiano",
+    "pt": "Português",
+    "ru": "Русский",
+    "zh": "简体中文",
+    "ja": "日本語",
+    "ko": "한국어",
+    "hi": "हिन्दी",
+    "ur": "اردو",
+    "fa": "فارسی",
+}
+
+RTL_LANGUAGES = {"ar", "ur", "fa"}
+
+SPEECH_LANGUAGES = {
+    "en": "en-US",
+    "ar": "ar-SA",
+    "tr": "tr-TR",
+    "de": "de-DE",
+    "fr": "fr-FR",
+    "es": "es-ES",
+    "it": "it-IT",
+    "pt": "pt-BR",
+    "ru": "ru-RU",
+    "zh": "zh-CN",
+    "ja": "ja-JP",
+    "ko": "ko-KR",
+    "hi": "hi-IN",
+    "ur": "ur-PK",
+    "fa": "fa-IR",
+}
+
+KEYS = (
+    "new_chat",
+    "search",
+    "settings",
+    "my_account",
+    "language",
+    "appearance",
+    "login",
+    "signup",
+    "logout",
+    "send",
+    "placeholder",
+    "save",
+    "cancel",
+    "delete",
+    "rename",
+    "welcome",
+)
+
+WORDS = {
+
+    "en": (
+        "New chat",
+        "Search",
+        "Settings",
+        "My account",
+        "Language",
+        "Appearance",
+        "Log in",
+        "Create account",
+        "Log out",
+        "Send",
+        "Ask ZAKI anything...",
+        "Save",
+        "Cancel",
+        "Delete",
+        "Rename",
+        "Welcome to ZAKI AI",
+    ),
+
+    "ar": (
+        "محادثة جديدة",
+        "بحث",
+        "الإعدادات",
+        "حسابي",
+        "اللغة",
+        "المظهر",
+        "تسجيل الدخول",
+        "إنشاء حساب",
+        "تسجيل الخروج",
+        "إرسال",
+        "اسأل زكي عن أي شيء...",
+        "حفظ",
+        "إلغاء",
+        "حذف",
+        "إعادة التسمية",
+        "مرحباً بك في ZAKI AI",
+    ),
+
+    "tr": (
+        "Yeni sohbet",
+        "Ara",
+        "Ayarlar",
+        "Hesabım",
+        "Dil",
+        "Görünüm",
+        "Giriş yap",
+        "Hesap oluştur",
+        "Çıkış yap",
+        "Gönder",
+        "ZAKI'ye istediğini sor...",
+        "Kaydet",
+        "İptal",
+        "Sil",
+        "Yeniden adlandır",
+        "ZAKI AI'ya hoş geldiniz",
+    ),
+
+    "de": (
+        "Neuer Chat",
+        "Suchen",
+        "Einstellungen",
+        "Mein Konto",
+        "Sprache",
+        "Darstellung",
+        "Anmelden",
+        "Konto erstellen",
+        "Abmelden",
+        "Senden",
+        "Frag ZAKI etwas...",
+        "Speichern",
+        "Abbrechen",
+        "Löschen",
+        "Umbenennen",
+        "Willkommen bei ZAKI AI",
+    ),
+
+    "fr": (
+        "Nouvelle discussion",
+        "Rechercher",
+        "Paramètres",
+        "Mon compte",
+        "Langue",
+        "Apparence",
+        "Connexion",
+        "Créer un compte",
+        "Déconnexion",
+        "Envoyer",
+        "Demandez ce que vous voulez à ZAKI...",
+        "Enregistrer",
+        "Annuler",
+        "Supprimer",
+        "Renommer",
+        "Bienvenue sur ZAKI AI",
+    ),
+
+    "es": (
+        "Nuevo chat",
+        "Buscar",
+        "Configuración",
+        "Mi cuenta",
+        "Idioma",
+        "Apariencia",
+        "Iniciar sesión",
+        "Crear cuenta",
+        "Cerrar sesión",
+        "Enviar",
+        "Pregúntale lo que quieras a ZAKI...",
+        "Guardar",
+        "Cancelar",
+        "Eliminar",
+        "Renombrar",
+        "Te damos la bienvenida a ZAKI AI",
+    ),
+
+    "it": (
+        "Nuova chat",
+        "Cerca",
+        "Impostazioni",
+        "Il mio account",
+        "Lingua",
+        "Aspetto",
+        "Accedi",
+        "Crea account",
+        "Esci",
+        "Invia",
+        "Chiedi qualsiasi cosa a ZAKI...",
+        "Salva",
+        "Annulla",
+        "Elimina",
+        "Rinomina",
+        "Ti diamo il benvenuto su ZAKI AI",
+    ),
+
+    "pt": (
+        "Nova conversa",
+        "Pesquisar",
+        "Configurações",
+        "Minha conta",
+        "Idioma",
+        "Aparência",
+        "Entrar",
+        "Criar conta",
+        "Sair",
+        "Enviar",
+        "Pergunte qualquer coisa ao ZAKI...",
+        "Salvar",
+        "Cancelar",
+        "Excluir",
+        "Renomear",
+        "Boas-vindas ao ZAKI AI",
+    ),
+
+    "ru": (
+        "Новый чат",
+        "Поиск",
+        "Настройки",
+        "Мой аккаунт",
+        "Язык",
+        "Внешний вид",
+        "Войти",
+        "Создать аккаунт",
+        "Выйти",
+        "Отправить",
+        "Спросите ZAKI о чём угодно...",
+        "Сохранить",
+        "Отмена",
+        "Удалить",
+        "Переименовать",
+        "Добро пожаловать в ZAKI AI",
+    ),
+
+    "zh": (
+        "新建对话",
+        "搜索",
+        "设置",
+        "我的账户",
+        "语言",
+        "外观",
+        "登录",
+        "创建账户",
+        "退出登录",
+        "发送",
+        "向 ZAKI 提问...",
+        "保存",
+        "取消",
+        "删除",
+        "重命名",
+        "欢迎使用 ZAKI AI",
+    ),
+
+    "ja": (
+        "新しいチャット",
+        "検索",
+        "設定",
+        "マイアカウント",
+        "言語",
+        "外観",
+        "ログイン",
+        "アカウント作成",
+        "ログアウト",
+        "送信",
+        "ZAKI に何でも聞いてください...",
+        "保存",
+        "キャンセル",
+        "削除",
+        "名前を変更",
+        "ZAKI AI へようこそ",
+    ),
+
+    "ko": (
+        "새 채팅",
+        "검색",
+        "설정",
+        "내 계정",
+        "언어",
+        "화면 설정",
+        "로그인",
+        "계정 만들기",
+        "로그아웃",
+        "보내기",
+        "ZAKI에게 무엇이든 물어보세요...",
+        "저장",
+        "취소",
+        "삭제",
+        "이름 변경",
+        "ZAKI AI에 오신 것을 환영합니다",
+    ),
+
+    "hi": (
+        "नई चैट",
+        "खोजें",
+        "सेटिंग्स",
+        "मेरा खाता",
+        "भाषा",
+        "दिखावट",
+        "लॉग इन करें",
+        "खाता बनाएँ",
+        "लॉग आउट करें",
+        "भेजें",
+        "ZAKI से कुछ भी पूछें...",
+        "सहेजें",
+        "रद्द करें",
+        "हटाएँ",
+        "नाम बदलें",
+        "ZAKI AI में आपका स्वागत है",
+    ),
+
+    "ur": (
+        "نئی گفتگو",
+        "تلاش",
+        "ترتیبات",
+        "میرا اکاؤنٹ",
+        "زبان",
+        "ظاہری شکل",
+        "لاگ ان کریں",
+        "اکاؤنٹ بنائیں",
+        "لاگ آؤٹ کریں",
+        "بھیجیں",
+        "ZAKI سے کچھ بھی پوچھیں...",
+        "محفوظ کریں",
+        "منسوخ کریں",
+        "حذف کریں",
+        "نام تبدیل کریں",
+        "ZAKI AI میں خوش آمدید",
+    ),
+
+    "fa": (
+        "گفتگوی جدید",
+        "جستجو",
+        "تنظیمات",
+        "حساب من",
+        "زبان",
+        "ظاهر",
+        "ورود",
+        "ایجاد حساب",
+        "خروج از حساب",
+        "ارسال",
+        "هر چیزی از ZAKI بپرسید...",
+        "ذخیره",
+        "لغو",
+        "حذف",
+        "تغییر نام",
+        "به ZAKI AI خوش آمدید",
+    ),
+}
+
+
+# ==================================================
+# CORE TRANSLATION FUNCTIONS
+# ==================================================
+
+def normalize_language(language="en"):
+
+    if not isinstance(language, str):
+        return "en"
+
+    language = (
+        language.strip()
+        .lower()
+        .replace("_", "-")
+        .split("-")[0]
+    )
+
+    return language if language in LANGUAGES else "en"
+
+
+def get_direction(language="en"):
+
+    language = normalize_language(language)
+
+    return "rtl" if language in RTL_LANGUAGES else "ltr"
+
+
+def get_speech_language(language="en"):
+
+    language = normalize_language(language)
+
+    return SPEECH_LANGUAGES.get(language, "en-US")
+
+
+def build_translations(keys, values):
+
+    result = {}
+
+    for language in LANGUAGES:
+
+        if language not in values:
+
+            raise ValueError(
+                f"Missing translations for {language}"
+            )
+
+        words = values[language]
+
+        if len(words) != len(keys):
+
+            raise ValueError(
+                f"Invalid translation length for "
+                f"{language}: {len(words)} "
+                f"instead of {len(keys)}"
+            )
+
+        result[language] = dict(
+            zip(keys, words)
+        )
+
+    return result
+
+
+TRANSLATIONS = build_translations(
+    KEYS,
+    WORDS
+)
+
+
+def get_translations(language="en"):
+
+    language = normalize_language(language)
+
+    return {
+        **TRANSLATIONS["en"],
+        **TRANSLATIONS.get(language, {})
+    }
+
+
+def translate(key, language="en"):
+
+    return get_translations(language).get(
+        key,
+        key
+    )
+
 LANGUAGES = {
     "en": "English",
     "ar": "العربية",
