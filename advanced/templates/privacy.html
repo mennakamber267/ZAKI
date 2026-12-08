@@ -1,1207 +1,1425 @@
-
 {% extends "base.html" %}
-
-{% block title %}Privacy & Data Protection — ZAKI AI{% endblock %}
-
+{# ZAKI AI privacy notice — draft. Complete operator details and obtain legal review before public use. #}
+{% set privacy_copy = {
+  "en": {
+    "ui": [
+      "Privacy and transparency",
+      "Your data. Your choices.",
+      "Understand how ZAKI AI processes information and the choices available to you.",
+      "On this page",
+      "Return to ZAKI",
+      "Privacy policy"
+    ],
+    "highlights": [
+      [
+        "Data protection",
+        "Supported stored personal information and chat content are encrypted."
+      ],
+      [
+        "Account security",
+        "Password hashing, email verification and account ownership checks help protect access."
+      ],
+      [
+        "Your controls",
+        "Manage your profile, preferences and saved conversations."
+      ]
+    ],
+    "sections": [
+      [
+        "Overview",
+        "ZAKI AI supports learning, research, writing, programming, creativity and everyday assistance. This notice describes collection, use, storage and sharing of information."
+      ],
+      [
+        "Information collected",
+        "We process registered email, password hashes for password-based accounts, display name, messages, submitted files and images, language, theme, preferences, authentication and usage records, and technical security information. Google sign-in also uses a verified email and a Google account identifier. Avoid sharing passwords, financial credentials, confidential files or unnecessary sensitive information."
+      ],
+      [
+        "How information is used",
+        "Information supports authentication, verification emails, AI responses, saved history, preferences, password recovery, abuse prevention, security, troubleshooting and service reliability."
+      ],
+      [
+        "Data security",
+        "Supported stored fields use AES-256-GCM application-level encryption; passwords are hashed. Verification codes expire and account ownership is checked. This is not end-to-end encryption: the application decrypts relevant content to provide services, and authorized operators with sufficient access may technically access it. Absolute security is not guaranteed."
+      ],
+      [
+        "Service providers",
+        "Anthropic generates replies and analyzes submitted files; Supabase hosts database storage; Render hosts the application; Brevo sends account emails; Google handles optional sign-in; OpenAI generates requested images when configured; Tavily processes web search queries when used. Relevant data is shared to provide these features. Provider terms, retention and international processing may differ; consult their notices below."
+      ],
+      [
+        "Saved conversations",
+        "Regular conversations are saved to your account. Relevant history may be sent to the AI provider. You can rename, pin, archive, export or delete chats. Archiving is not deletion."
+      ],
+      [
+        "Personalization",
+        "Your preferred name may be included in saved-chat AI requests. Turning off personalization stops saved preference text from being included; it does not necessarily suppress your name or delete prior preferences or conversations."
+      ],
+      [
+        "Temporary conversations",
+        "Temporary chat content is not added to regular saved history. It is still processed by the application and providers, and usage or security records and provider retention may apply. Temporary does not mean anonymous or zero retention. Image generation currently uses temporary mode."
+      ],
+      [
+        "Files, images and voice",
+        "Uploaded files and images may be sent to AI providers for processing. Browser speech recognition and read-aloud may use external speech services depending on your device. Only share content you have permission to submit."
+      ],
+      [
+        "Cookies and browser storage",
+        "Essential session cookies support login and security; browser storage may remember interface preferences. The upgraded backend uses a rolling seven-day authenticated session. Disabling essential cookies may prevent login."
+      ],
+      [
+        "Retention and deletion",
+        "Account and saved chat records may remain while your account is active. Verification codes expire after five minutes; expiry is not immediate record deletion. Chat and account deletion target active records; backups, logs and provider retention may differ. Google-only accounts currently require assistance with deletion because the password-based control cannot authenticate them."
+      ],
+      [
+        "Your choices and rights",
+        "Update your name and preferences, export saved chats, delete chats, use temporary mode or request account deletion. Depending on applicable law, rights may include access, correction, deletion, restriction, objection and portability. Separate requests and identity verification may be needed."
+      ],
+      [
+        "AI limitations",
+        "AI responses may be incorrect, incomplete or outdated. Verify important information independently; do not replace qualified medical, legal or financial advice with AI responses."
+      ],
+      [
+        "Policy changes",
+        "This notice may change as features and processing practices change. Material changes should be communicated where required."
+      ],
+      [
+        "Contact and privacy requests",
+        "The official operator identity and verified privacy contact have not yet been published. These must be supplied before treating this draft as a final public privacy notice. Retention schedules, legal bases and international transfer safeguards also need operator confirmation."
+      ]
+    ]
+  },
+  "ar": {
+    "ui": [
+      "الخصوصية والشفافية",
+      "بياناتك. خياراتك.",
+      "تعرّف على طريقة معالجة ذكي للمعلومات والخيارات المتاحة لك.",
+      "في هذه الصفحة",
+      "العودة إلى ذكي",
+      "سياسة الخصوصية"
+    ],
+    "highlights": [
+      [
+        "حماية البيانات",
+        "تُشفّر المعلومات الشخصية المدعومة ومحتوى المحادثات المحفوظة."
+      ],
+      [
+        "أمان الحساب",
+        "يساعد تجزئة كلمات المرور والتحقق من البريد وفحص ملكية الحساب في حماية الوصول."
+      ],
+      [
+        "خياراتك",
+        "أدر ملفك الشخصي وتفضيلاتك ومحادثاتك المحفوظة."
+      ]
+    ],
+    "sections": [
+      [
+        "نظرة عامة",
+        "يدعم ذكي التعلم والبحث والكتابة والبرمجة والإبداع والمساعدة اليومية. يوضح هذا الإشعار جمع المعلومات واستخدامها وتخزينها ومشاركتها."
+      ],
+      [
+        "المعلومات التي نجمعها",
+        "نعالج البريد المسجل وتجزئة كلمات المرور للحسابات التي تستخدمها والاسم والمراسلات والملفات والصور المقدمة واللغة والمظهر والتفضيلات وسجلات المصادقة والاستخدام والمعلومات الأمنية التقنية. يستخدم تسجيل الدخول عبر Google بريداً مؤكداً ومعرّف الحساب أيضاً. تجنب مشاركة كلمات المرور والبيانات المالية والملفات السرية أو المعلومات الحساسة غير الضرورية."
+      ],
+      [
+        "استخدام المعلومات",
+        "تُستخدم المعلومات للمصادقة ورسائل التحقق وإجابات الذكاء الاصطناعي والسجل المحفوظ والتفضيلات واستعادة كلمة المرور ومنع الإساءة والأمان وتشخيص الأعطال وموثوقية الخدمة."
+      ],
+      [
+        "أمان البيانات",
+        "تُشفّر الحقول المدعومة باستخدام AES-256-GCM على مستوى التطبيق وتُجزّأ كلمات المرور. تنتهي صلاحية الرموز ويُتحقق من ملكية الحساب. هذا ليس تشفيراً بين الطرفين؛ يفك التطبيق تشفير المحتوى اللازم وقد يتمكن المشغّلون المخوّلون ذوو الصلاحيات الكافية من الوصول إليه. لا ضمان للأمان المطلق."
+      ],
+      [
+        "مزودو الخدمات",
+        "تولّد Anthropic الردود وتحلل الملفات؛ تستضيف Supabase قاعدة البيانات وRender التطبيق؛ ترسل Brevo رسائل الحساب؛ تدير Google الدخول الاختياري؛ تولّد OpenAI الصور عند تفعيلها؛ وتعالج Tavily استعلامات البحث عند استخدامها. تُشارك البيانات اللازمة لهذه الخدمات، وقد تختلف شروط المزودين ومدد الاحتفاظ والمعالجة الدولية. راجع سياساتهم أدناه."
+      ],
+      [
+        "المحادثات المحفوظة",
+        "تُحفظ المحادثات العادية في حسابك وقد يُرسل السياق اللازم لمزود الذكاء الاصطناعي. يمكنك إعادة التسمية والتثبيت والأرشفة والتصدير والحذف. الأرشفة ليست حذفاً."
+      ],
+      [
+        "التخصيص",
+        "قد يُضمّن اسمك المفضل في طلبات المحادثات المحفوظة. إيقاف التخصيص يمنع إرسال نص التفضيلات المحفوظة، لكنه لا يمنع الاسم بالضرورة ولا يحذف التفضيلات أو المحادثات السابقة."
+      ],
+      [
+        "المحادثات المؤقتة",
+        "لا يضاف المحتوى المؤقت إلى السجل العادي، لكنه يُعالج لدى التطبيق والمزودين وقد تبقى سجلات الاستخدام والأمان وتطبق مدد احتفاظ المزودين. الوضع المؤقت ليس مجهولاً ولا يضمن عدم الاحتفاظ. توليد الصور مؤقت حالياً."
+      ],
+      [
+        "الملفات والصور والصوت",
+        "قد تُرسل الملفات والصور إلى مزودي الذكاء الاصطناعي. وقد يستخدم التعرف على الكلام والقراءة الصوتية خدمات خارجية حسب الجهاز. شارك فقط ما يحق لك تقديمه."
+      ],
+      [
+        "ملفات الارتباط وتخزين المتصفح",
+        "تدعم ملفات الجلسة الأساسية تسجيل الدخول والأمان، وقد يحفظ المتصفح تفضيلات الواجهة. يستخدم الخادم المحدّث جلسة مصادقاً عليها متجددة لمدة سبعة أيام. تعطيل الملفات الأساسية قد يمنع الدخول."
+      ],
+      [
+        "الاحتفاظ والحذف",
+        "قد تبقى بيانات الحساب والمحادثات المحفوظة أثناء نشاط الحساب. تنتهي صلاحية رموز التحقق بعد خمس دقائق دون أن يعني ذلك حذفها فوراً. يستهدف الحذف السجلات النشطة وقد تختلف النسخ الاحتياطية والسجلات ومدد المزودين. تحتاج حسابات Google فقط إلى مساعدة للحذف لأن أداة كلمة المرور لا تصادق عليها."
+      ],
+      [
+        "خياراتك وحقوقك",
+        "عدّل اسمك وتفضيلاتك وصدّر المحادثات أو احذفها واستخدم الوضع المؤقت أو اطلب حذف الحساب. حسب القانون المطبق قد تشمل الحقوق الوصول والتصحيح والحذف والتقييد والاعتراض ونقل البيانات. قد يلزم طلب منفصل والتحقق من الهوية."
+      ],
+      [
+        "حدود الذكاء الاصطناعي",
+        "قد تكون الإجابات خاطئة أو ناقصة أو قديمة. تحقق من المعلومات المهمة ولا تستبدل المشورة الطبية أو القانونية أو المالية المؤهلة بالذكاء الاصطناعي."
+      ],
+      [
+        "تغييرات السياسة",
+        "قد يتغير الإشعار مع تطور الميزات والمعالجة. ينبغي إبلاغ المستخدمين بالتغييرات الجوهرية حيث يلزم."
+      ],
+      [
+        "التواصل وطلبات الخصوصية",
+        "لم تُنشر بعد هوية المشغّل الرسمية ووسيلة التواصل المؤكدة. يجب توفيرهما قبل اعتماد هذه المسودة كإشعار عام نهائي. وتحتاج مدد الاحتفاظ والأسس القانونية وضمانات النقل الدولي إلى تأكيد المشغّل."
+      ]
+    ]
+  },
+  "tr": {
+    "ui": [
+      "Gizlilik ve şeffaflık",
+      "Verilerin. Seçimlerin.",
+      "ZAKI AI'ın bilgileri nasıl işlediğini ve seçeneklerini öğren.",
+      "Bu sayfada",
+      "ZAKI'ye dön",
+      "Gizlilik politikası"
+    ],
+    "highlights": [
+      [
+        "Veri koruma",
+        "Desteklenen kayıtlı kişisel bilgiler ve sohbet içeriği şifrelenir."
+      ],
+      [
+        "Hesap güvenliği",
+        "Parola karma değerleri, e-posta doğrulaması ve sahiplik kontrolleri erişimi korumaya yardımcı olur."
+      ],
+      [
+        "Kontrollerin",
+        "Profilini, tercihlerini ve kayıtlı sohbetlerini yönet."
+      ]
+    ],
+    "sections": [
+      [
+        "Genel bakış",
+        "ZAKI AI öğrenme, araştırma, yazma, programlama, yaratıcılık ve günlük yardımı destekler. Bu bildirim bilgilerin toplanmasını, kullanımını, saklanmasını ve paylaşımını açıklar."
+      ],
+      [
+        "Toplanan bilgiler",
+        "Kayıtlı e-posta, parolalı hesapların parola karma değerleri, görünen ad, mesajlar, gönderilen dosyalar ve görseller, dil, tema, tercihler, kimlik doğrulama ve kullanım kayıtları ile teknik güvenlik bilgileri işlenir. Google girişi doğrulanmış e-posta ve Google hesap kimliği de kullanır. Parola, finansal kimlik bilgileri, gizli dosya veya gereksiz hassas bilgi paylaşma."
+      ],
+      [
+        "Bilgilerin kullanımı",
+        "Bilgiler kimlik doğrulama, doğrulama e-postaları, yapay zekâ yanıtları, kayıtlı geçmiş, tercihler, parola kurtarma, kötüye kullanımı önleme, güvenlik, sorun giderme ve hizmet güvenilirliği için kullanılır."
+      ],
+      [
+        "Veri güvenliği",
+        "Desteklenen alanlar uygulama düzeyinde AES-256-GCM ile şifrelenir; parolalar karma değer olarak saklanır. Kodların süresi dolar ve hesap sahipliği kontrol edilir. Bu uçtan uca şifreleme değildir: uygulama gerekli içeriği çözer ve yeterli yetkiye sahip operatörler teknik olarak erişebilir. Mutlak güvenlik garanti edilmez."
+      ],
+      [
+        "Hizmet sağlayıcılar",
+        "Anthropic yanıt üretir ve dosya analiz eder; Supabase veritabanını, Render uygulamayı barındırır; Brevo hesap e-postalarını gönderir; Google isteğe bağlı girişi sağlar; OpenAI yapılandırıldığında görsel üretir; Tavily kullanıldığında arama sorgularını işler. Gerekli veriler paylaşılır; sağlayıcı koşulları, saklama süreleri ve uluslararası işleme farklı olabilir. Aşağıdaki bildirimleri incele."
+      ],
+      [
+        "Kayıtlı sohbetler",
+        "Normal sohbetler hesabına kaydedilir; gerekli geçmiş yapay zekâ sağlayıcısına gönderilebilir. Sohbetleri yeniden adlandırabilir, sabitleyebilir, arşivleyebilir, dışa aktarabilir veya silebilirsin. Arşivleme silme değildir."
+      ],
+      [
+        "Kişiselleştirme",
+        "Tercih ettiğin ad kayıtlı sohbet isteklerine eklenebilir. Kişiselleştirmeyi kapatmak kayıtlı tercih metninin gönderilmesini durdurur; adını mutlaka gizlemez ve eski tercihleri veya sohbetleri silmez."
+      ],
+      [
+        "Geçici sohbetler",
+        "Geçici içerik normal geçmişe eklenmez fakat uygulama ve sağlayıcılarca işlenir; kullanım ve güvenlik kayıtları ile sağlayıcı saklama süreleri geçerli olabilir. Geçici mod anonimlik veya sıfır saklama garantisi değildir. Görsel üretimi şu anda geçicidir."
+      ],
+      [
+        "Dosyalar, görseller ve ses",
+        "Gönderilen dosya ve görseller yapay zekâ sağlayıcılarına iletilebilir. Tarayıcı konuşma tanıma ve sesli okuma özellikleri cihaza bağlı olarak dış hizmetleri kullanabilir. Yalnızca paylaşma iznin olan içeriği gönder."
+      ],
+      [
+        "Çerezler ve tarayıcı depolaması",
+        "Temel oturum çerezleri giriş ve güvenliği destekler; tarayıcı depolaması arayüz tercihlerini hatırlayabilir. Güncellenmiş sunucu yedi günlük yenilenen kimlik doğrulamalı oturum kullanır. Temel çerezleri kapatmak girişi engelleyebilir."
+      ],
+      [
+        "Saklama ve silme",
+        "Hesap ve kayıtlı sohbetler hesap etkin kaldığı sürece saklanabilir. Doğrulama kodları beş dakikada geçersiz olur; bu anında kayıt silme anlamına gelmez. Silme etkin kayıtları hedefler; yedekler, günlükler ve sağlayıcı süreleri farklı olabilir. Yalnızca Google ile açılan hesaplar için parola kontrolü çalışmadığından silme desteği gerekir."
+      ],
+      [
+        "Seçimlerin ve hakların",
+        "Adını ve tercihlerini güncelle, sohbetleri dışa aktar veya sil, geçici modu kullan ya da hesap silme talebinde bulun. Uygulanabilir hukuka göre erişim, düzeltme, silme, kısıtlama, itiraz ve taşınabilirlik hakları olabilir. Ayrı talep ve kimlik doğrulaması gerekebilir."
+      ],
+      [
+        "Yapay zekâ sınırlamaları",
+        "Yanıtlar hatalı, eksik veya güncel olmayabilir. Önemli bilgileri bağımsız doğrula; yapay zekâyı uzman tıbbi, hukuki veya finansal tavsiyenin yerine koyma."
+      ],
+      [
+        "Politika değişiklikleri",
+        "Özellikler ve işleme uygulamaları değiştikçe bu bildirim güncellenebilir. Gerektiğinde önemli değişiklikler bildirilmelidir."
+      ],
+      [
+        "İletişim ve gizlilik talepleri",
+        "Resmî işletmeci kimliği ve doğrulanmış gizlilik iletişim bilgileri henüz yayımlanmadı. Bu taslak nihai kamuya açık bildirim olarak kullanılmadan önce bunlar eklenmelidir. Saklama süreleri, hukuki dayanaklar ve uluslararası aktarım güvenceleri de işletmeci tarafından doğrulanmalıdır."
+      ]
+    ]
+  },
+  "de": {
+    "ui": [
+      "Datenschutz und Transparenz",
+      "Deine Daten. Deine Entscheidungen.",
+      "Erfahre, wie ZAKI AI Informationen verarbeitet und welche Möglichkeiten du hast.",
+      "Auf dieser Seite",
+      "Zurück zu ZAKI",
+      "Datenschutzhinweis"
+    ],
+    "highlights": [
+      [
+        "Datenschutz",
+        "Unterstützte gespeicherte personenbezogene Daten und Chat-Inhalte werden verschlüsselt."
+      ],
+      [
+        "Kontosicherheit",
+        "Passwort-Hashes, E-Mail-Bestätigung und Eigentumsprüfungen schützen den Zugang."
+      ],
+      [
+        "Deine Möglichkeiten",
+        "Verwalte Profil, Einstellungen und gespeicherte Chats."
+      ]
+    ],
+    "sections": [
+      [
+        "Überblick",
+        "ZAKI AI unterstützt Lernen, Recherche, Schreiben, Programmieren, Kreativität und Alltag. Dieser Hinweis erklärt Erhebung, Nutzung, Speicherung und Weitergabe von Informationen."
+      ],
+      [
+        "Erhobene Informationen",
+        "Wir verarbeiten registrierte E-Mail, Passwort-Hashes bei Passwortkonten, Anzeigename, Nachrichten, eingereichte Dateien und Bilder, Sprache, Design, Präferenzen, Authentifizierungs- und Nutzungsdaten sowie technische Sicherheitsinformationen. Google-Anmeldung nutzt zusätzlich bestätigte E-Mail und Google-Konto-ID. Teile keine Passwörter, Finanzzugangsdaten, vertraulichen Dateien oder unnötigen sensiblen Informationen."
+      ],
+      [
+        "Verwendung",
+        "Daten dienen Anmeldung, Bestätigungsmails, KI-Antworten, Chat-Verlauf, Einstellungen, Passwortwiederherstellung, Missbrauchsschutz, Sicherheit, Fehlerdiagnose und Zuverlässigkeit."
+      ],
+      [
+        "Datensicherheit",
+        "Unterstützte Felder werden auf Anwendungsebene mit AES-256-GCM verschlüsselt; Passwörter werden gehasht. Codes laufen ab und Kontoeigentum wird geprüft. Dies ist keine Ende-zu-Ende-Verschlüsselung: Die Anwendung entschlüsselt benötigte Inhalte; befugte Betreiber mit ausreichendem Zugriff können technisch darauf zugreifen. Absolute Sicherheit ist nicht garantiert."
+      ],
+      [
+        "Dienstleister",
+        "Anthropic erstellt Antworten und analysiert Dateien; Supabase hostet die Datenbank; Render hostet die Anwendung; Brevo versendet Kontomails; Google ermöglicht optionalen Login; OpenAI erzeugt bei entsprechender Konfiguration Bilder; Tavily verarbeitet Suchanfragen. Benötigte Daten werden weitergegeben. Bedingungen, Aufbewahrung und internationale Verarbeitung können abweichen; siehe Hinweise unten."
+      ],
+      [
+        "Gespeicherte Chats",
+        "Normale Chats werden im Konto gespeichert; relevanter Verlauf kann an den KI-Anbieter gehen. Chats lassen sich umbenennen, anheften, archivieren, exportieren oder löschen. Archivieren ist kein Löschen."
+      ],
+      [
+        "Personalisierung",
+        "Dein bevorzugter Name kann in gespeicherten Chat-Anfragen enthalten sein. Das Abschalten der Personalisierung verhindert die Übermittlung gespeicherter Präferenztexte, aber nicht unbedingt des Namens, und löscht keine früheren Daten."
+      ],
+      [
+        "Temporäre Chats",
+        "Temporäre Inhalte erscheinen nicht im normalen Verlauf, werden jedoch von Anwendung und Anbietern verarbeitet. Nutzungs- und Sicherheitsdaten sowie Aufbewahrung beim Anbieter können bestehen bleiben. Temporär bedeutet weder anonym noch ohne Aufbewahrung. Bilderzeugung ist derzeit temporär."
+      ],
+      [
+        "Dateien, Bilder und Sprache",
+        "Dateien und Bilder können an KI-Anbieter gesendet werden. Spracherkennung und Vorlesen im Browser können externe Sprachdienste nutzen. Teile nur Inhalte, die du weitergeben darfst."
+      ],
+      [
+        "Cookies und Browserspeicher",
+        "Notwendige Sitzungscookies ermöglichen Anmeldung und Sicherheit; Browserspeicher kann Einstellungen merken. Das aktualisierte Backend nutzt eine rollierende siebentägige authentifizierte Sitzung. Ohne notwendige Cookies kann die Anmeldung scheitern."
+      ],
+      [
+        "Aufbewahrung und Löschung",
+        "Konten und gespeicherte Chats können während der Kontonutzung bestehen bleiben. Codes laufen nach fünf Minuten ab, werden dadurch nicht sofort gelöscht. Löschung betrifft aktive Datensätze; Backups, Logs und Anbieterfristen können abweichen. Reine Google-Konten benötigen Hilfe bei der Löschung, da die Passwortprüfung nicht greift."
+      ],
+      [
+        "Deine Rechte und Möglichkeiten",
+        "Ändere Name und Präferenzen, exportiere oder lösche Chats, nutze temporäre Chats oder beantrage Kontolöschung. Je nach Recht können Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Übertragbarkeit gelten. Separate Anträge und Identitätsprüfung können nötig sein."
+      ],
+      [
+        "Grenzen der KI",
+        "Antworten können falsch, unvollständig oder veraltet sein. Prüfe wichtige Informationen unabhängig; KI ersetzt keine qualifizierte medizinische, rechtliche oder finanzielle Beratung."
+      ],
+      [
+        "Änderungen",
+        "Der Hinweis kann sich bei neuen Funktionen und Verarbeitungspraktiken ändern. Wesentliche Änderungen sollten bei Bedarf mitgeteilt werden."
+      ],
+      [
+        "Kontakt und Datenschutzanfragen",
+        "Offizielle Betreiberidentität und bestätigter Datenschutzkontakt sind noch nicht veröffentlicht. Vor Nutzung dieses Entwurfs als endgültiger öffentlicher Hinweis müssen sie ergänzt werden. Aufbewahrungsfristen, Rechtsgrundlagen und Schutzmaßnahmen für internationale Übermittlungen sind ebenfalls zu bestätigen."
+      ]
+    ]
+  },
+  "fr": {
+    "ui": [
+      "Confidentialité et transparence",
+      "Vos données. Vos choix.",
+      "Découvrez comment ZAKI AI traite les informations et les choix à votre disposition.",
+      "Sur cette page",
+      "Retour à ZAKI",
+      "Politique de confidentialité"
+    ],
+    "highlights": [
+      [
+        "Protection des données",
+        "Les informations personnelles et les contenus de chat stockés pris en charge sont chiffrés."
+      ],
+      [
+        "Sécurité du compte",
+        "Le hachage des mots de passe, la vérification par e-mail et les contrôles de propriété protègent l'accès."
+      ],
+      [
+        "Vos contrôles",
+        "Gérez votre profil, vos préférences et vos conversations enregistrées."
+      ]
+    ],
+    "sections": [
+      [
+        "Présentation",
+        "ZAKI AI facilite l'apprentissage, la recherche, l'écriture, la programmation, la créativité et l'assistance quotidienne. Cette notice décrit la collecte, l'utilisation, le stockage et le partage d'informations."
+      ],
+      [
+        "Informations collectées",
+        "Nous traitons l'e-mail enregistré, les empreintes des mots de passe pour les comptes concernés, le nom affiché, les messages, fichiers et images transmis, la langue, le thème, les préférences, les données d'authentification et d'utilisation et les informations techniques de sécurité. Google utilise aussi un e-mail vérifié et un identifiant de compte. Évitez les mots de passe, identifiants financiers, fichiers confidentiels et données sensibles inutiles."
+      ],
+      [
+        "Utilisation des informations",
+        "Les données servent à l'authentification, aux e-mails de vérification, aux réponses IA, à l'historique, aux préférences, à la récupération du mot de passe, à la prévention des abus, à la sécurité, au dépannage et à la fiabilité."
+      ],
+      [
+        "Sécurité des données",
+        "Les champs pris en charge sont chiffrés au niveau applicatif avec AES-256-GCM; les mots de passe sont hachés. Les codes expirent et la propriété des comptes est contrôlée. Ce n'est pas du chiffrement de bout en bout : l'application déchiffre les données nécessaires et les opérateurs autorisés disposant d'un accès suffisant peuvent techniquement y accéder. La sécurité absolue n'est pas garantie."
+      ],
+      [
+        "Prestataires",
+        "Anthropic génère les réponses et analyse les fichiers; Supabase héberge la base; Render héberge l'application; Brevo envoie les e-mails; Google permet la connexion facultative; OpenAI génère les images si configuré; Tavily traite les recherches utilisées. Les données nécessaires sont partagées; conditions, conservation et traitement international peuvent varier. Consultez leurs notices ci-dessous."
+      ],
+      [
+        "Conversations enregistrées",
+        "Les chats ordinaires sont sauvegardés dans votre compte; l'historique pertinent peut être transmis au prestataire IA. Vous pouvez renommer, épingler, archiver, exporter ou supprimer les chats. Archiver ne signifie pas supprimer."
+      ],
+      [
+        "Personnalisation",
+        "Votre nom préféré peut figurer dans les requêtes de chats enregistrés. Désactiver la personnalisation arrête l'envoi du texte des préférences enregistrées, mais pas nécessairement du nom, et ne supprime pas les données antérieures."
+      ],
+      [
+        "Conversations temporaires",
+        "Les contenus temporaires ne rejoignent pas l'historique normal, mais sont traités par l'application et les prestataires. Des registres d'utilisation et de sécurité et la conservation des prestataires peuvent s'appliquer. Temporaire ne signifie ni anonyme ni conservation nulle. La génération d'images est actuellement temporaire."
+      ],
+      [
+        "Fichiers, images et voix",
+        "Les fichiers et images peuvent être transmis aux prestataires IA. La reconnaissance et la lecture vocales du navigateur peuvent utiliser des services externes. Partagez uniquement les contenus que vous êtes autorisé à transmettre."
+      ],
+      [
+        "Cookies et stockage du navigateur",
+        "Les cookies de session essentiels permettent la connexion et la sécurité; le navigateur peut mémoriser les préférences. Le serveur mis à jour utilise une session authentifiée glissante de sept jours. Désactiver les cookies essentiels peut empêcher la connexion."
+      ],
+      [
+        "Conservation et suppression",
+        "Les données de compte et chats peuvent être conservés tant que le compte est actif. Les codes expirent après cinq minutes sans suppression immédiate. La suppression vise les enregistrements actifs; sauvegardes, journaux et durées des prestataires peuvent différer. Les comptes Google seuls nécessitent une assistance pour la suppression, car le contrôle par mot de passe ne fonctionne pas pour eux."
+      ],
+      [
+        "Vos choix et droits",
+        "Modifiez nom et préférences, exportez ou supprimez les chats, utilisez le mode temporaire ou demandez la suppression du compte. Selon la loi applicable, droits d'accès, rectification, effacement, limitation, opposition et portabilité peuvent s'appliquer. Une demande distincte et une vérification d'identité peuvent être nécessaires."
+      ],
+      [
+        "Limites de l'IA",
+        "Les réponses peuvent être erronées, incomplètes ou obsolètes. Vérifiez les informations importantes; l'IA ne remplace pas les conseils médicaux, juridiques ou financiers qualifiés."
+      ],
+      [
+        "Modifications",
+        "Cette notice peut évoluer avec les fonctionnalités et les traitements. Les changements importants devraient être communiqués lorsque requis."
+      ],
+      [
+        "Contact et demandes de confidentialité",
+        "L'identité officielle de l'opérateur et son contact vérifié ne sont pas encore publiés. Ils doivent être renseignés avant que ce projet ne devienne une notice publique définitive. Les durées de conservation, bases juridiques et garanties de transferts internationaux doivent aussi être confirmées."
+      ]
+    ]
+  },
+  "es": {
+    "ui": [
+      "Privacidad y transparencia",
+      "Tus datos. Tus decisiones.",
+      "Conoce cómo ZAKI AI procesa información y las opciones disponibles.",
+      "En esta página",
+      "Volver a ZAKI",
+      "Política de privacidad"
+    ],
+    "highlights": [
+      [
+        "Protección de datos",
+        "La información personal almacenada compatible y el contenido de chats se cifran."
+      ],
+      [
+        "Seguridad de la cuenta",
+        "Los hashes de contraseñas, la verificación de correo y los controles de titularidad protegen el acceso."
+      ],
+      [
+        "Tus controles",
+        "Gestiona tu perfil, preferencias y conversaciones guardadas."
+      ]
+    ],
+    "sections": [
+      [
+        "Descripción general",
+        "ZAKI AI ayuda a aprender, investigar, escribir, programar, crear y realizar tareas cotidianas. Este aviso explica la recogida, uso, almacenamiento y comunicación de información."
+      ],
+      [
+        "Información recopilada",
+        "Procesamos correo registrado, hashes de contraseñas de cuentas con contraseña, nombre visible, mensajes, archivos e imágenes enviados, idioma, tema, preferencias, registros de autenticación y uso e información técnica de seguridad. Google utiliza también un correo verificado y un identificador de cuenta. Evita compartir contraseñas, credenciales financieras, archivos confidenciales o datos sensibles innecesarios."
+      ],
+      [
+        "Uso de información",
+        "Los datos sirven para autenticación, correos de verificación, respuestas de IA, historial, preferencias, recuperación de contraseña, prevención de abusos, seguridad, diagnóstico y fiabilidad."
+      ],
+      [
+        "Seguridad de datos",
+        "Los campos compatibles se cifran a nivel de aplicación con AES-256-GCM; las contraseñas se almacenan como hashes. Los códigos caducan y se comprueba la titularidad. No es cifrado de extremo a extremo: la aplicación descifra el contenido necesario y los operadores autorizados con suficiente acceso pueden acceder técnicamente. No se garantiza seguridad absoluta."
+      ],
+      [
+        "Proveedores",
+        "Anthropic genera respuestas y analiza archivos; Supabase aloja la base de datos; Render aloja la aplicación; Brevo envía correos; Google ofrece inicio opcional; OpenAI genera imágenes si está configurado; Tavily procesa consultas de búsqueda cuando se usa. Se comparten los datos necesarios. Las condiciones, conservación y procesamiento internacional pueden variar; consulta los avisos siguientes."
+      ],
+      [
+        "Conversaciones guardadas",
+        "Los chats normales se guardan en tu cuenta y el historial pertinente puede enviarse al proveedor de IA. Puedes renombrar, fijar, archivar, exportar o eliminar chats. Archivar no es eliminar."
+      ],
+      [
+        "Personalización",
+        "Tu nombre preferido puede incluirse en solicitudes de chats guardados. Desactivar la personalización impide enviar el texto de preferencias guardadas, pero no necesariamente el nombre ni elimina datos anteriores."
+      ],
+      [
+        "Conversaciones temporales",
+        "El contenido temporal no se añade al historial normal, pero la aplicación y los proveedores lo procesan. Pueden existir registros de uso y seguridad y conservación por proveedores. Temporal no significa anónimo ni conservación cero. Actualmente la generación de imágenes es temporal."
+      ],
+      [
+        "Archivos, imágenes y voz",
+        "Los archivos e imágenes pueden enviarse a proveedores de IA. El reconocimiento y lectura de voz del navegador pueden utilizar servicios externos según el dispositivo. Comparte solo contenido que tengas permiso de enviar."
+      ],
+      [
+        "Cookies y almacenamiento del navegador",
+        "Las cookies de sesión esenciales permiten el acceso y la seguridad; el navegador puede recordar preferencias. El servidor actualizado usa una sesión autenticada renovable de siete días. Desactivar cookies esenciales puede impedir el acceso."
+      ],
+      [
+        "Conservación y eliminación",
+        "Los datos de cuenta y chats pueden mantenerse mientras la cuenta esté activa. Los códigos caducan a los cinco minutos sin eliminarse inmediatamente. La eliminación se dirige a registros activos; copias, registros y plazos de proveedores pueden diferir. Las cuentas solo de Google necesitan asistencia para eliminarse porque la comprobación de contraseña no las autentica."
+      ],
+      [
+        "Tus opciones y derechos",
+        "Actualiza nombre y preferencias, exporta o elimina chats, usa modo temporal o solicita eliminar la cuenta. Según la ley aplicable, puedes tener derechos de acceso, rectificación, supresión, limitación, oposición y portabilidad. Pueden requerirse solicitudes separadas y verificación de identidad."
+      ],
+      [
+        "Limitaciones de la IA",
+        "Las respuestas pueden ser erróneas, incompletas o desactualizadas. Verifica información importante; la IA no sustituye asesoramiento médico, jurídico o financiero cualificado."
+      ],
+      [
+        "Cambios de política",
+        "El aviso puede cambiar con las funciones y prácticas de tratamiento. Los cambios importantes deben comunicarse cuando proceda."
+      ],
+      [
+        "Contacto y solicitudes de privacidad",
+        "Aún no se han publicado la identidad oficial del operador ni el contacto verificado. Deben añadirse antes de tratar este borrador como aviso público definitivo. También deben confirmarse plazos, bases jurídicas y garantías de transferencias internacionales."
+      ]
+    ]
+  },
+  "it": {
+    "ui": [
+      "Privacy e trasparenza",
+      "I tuoi dati. Le tue scelte.",
+      "Scopri come ZAKI AI tratta le informazioni e quali opzioni hai.",
+      "In questa pagina",
+      "Torna a ZAKI",
+      "Informativa sulla privacy"
+    ],
+    "highlights": [
+      [
+        "Protezione dei dati",
+        "Le informazioni personali archiviate supportate e i contenuti delle chat sono cifrati."
+      ],
+      [
+        "Sicurezza dell'account",
+        "Hash delle password, verifica e-mail e controlli di titolarità proteggono l'accesso."
+      ],
+      [
+        "I tuoi controlli",
+        "Gestisci profilo, preferenze e conversazioni salvate."
+      ]
+    ],
+    "sections": [
+      [
+        "Panoramica",
+        "ZAKI AI supporta studio, ricerca, scrittura, programmazione, creatività e assistenza quotidiana. Questa informativa descrive raccolta, uso, conservazione e condivisione dei dati."
+      ],
+      [
+        "Informazioni raccolte",
+        "Trattiamo e-mail registrata, hash delle password per gli account con password, nome visualizzato, messaggi, file e immagini inviati, lingua, tema, preferenze, registri di autenticazione e utilizzo e dati tecnici di sicurezza. Google usa anche e-mail verificata e identificativo dell'account. Evita password, credenziali finanziarie, file riservati e dati sensibili non necessari."
+      ],
+      [
+        "Uso delle informazioni",
+        "I dati servono per autenticazione, e-mail di verifica, risposte IA, cronologia, preferenze, recupero password, prevenzione abusi, sicurezza, diagnosi e affidabilità."
+      ],
+      [
+        "Sicurezza dei dati",
+        "I campi supportati sono cifrati a livello applicativo con AES-256-GCM; le password sono sottoposte a hashing. I codici scadono e la titolarità è verificata. Non è cifratura end-to-end: l'applicazione decifra i contenuti necessari e gli operatori autorizzati con accesso sufficiente possono accedervi tecnicamente. La sicurezza assoluta non è garantita."
+      ],
+      [
+        "Fornitori",
+        "Anthropic genera risposte e analizza file; Supabase ospita il database; Render l'applicazione; Brevo invia e-mail; Google gestisce l'accesso facoltativo; OpenAI genera immagini se configurato; Tavily elabora le ricerche quando usato. I dati necessari sono condivisi; condizioni, conservazione e trattamento internazionale possono variare. Consulta le informative sotto."
+      ],
+      [
+        "Conversazioni salvate",
+        "Le chat normali sono salvate nell'account e la cronologia pertinente può essere inviata al fornitore IA. Puoi rinominare, fissare, archiviare, esportare o eliminare chat. Archiviare non significa eliminare."
+      ],
+      [
+        "Personalizzazione",
+        "Il nome preferito può comparire nelle richieste delle chat salvate. Disattivare la personalizzazione interrompe l'invio del testo delle preferenze, non necessariamente del nome, e non elimina i dati precedenti."
+      ],
+      [
+        "Conversazioni temporanee",
+        "I contenuti temporanei non entrano nella cronologia normale ma sono trattati da applicazione e fornitori. Possono restare registri di utilizzo e sicurezza e valere le conservazioni dei fornitori. Temporaneo non significa anonimo o senza conservazione. La generazione di immagini è attualmente temporanea."
+      ],
+      [
+        "File, immagini e voce",
+        "File e immagini possono essere inviati ai fornitori IA. Riconoscimento e lettura vocale del browser possono usare servizi esterni secondo il dispositivo. Condividi solo ciò che sei autorizzato a inviare."
+      ],
+      [
+        "Cookie e memoria del browser",
+        "I cookie di sessione essenziali supportano accesso e sicurezza; il browser può ricordare preferenze. Il backend aggiornato usa una sessione autenticata rinnovabile di sette giorni. Disabilitare i cookie essenziali può impedire l'accesso."
+      ],
+      [
+        "Conservazione e cancellazione",
+        "Account e chat possono restare finché l'account è attivo. I codici scadono dopo cinque minuti senza cancellazione immediata. La cancellazione riguarda i record attivi; backup, log e tempi dei fornitori possono variare. Gli account solo Google richiedono assistenza per la cancellazione perché il controllo password non li autentica."
+      ],
+      [
+        "Scelte e diritti",
+        "Modifica nome e preferenze, esporta o elimina chat, usa il modo temporaneo o richiedi la cancellazione dell'account. Secondo la legge applicabile possono valere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità. Possono servire richieste separate e verifica dell'identità."
+      ],
+      [
+        "Limiti dell'IA",
+        "Le risposte possono essere errate, incomplete o obsolete. Verifica le informazioni importanti; l'IA non sostituisce consulenza medica, legale o finanziaria qualificata."
+      ],
+      [
+        "Modifiche",
+        "L'informativa può cambiare con funzionalità e trattamenti. Le modifiche rilevanti dovrebbero essere comunicate ove richiesto."
+      ],
+      [
+        "Contatti e richieste privacy",
+        "Identità ufficiale del gestore e contatto privacy verificato non sono ancora pubblicati. Devono essere aggiunti prima di usare questa bozza come informativa pubblica definitiva. Tempi, basi giuridiche e garanzie dei trasferimenti internazionali devono essere confermati."
+      ]
+    ]
+  },
+  "pt": {
+    "ui": [
+      "Privacidade e transparência",
+      "Seus dados. Suas escolhas.",
+      "Entenda como ZAKI AI processa informações e quais opções você tem.",
+      "Nesta página",
+      "Voltar ao ZAKI",
+      "Política de privacidade"
+    ],
+    "highlights": [
+      [
+        "Proteção de dados",
+        "Informações pessoais armazenadas compatíveis e conteúdo de conversas são criptografados."
+      ],
+      [
+        "Segurança da conta",
+        "Hashes de senhas, verificação de e-mail e controles de titularidade ajudam a proteger o acesso."
+      ],
+      [
+        "Seus controles",
+        "Gerencie perfil, preferências e conversas salvas."
+      ]
+    ],
+    "sections": [
+      [
+        "Visão geral",
+        "ZAKI AI ajuda em estudos, pesquisa, escrita, programação, criatividade e tarefas diárias. Este aviso descreve coleta, uso, armazenamento e compartilhamento de informações."
+      ],
+      [
+        "Informações coletadas",
+        "Processamos e-mail cadastrado, hashes de senhas de contas com senha, nome de exibição, mensagens, arquivos e imagens enviados, idioma, tema, preferências, registros de autenticação e uso e informações técnicas de segurança. Google também usa e-mail verificado e identificador da conta. Evite senhas, credenciais financeiras, arquivos confidenciais e dados sensíveis desnecessários."
+      ],
+      [
+        "Uso das informações",
+        "Os dados servem para autenticação, e-mails de verificação, respostas de IA, histórico, preferências, recuperação de senha, prevenção de abuso, segurança, diagnóstico e confiabilidade."
+      ],
+      [
+        "Segurança de dados",
+        "Campos compatíveis são criptografados na aplicação com AES-256-GCM; senhas são armazenadas como hashes. Códigos expiram e a titularidade é verificada. Não é criptografia de ponta a ponta: a aplicação descriptografa conteúdo necessário e operadores autorizados com acesso suficiente podem tecnicamente acessá-lo. Segurança absoluta não é garantida."
+      ],
+      [
+        "Provedores",
+        "Anthropic gera respostas e analisa arquivos; Supabase hospeda o banco; Render hospeda a aplicação; Brevo envia e-mails; Google oferece login opcional; OpenAI gera imagens quando configurado; Tavily processa buscas quando usado. Dados necessários são compartilhados; termos, retenção e processamento internacional podem variar. Consulte os avisos abaixo."
+      ],
+      [
+        "Conversas salvas",
+        "Conversas comuns são salvas na conta e histórico relevante pode ser enviado ao provedor de IA. Você pode renomear, fixar, arquivar, exportar ou excluir conversas. Arquivar não é excluir."
+      ],
+      [
+        "Personalização",
+        "Seu nome preferido pode integrar solicitações de conversas salvas. Desativar personalização impede o envio do texto de preferências salvas, mas não necessariamente do nome, nem apaga dados anteriores."
+      ],
+      [
+        "Conversas temporárias",
+        "Conteúdo temporário não entra no histórico comum, mas é processado pela aplicação e provedores. Registros de uso e segurança e retenção dos provedores podem se aplicar. Temporário não significa anônimo nem retenção zero. A geração de imagens é atualmente temporária."
+      ],
+      [
+        "Arquivos, imagens e voz",
+        "Arquivos e imagens podem ser enviados a provedores de IA. Reconhecimento e leitura de voz do navegador podem usar serviços externos conforme o dispositivo. Compartilhe apenas conteúdo que tenha permissão de enviar."
+      ],
+      [
+        "Cookies e armazenamento do navegador",
+        "Cookies de sessão essenciais permitem acesso e segurança; o navegador pode lembrar preferências. O backend atualizado usa sessão autenticada renovável de sete dias. Desativar cookies essenciais pode impedir o login."
+      ],
+      [
+        "Retenção e exclusão",
+        "Conta e conversas podem permanecer enquanto a conta estiver ativa. Códigos expiram em cinco minutos sem exclusão imediata. Exclusão visa registros ativos; backups, logs e prazos de provedores podem variar. Contas apenas Google precisam de assistência para exclusão porque a verificação por senha não as autentica."
+      ],
+      [
+        "Suas escolhas e direitos",
+        "Atualize nome e preferências, exporte ou exclua conversas, use modo temporário ou solicite exclusão da conta. Conforme a lei aplicável, direitos de acesso, correção, exclusão, restrição, oposição e portabilidade podem valer. Solicitações separadas e verificação de identidade podem ser necessárias."
+      ],
+      [
+        "Limitações da IA",
+        "Respostas podem estar incorretas, incompletas ou desatualizadas. Verifique informações importantes; IA não substitui orientação médica, jurídica ou financeira qualificada."
+      ],
+      [
+        "Alterações",
+        "O aviso pode mudar com funcionalidades e práticas de tratamento. Mudanças relevantes devem ser comunicadas quando necessário."
+      ],
+      [
+        "Contato e solicitações de privacidade",
+        "Identidade oficial do operador e contato de privacidade verificado ainda não foram publicados. Devem ser adicionados antes de usar este rascunho como aviso público definitivo. Prazos, bases legais e garantias de transferências internacionais também precisam de confirmação."
+      ]
+    ]
+  },
+  "ru": {
+    "ui": [
+      "Конфиденциальность и прозрачность",
+      "Ваши данные. Ваш выбор.",
+      "Узнайте, как ZAKI AI обрабатывает информацию и какие варианты доступны.",
+      "На этой странице",
+      "Вернуться в ZAKI",
+      "Политика конфиденциальности"
+    ],
+    "highlights": [
+      [
+        "Защита данных",
+        "Поддерживаемые сохранённые персональные данные и содержимое чатов шифруются."
+      ],
+      [
+        "Безопасность аккаунта",
+        "Хеширование паролей, подтверждение почты и проверка владельца защищают доступ."
+      ],
+      [
+        "Ваши настройки",
+        "Управляйте профилем, предпочтениями и сохранёнными чатами."
+      ]
+    ],
+    "sections": [
+      [
+        "Обзор",
+        "ZAKI AI помогает учиться, исследовать, писать, программировать, творить и решать повседневные задачи. Уведомление описывает сбор, использование, хранение и передачу информации."
+      ],
+      [
+        "Собираемые сведения",
+        "Обрабатываются зарегистрированная почта, хеши паролей для аккаунтов с паролями, имя, сообщения, отправленные файлы и изображения, язык, тема, предпочтения, записи входа и использования и технические сведения безопасности. Вход через Google использует также подтверждённую почту и идентификатор Google. Не передавайте пароли, финансовые реквизиты, секретные файлы и лишние чувствительные данные."
+      ],
+      [
+        "Использование",
+        "Данные нужны для входа, писем подтверждения, ответов ИИ, истории, настроек, восстановления пароля, предотвращения злоупотреблений, безопасности, диагностики и надёжности."
+      ],
+      [
+        "Безопасность данных",
+        "Поддерживаемые поля шифруются на уровне приложения AES-256-GCM, пароли хешируются. Коды истекают, владелец аккаунта проверяется. Это не сквозное шифрование: приложение расшифровывает нужный контент, а уполномоченные операторы с достаточным доступом технически могут его прочитать. Абсолютная безопасность не гарантируется."
+      ],
+      [
+        "Поставщики услуг",
+        "Anthropic создаёт ответы и анализирует файлы; Supabase размещает базу, Render — приложение; Brevo отправляет письма; Google обеспечивает необязательный вход; OpenAI создаёт изображения при настройке; Tavily обрабатывает поисковые запросы. Передаются необходимые данные; условия, сроки хранения и международная обработка могут различаться. См. уведомления ниже."
+      ],
+      [
+        "Сохранённые чаты",
+        "Обычные чаты сохраняются в аккаунте; нужная история может передаваться поставщику ИИ. Чаты можно переименовать, закрепить, архивировать, экспортировать или удалить. Архивирование не является удалением."
+      ],
+      [
+        "Персонализация",
+        "Предпочитаемое имя может входить в запросы сохранённых чатов. Отключение персонализации прекращает передачу текста сохранённых предпочтений, но не обязательно имени и не удаляет прежние данные."
+      ],
+      [
+        "Временные чаты",
+        "Временный контент не входит в обычную историю, но обрабатывается приложением и поставщиками. Возможны записи использования и безопасности и хранение у поставщиков. Временный режим не означает анонимность или отсутствие хранения. Создание изображений пока временное."
+      ],
+      [
+        "Файлы, изображения и голос",
+        "Файлы и изображения могут передаваться поставщикам ИИ. Распознавание и озвучивание в браузере могут использовать внешние сервисы. Передавайте только разрешённый контент."
+      ],
+      [
+        "Cookie и хранилище браузера",
+        "Необходимые сессионные cookie обеспечивают вход и безопасность; браузер может помнить настройки. Обновлённый сервер использует продлеваемую семидневную авторизованную сессию. Отключение необходимых cookie может помешать входу."
+      ],
+      [
+        "Хранение и удаление",
+        "Аккаунт и чаты могут храниться, пока аккаунт активен. Коды истекают через пять минут, но не удаляются сразу. Удаление касается активных записей; резервные копии, журналы и сроки поставщиков могут отличаться. Аккаунтам только Google нужна помощь с удалением, поскольку проверка пароля их не авторизует."
+      ],
+      [
+        "Ваши права и выбор",
+        "Обновляйте имя и настройки, экспортируйте или удаляйте чаты, используйте временный режим или запрашивайте удаление аккаунта. По применимому праву возможны доступ, исправление, удаление, ограничение, возражение и переносимость. Могут требоваться отдельный запрос и проверка личности."
+      ],
+      [
+        "Ограничения ИИ",
+        "Ответы могут быть неверными, неполными или устаревшими. Проверяйте важные сведения; ИИ не заменяет квалифицированную медицинскую, юридическую или финансовую консультацию."
+      ],
+      [
+        "Изменения",
+        "Уведомление может меняться с функциями и практиками обработки. Существенные изменения следует сообщать, когда это требуется."
+      ],
+      [
+        "Контакты и запросы",
+        "Официальное имя оператора и проверенный контакт ещё не опубликованы. Их необходимо указать до использования проекта как окончательного публичного уведомления. Сроки хранения, правовые основания и гарантии международной передачи также требуют подтверждения."
+      ]
+    ]
+  },
+  "zh": {
+    "ui": [
+      "隐私与透明度",
+      "你的数据，你的选择。",
+      "了解 ZAKI AI 如何处理信息以及你可以作出的选择。",
+      "本页目录",
+      "返回 ZAKI",
+      "隐私政策"
+    ],
+    "highlights": [
+      [
+        "数据保护",
+        "受支持的已存储个人信息和聊天内容经过加密。"
+      ],
+      [
+        "账户安全",
+        "密码哈希、邮件验证及账户归属检查有助于保护访问。"
+      ],
+      [
+        "你的控制权",
+        "管理个人资料、偏好和已保存的聊天。"
+      ]
+    ],
+    "sections": [
+      [
+        "概述",
+        "ZAKI AI 支持学习、研究、写作、编程、创意和日常协助。本通知说明信息的收集、使用、存储及共享。"
+      ],
+      [
+        "收集的信息",
+        "处理注册邮箱、密码账户的密码哈希、显示名称、消息、提交的文件和图像、语言、主题、偏好、认证与使用记录和技术安全信息。Google 登录还使用已验证邮箱和账户标识符。请勿分享密码、金融凭据、机密文件或不必要的敏感信息。"
+      ],
+      [
+        "信息用途",
+        "信息用于认证、验证邮件、AI 回答、聊天记录、偏好设置、密码恢复、防滥用、安全、故障排查和服务可靠性。"
+      ],
+      [
+        "数据安全",
+        "受支持字段采用应用层 AES-256-GCM 加密，密码采用哈希。验证码有有效期，并检查账户归属。这不是端到端加密：应用需要解密相关内容，具有足够权限的授权运营人员技术上可能访问内容。不保证绝对安全。"
+      ],
+      [
+        "服务提供商",
+        "Anthropic 生成回答和分析文件；Supabase 托管数据库；Render 托管应用；Brevo 发送账户邮件；Google 提供可选登录；OpenAI 在配置后生成图像；Tavily 在启用时处理搜索查询。必要数据会被共享，提供商条款、保留和跨境处理可能不同，请参阅下方通知。"
+      ],
+      [
+        "已保存的聊天",
+        "普通聊天保存在账户中，相关历史可能发送给 AI 提供商。可重命名、置顶、归档、导出和删除聊天。归档不等于删除。"
+      ],
+      [
+        "个性化",
+        "已保存聊天请求可能包含你的首选名称。关闭个性化会停止发送已保存的偏好文本，但不一定隐藏名称，也不会删除之前的数据。"
+      ],
+      [
+        "临时聊天",
+        "临时内容不加入普通历史，但仍由应用和提供商处理，使用与安全记录及提供商保留规则可能适用。临时不代表匿名或零保留。图像生成目前采用临时模式。"
+      ],
+      [
+        "文件、图像与语音",
+        "文件和图像可能发送至 AI 提供商。浏览器语音识别和朗读可能使用外部语音服务。仅提交有权分享的内容。"
+      ],
+      [
+        "Cookie 与浏览器存储",
+        "必要会话 Cookie 支持登录与安全，浏览器存储可记住界面偏好。更新后的后端采用七天滚动认证会话。禁用必要 Cookie 可能无法登录。"
+      ],
+      [
+        "保留与删除",
+        "账户和保存的聊天可能在账户活跃期间保留。验证码五分钟后失效，但不代表立即删除记录。删除针对活动记录，备份、日志及提供商保留期限可能不同。仅使用 Google 登录的账户需要协助删除，因为密码验证不适用。"
+      ],
+      [
+        "你的选择与权利",
+        "可更新名称和偏好、导出或删除聊天、使用临时模式或申请删除账户。根据适用法律，可能享有访问、更正、删除、限制、反对和数据可携带权。可能需要单独请求和身份验证。"
+      ],
+      [
+        "AI 的局限",
+        "回答可能错误、不完整或过时。请独立核实重要信息，不要用 AI 取代合格的医疗、法律或财务建议。"
+      ],
+      [
+        "政策变更",
+        "功能与处理方式变化时，本通知可能更新。必要时应告知重大变更。"
+      ],
+      [
+        "联系与隐私请求",
+        "正式运营者身份和已核实的隐私联系方式尚未公布。在将本草案作为最终公开通知前必须补充这些信息。保留期限、法律依据及跨境传输保障也需运营者确认。"
+      ]
+    ]
+  },
+  "ja": {
+    "ui": [
+      "プライバシーと透明性",
+      "あなたのデータ、あなたの選択。",
+      "ZAKI AI の情報処理と利用できる選択肢をご確認ください。",
+      "このページの内容",
+      "ZAKI に戻る",
+      "プライバシーポリシー"
+    ],
+    "highlights": [
+      [
+        "データ保護",
+        "対応する保存済み個人情報とチャット内容は暗号化されます。"
+      ],
+      [
+        "アカウントの安全性",
+        "パスワードのハッシュ化、メール認証、所有者確認でアクセスを保護します。"
+      ],
+      [
+        "利用者の設定",
+        "プロフィール、設定、保存済みチャットを管理できます。"
+      ]
+    ],
+    "sections": [
+      [
+        "概要",
+        "ZAKI AI は学習、調査、執筆、プログラミング、創作、日常の支援を提供します。本通知は情報の収集、利用、保存、共有を説明します。"
+      ],
+      [
+        "収集する情報",
+        "登録メール、パスワード利用アカウントのハッシュ、表示名、メッセージ、提出ファイルと画像、言語、テーマ、設定、認証・利用記録、技術的な安全情報を処理します。Google ログインでは確認済みメールとアカウント識別子も使用します。パスワード、金融認証情報、機密ファイルや不要な機微情報を共有しないでください。"
+      ],
+      [
+        "情報の利用",
+        "認証、確認メール、AI 回答、履歴、設定、パスワード復旧、不正防止、安全性、障害対応、サービスの信頼性に利用します。"
+      ],
+      [
+        "データの安全性",
+        "対応する保存項目はアプリケーション層で AES-256-GCM 暗号化され、パスワードはハッシュ化されます。コードには期限があり、所有者を確認します。エンドツーエンド暗号化ではありません。アプリが必要な内容を復号し、十分な権限を持つ運営者は技術的にアクセスできる場合があります。絶対的安全は保証されません。"
+      ],
+      [
+        "サービス提供者",
+        "Anthropic は回答とファイル分析、Supabase はデータベース、Render はアプリのホスティング、Brevo はメール、Google は任意のログイン、OpenAI は設定時の画像生成、Tavily は利用時の検索を担当します。必要な情報が共有され、各社の条件、保存期間、国外処理は異なる場合があります。下記の通知を確認してください。"
+      ],
+      [
+        "保存済みチャット",
+        "通常のチャットはアカウントに保存され、関連履歴は AI 提供者に送信される場合があります。名前変更、固定、アーカイブ、書き出し、削除が可能です。アーカイブは削除ではありません。"
+      ],
+      [
+        "パーソナライズ",
+        "保存チャットのリクエストに希望の名前が含まれる場合があります。無効にすると保存済み設定文の送信は停止しますが、名前が必ず除外されるわけではなく、以前の情報も削除されません。"
+      ],
+      [
+        "一時チャット",
+        "一時的な内容は通常の履歴に追加されませんが、アプリや提供者が処理します。利用・安全記録や提供者の保存条件が適用される場合があります。匿名性や保存ゼロは保証されません。現在画像生成は一時モードです。"
+      ],
+      [
+        "ファイル・画像・音声",
+        "ファイルや画像は AI 提供者に送信される場合があります。ブラウザの音声認識や読み上げは外部音声サービスを使う場合があります。共有権限のある内容だけを送信してください。"
+      ],
+      [
+        "Cookie とブラウザ保存",
+        "必須セッション Cookie はログインと安全性に必要で、ブラウザ保存は設定を記憶できます。更新されたサーバーは7日間の更新型認証セッションを使用します。必須 Cookie を無効にするとログインできない場合があります。"
+      ],
+      [
+        "保存と削除",
+        "アカウントと保存チャットは利用中に保持される場合があります。コードは5分で失効しますが即時削除ではありません。削除は現行記録が対象で、バックアップ、ログ、提供者の保存条件は異なります。Google 専用アカウントはパスワード認証が使えないため削除に支援が必要です。"
+      ],
+      [
+        "選択肢と権利",
+        "名前と設定の更新、チャットの書き出しや削除、一時モード、アカウント削除申請ができます。適用法によりアクセス、訂正、削除、制限、異議、移転の権利がある場合があります。別途申請と本人確認が必要な場合があります。"
+      ],
+      [
+        "AI の限界",
+        "回答は誤り、不完全、古い場合があります。重要な情報は独自に確認し、専門的な医療、法律、金融助言の代わりにしないでください。"
+      ],
+      [
+        "通知の変更",
+        "機能や処理方法に応じて変更される場合があります。必要に応じて重要な変更を通知すべきです。"
+      ],
+      [
+        "連絡先とプライバシー申請",
+        "正式な運営者情報と確認済みの窓口はまだ公開されていません。本草案を最終的な公開通知にする前に記載が必要です。保存期間、法的根拠、国際移転の保護措置も確認が必要です。"
+      ]
+    ]
+  },
+  "ko": {
+    "ui": [
+      "개인정보 및 투명성",
+      "내 데이터, 내 선택.",
+      "ZAKI AI의 정보 처리 방식과 선택할 수 있는 항목을 알아보세요.",
+      "이 페이지의 내용",
+      "ZAKI로 돌아가기",
+      "개인정보 처리방침"
+    ],
+    "highlights": [
+      [
+        "데이터 보호",
+        "지원되는 저장 개인정보와 채팅 내용은 암호화됩니다."
+      ],
+      [
+        "계정 보안",
+        "비밀번호 해시, 이메일 인증 및 계정 소유권 확인으로 접근을 보호합니다."
+      ],
+      [
+        "사용자 설정",
+        "프로필, 환경설정 및 저장된 채팅을 관리하세요."
+      ]
+    ],
+    "sections": [
+      [
+        "개요",
+        "ZAKI AI는 학습, 조사, 글쓰기, 프로그래밍, 창작 및 일상 지원을 제공합니다. 이 안내는 정보 수집, 사용, 저장 및 공유를 설명합니다."
+      ],
+      [
+        "수집 정보",
+        "등록 이메일, 비밀번호 계정의 비밀번호 해시, 표시 이름, 메시지, 제출 파일과 이미지, 언어, 테마, 환경설정, 인증·사용 기록 및 기술적 보안 정보를 처리합니다. Google 로그인은 확인된 이메일과 계정 식별자도 사용합니다. 비밀번호, 금융 인증 정보, 기밀 파일 또는 불필요한 민감 정보를 공유하지 마세요."
+      ],
+      [
+        "정보 사용",
+        "인증, 확인 이메일, AI 답변, 기록, 환경설정, 비밀번호 복구, 악용 방지, 보안, 문제 해결 및 서비스 안정성에 사용됩니다."
+      ],
+      [
+        "데이터 보안",
+        "지원되는 저장 필드는 애플리케이션 수준 AES-256-GCM 암호화를 사용하고 비밀번호는 해시 처리됩니다. 코드는 만료되며 계정 소유권을 확인합니다. 종단간 암호화는 아닙니다. 애플리케이션은 필요한 내용을 복호화하고 충분한 권한을 가진 운영자는 기술적으로 접근할 수 있습니다. 절대적인 보안은 보장되지 않습니다."
+      ],
+      [
+        "서비스 제공자",
+        "Anthropic은 답변과 파일 분석, Supabase는 데이터베이스, Render는 애플리케이션 호스팅, Brevo는 이메일, Google은 선택 로그인, OpenAI는 설정된 경우 이미지 생성, Tavily는 사용 시 검색을 처리합니다. 필요한 데이터가 공유되며 조건, 보존 및 국제 처리 방식이 다를 수 있습니다. 아래 안내를 참고하세요."
+      ],
+      [
+        "저장된 대화",
+        "일반 채팅은 계정에 저장되며 관련 기록은 AI 제공자에게 전달될 수 있습니다. 이름 변경, 고정, 보관, 내보내기 및 삭제가 가능합니다. 보관은 삭제가 아닙니다."
+      ],
+      [
+        "개인화",
+        "저장 채팅 요청에 선호 이름이 포함될 수 있습니다. 개인화를 끄면 저장된 환경설정 텍스트 전송은 중지되지만 이름까지 반드시 제외되거나 이전 정보가 삭제되지는 않습니다."
+      ],
+      [
+        "임시 대화",
+        "임시 콘텐츠는 일반 기록에 추가되지 않지만 애플리케이션과 제공자가 처리합니다. 사용 및 보안 기록과 제공자의 보존 정책이 적용될 수 있습니다. 익명이나 무보존을 의미하지 않습니다. 이미지 생성은 현재 임시 모드입니다."
+      ],
+      [
+        "파일, 이미지 및 음성",
+        "파일과 이미지는 AI 제공자에게 전송될 수 있습니다. 브라우저 음성 인식과 읽기 기능은 외부 음성 서비스를 이용할 수 있습니다. 공유할 권한이 있는 내용만 제출하세요."
+      ],
+      [
+        "쿠키 및 브라우저 저장소",
+        "필수 세션 쿠키는 로그인과 보안을 지원하며 브라우저는 환경설정을 기억할 수 있습니다. 업데이트된 서버는 7일 갱신형 인증 세션을 사용합니다. 필수 쿠키를 끄면 로그인할 수 없을 수 있습니다."
+      ],
+      [
+        "보존 및 삭제",
+        "계정과 저장 채팅은 활성 계정 기간 동안 보존될 수 있습니다. 코드는 5분 후 만료되지만 즉시 삭제되지는 않습니다. 삭제는 활성 기록을 대상으로 하며 백업, 로그 및 제공자 보존 기간은 다를 수 있습니다. Google 전용 계정은 비밀번호 확인이 불가능해 삭제 지원이 필요합니다."
+      ],
+      [
+        "선택과 권리",
+        "이름과 환경설정 변경, 채팅 내보내기 또는 삭제, 임시 모드 사용, 계정 삭제 요청이 가능합니다. 적용 법률에 따라 접근, 정정, 삭제, 제한, 이의 제기 및 이동권이 있을 수 있습니다. 별도 요청과 신원 확인이 필요할 수 있습니다."
+      ],
+      [
+        "AI의 한계",
+        "답변은 부정확하거나 불완전하거나 오래되었을 수 있습니다. 중요한 정보는 별도로 확인하고 의료, 법률, 금융 전문가의 조언을 대체하지 마세요."
+      ],
+      [
+        "방침 변경",
+        "기능과 처리 방식 변화에 따라 안내가 변경될 수 있습니다. 필요한 경우 중요한 변경을 알려야 합니다."
+      ],
+      [
+        "연락처 및 개인정보 요청",
+        "공식 운영자 신원과 확인된 개인정보 연락처는 아직 게시되지 않았습니다. 이 초안을 최종 공개 안내로 사용하기 전에 추가해야 합니다. 보존 기간, 법적 근거 및 국외 이전 보호 조치도 확인이 필요합니다."
+      ]
+    ]
+  },
+  "hi": {
+    "ui": [
+      "गोपनीयता और पारदर्शिता",
+      "आपका डेटा। आपकी पसंद।",
+      "जानें कि ZAKI AI जानकारी कैसे संसाधित करता है और आपके पास क्या विकल्प हैं।",
+      "इस पृष्ठ पर",
+      "ZAKI पर लौटें",
+      "गोपनीयता नीति"
+    ],
+    "highlights": [
+      [
+        "डेटा सुरक्षा",
+        "समर्थित संग्रहित व्यक्तिगत जानकारी और चैट सामग्री एन्क्रिप्ट की जाती है।"
+      ],
+      [
+        "खाता सुरक्षा",
+        "पासवर्ड हैशिंग, ईमेल सत्यापन और खाता स्वामित्व की जाँच पहुँच की सुरक्षा करते हैं।"
+      ],
+      [
+        "आपके नियंत्रण",
+        "प्रोफ़ाइल, प्राथमिकताएँ और सहेजी गई चैट प्रबंधित करें।"
+      ]
+    ],
+    "sections": [
+      [
+        "अवलोकन",
+        "ZAKI AI अध्ययन, शोध, लेखन, प्रोग्रामिंग, रचनात्मकता और दैनिक सहायता में मदद करता है। यह सूचना जानकारी के संग्रह, उपयोग, भंडारण और साझाकरण का वर्णन करती है।"
+      ],
+      [
+        "एकत्रित जानकारी",
+        "पंजीकृत ईमेल, पासवर्ड वाले खातों के पासवर्ड हैश, प्रदर्शित नाम, संदेश, भेजी गई फ़ाइलें और चित्र, भाषा, थीम, प्राथमिकताएँ, प्रमाणीकरण और उपयोग रिकॉर्ड तथा तकनीकी सुरक्षा जानकारी संसाधित होती है। Google लॉगिन सत्यापित ईमेल और खाता पहचानकर्ता भी उपयोग करता है। पासवर्ड, वित्तीय पहचान जानकारी, गोपनीय फ़ाइलें या अनावश्यक संवेदनशील जानकारी साझा न करें।"
+      ],
+      [
+        "जानकारी का उपयोग",
+        "जानकारी प्रमाणीकरण, सत्यापन ईमेल, AI उत्तर, इतिहास, प्राथमिकताओं, पासवर्ड पुनर्प्राप्ति, दुरुपयोग रोकने, सुरक्षा, समस्या निदान और सेवा विश्वसनीयता के लिए उपयोग होती है।"
+      ],
+      [
+        "डेटा सुरक्षा",
+        "समर्थित फ़ील्ड ऐप स्तर पर AES-256-GCM से एन्क्रिप्ट होते हैं और पासवर्ड हैश किए जाते हैं। कोड समाप्त होते हैं और खाता स्वामित्व जाँचा जाता है। यह एंड-टू-एंड एन्क्रिप्शन नहीं है: ऐप आवश्यक सामग्री डिक्रिप्ट करता है और पर्याप्त पहुँच वाले अधिकृत संचालक तकनीकी रूप से इसे देख सकते हैं। पूर्ण सुरक्षा की गारंटी नहीं है।"
+      ],
+      [
+        "सेवा प्रदाता",
+        "Anthropic उत्तर और फ़ाइल विश्लेषण देता है; Supabase डेटाबेस और Render ऐप होस्ट करते हैं; Brevo ईमेल भेजता है; Google वैकल्पिक लॉगिन देता है; OpenAI कॉन्फ़िगर होने पर चित्र बनाता है; Tavily उपयोग होने पर खोज संसाधित करता है। आवश्यक जानकारी साझा होती है; शर्तें, भंडारण और अंतरराष्ट्रीय संसाधन अलग हो सकते हैं। नीचे उनकी सूचनाएँ देखें।"
+      ],
+      [
+        "सहेजी गई चैट",
+        "सामान्य चैट खाते में सहेजी जाती है और संबंधित इतिहास AI प्रदाता को भेजा जा सकता है। चैट का नाम बदल सकते हैं, पिन, संग्रहित, निर्यात या हटा सकते हैं। संग्रह करना हटाना नहीं है।"
+      ],
+      [
+        "वैयक्तिकरण",
+        "सहेजी गई चैट के अनुरोध में पसंदीदा नाम शामिल हो सकता है। वैयक्तिकरण बंद करने पर सहेजी गई प्राथमिकताओं का पाठ भेजना बंद होता है, लेकिन नाम आवश्यक रूप से नहीं हटता और पुरानी जानकारी नहीं मिटती।"
+      ],
+      [
+        "अस्थायी चैट",
+        "अस्थायी सामग्री सामान्य इतिहास में नहीं जुड़ती लेकिन ऐप और प्रदाता इसे संसाधित करते हैं। उपयोग और सुरक्षा रिकॉर्ड तथा प्रदाता की भंडारण नीतियाँ लागू हो सकती हैं। अस्थायी का अर्थ गुमनाम या शून्य भंडारण नहीं है। चित्र निर्माण वर्तमान में अस्थायी है।"
+      ],
+      [
+        "फ़ाइलें, चित्र और आवाज़",
+        "फ़ाइलें और चित्र AI प्रदाताओं को भेजे जा सकते हैं। ब्राउज़र की वाणी पहचान और पढ़कर सुनाने में बाहरी सेवाएँ उपयोग हो सकती हैं। केवल वही सामग्री भेजें जिसकी अनुमति हो।"
+      ],
+      [
+        "कुकी और ब्राउज़र भंडारण",
+        "आवश्यक सत्र कुकी लॉगिन और सुरक्षा के लिए हैं; ब्राउज़र प्राथमिकताएँ याद रख सकता है। अपडेटेड सर्वर सात दिन का नवीकरणीय प्रमाणित सत्र उपयोग करता है। आवश्यक कुकी बंद करने पर लॉगिन बाधित हो सकता है।"
+      ],
+      [
+        "भंडारण और हटाना",
+        "खाता और चैट सक्रिय खाते की अवधि में रह सकते हैं। कोड पाँच मिनट में समाप्त होते हैं, तुरंत रिकॉर्ड नहीं मिटते। हटाना सक्रिय रिकॉर्ड पर लागू है; बैकअप, लॉग और प्रदाता अवधि अलग हो सकती है। केवल Google खातों को हटाने में सहायता चाहिए क्योंकि पासवर्ड जाँच उन्हें प्रमाणित नहीं करती।"
+      ],
+      [
+        "आपके विकल्प और अधिकार",
+        "नाम और प्राथमिकताएँ बदलें, चैट निर्यात या हटाएँ, अस्थायी मोड उपयोग करें या खाता हटाने का अनुरोध करें। लागू कानून के अनुसार पहुँच, सुधार, मिटाने, सीमित करने, आपत्ति और पोर्टेबिलिटी के अधिकार हो सकते हैं। अलग अनुरोध और पहचान सत्यापन आवश्यक हो सकते हैं।"
+      ],
+      [
+        "AI की सीमाएँ",
+        "उत्तर गलत, अधूरे या पुराने हो सकते हैं। महत्वपूर्ण जानकारी स्वतंत्र रूप से जाँचें; AI योग्य चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।"
+      ],
+      [
+        "नीति में बदलाव",
+        "सुविधाओं और संसाधन तरीकों में बदलाव के साथ सूचना बदल सकती है। जहाँ आवश्यक हो महत्वपूर्ण बदलाव बताए जाने चाहिए।"
+      ],
+      [
+        "संपर्क और गोपनीयता अनुरोध",
+        "आधिकारिक संचालक की पहचान और सत्यापित गोपनीयता संपर्क अभी प्रकाशित नहीं हैं। इस मसौदे को अंतिम सार्वजनिक सूचना बनाने से पहले इन्हें जोड़ना होगा। भंडारण अवधि, कानूनी आधार और अंतरराष्ट्रीय हस्तांतरण सुरक्षा की पुष्टि भी आवश्यक है।"
+      ]
+    ]
+  },
+  "ur": {
+    "ui": [
+      "رازداری اور شفافیت",
+      "آپ کا ڈیٹا۔ آپ کے انتخاب۔",
+      "جانیں کہ ZAKI AI معلومات کیسے استعمال کرتا ہے اور آپ کے پاس کیا اختیارات ہیں۔",
+      "اس صفحے پر",
+      "ZAKI پر واپس جائیں",
+      "رازداری کی پالیسی"
+    ],
+    "highlights": [
+      [
+        "ڈیٹا کا تحفظ",
+        "معاون ذخیرہ شدہ ذاتی معلومات اور چیٹ کا مواد خفیہ کیا جاتا ہے۔"
+      ],
+      [
+        "اکاؤنٹ کی حفاظت",
+        "پاس ورڈ ہیشنگ، ای میل کی تصدیق اور اکاؤنٹ کی ملکیت کی جانچ رسائی کو محفوظ بنانے میں مدد دیتی ہے۔"
+      ],
+      [
+        "آپ کے اختیارات",
+        "اپنا پروفائل، ترجیحات اور محفوظ چیٹس سنبھالیں۔"
+      ]
+    ],
+    "sections": [
+      [
+        "جائزہ",
+        "ZAKI AI تعلیم، تحقیق، تحریر، پروگرامنگ، تخلیق اور روزمرہ مدد فراہم کرتا ہے۔ یہ نوٹس معلومات جمع کرنے، استعمال، ذخیرہ اور اشتراک کی وضاحت کرتا ہے۔"
+      ],
+      [
+        "جمع کردہ معلومات",
+        "رجسٹرڈ ای میل، پاس ورڈ والے اکاؤنٹس کے پاس ورڈ ہیش، نام، پیغامات، بھیجی گئی فائلیں اور تصاویر، زبان، تھیم، ترجیحات، تصدیق اور استعمال کے ریکارڈ اور تکنیکی حفاظتی معلومات استعمال ہوتی ہیں۔ Google لاگ ان تصدیق شدہ ای میل اور اکاؤنٹ شناخت بھی استعمال کرتا ہے۔ پاس ورڈ، مالی اسناد، خفیہ فائلیں یا غیر ضروری حساس معلومات شیئر نہ کریں۔"
+      ],
+      [
+        "معلومات کا استعمال",
+        "معلومات تصدیق، تصدیقی ای میل، AI جوابات، محفوظ تاریخ، ترجیحات، پاس ورڈ بازیابی، غلط استعمال کی روک تھام، حفاظت، خرابی کی تشخیص اور سروس کی قابل اعتمادی کے لیے استعمال ہوتی ہیں۔"
+      ],
+      [
+        "ڈیٹا کی حفاظت",
+        "معاون فیلڈز ایپ کی سطح پر AES-256-GCM سے خفیہ ہوتے ہیں اور پاس ورڈ ہیش کیے جاتے ہیں۔ کوڈ ختم ہوتے ہیں اور اکاؤنٹ کی ملکیت جانچی جاتی ہے۔ یہ اینڈ ٹو اینڈ انکرپشن نہیں ہے؛ ایپ ضروری مواد کو ڈی کرپٹ کرتی ہے اور کافی رسائی والے مجاز منتظم تکنیکی طور پر اسے دیکھ سکتے ہیں۔ مکمل حفاظت کی ضمانت نہیں ہے۔"
+      ],
+      [
+        "سروس فراہم کنندگان",
+        "Anthropic جواب اور فائل تجزیہ فراہم کرتا ہے؛ Supabase ڈیٹابیس اور Render ایپ ہوسٹ کرتے ہیں؛ Brevo ای میل بھیجتا ہے؛ Google اختیاری لاگ ان فراہم کرتا ہے؛ OpenAI ترتیب ہونے پر تصاویر بناتا ہے؛ Tavily استعمال پر تلاش کے سوالات پر عمل کرتا ہے۔ ضروری ڈیٹا شیئر ہوتا ہے، شرائط، ذخیرہ اور بین الاقوامی عمل مختلف ہو سکتے ہیں۔ نیچے ان کے نوٹس دیکھیں۔"
+      ],
+      [
+        "محفوظ گفتگو",
+        "عام چیٹس اکاؤنٹ میں محفوظ ہوتی ہیں اور متعلقہ تاریخ AI فراہم کنندہ کو بھیجی جا سکتی ہے۔ نام بدلیں، پن، آرکائیو، ایکسپورٹ یا حذف کریں۔ آرکائیو کرنا حذف کرنا نہیں ہے۔"
+      ],
+      [
+        "ذاتی ترجیحات",
+        "محفوظ چیٹ کی درخواست میں پسندیدہ نام شامل ہو سکتا ہے۔ ذاتی ترجیحات بند کرنے سے محفوظ ترجیحات کا متن بھیجنا رک جاتا ہے، لیکن نام لازماً نہیں ہٹتا اور پرانا ڈیٹا حذف نہیں ہوتا۔"
+      ],
+      [
+        "عارضی گفتگو",
+        "عارضی مواد عام تاریخ میں شامل نہیں ہوتا مگر ایپ اور فراہم کنندگان اسے پروسیس کرتے ہیں۔ استعمال و حفاظتی ریکارڈ اور فراہم کنندگان کی ذخیرہ پالیسیاں لاگو ہو سکتی ہیں۔ عارضی کا مطلب گمنام یا صفر ذخیرہ نہیں ہے۔ تصاویر بنانا فی الحال عارضی ہے۔"
+      ],
+      [
+        "فائلیں، تصاویر اور آواز",
+        "فائلیں اور تصاویر AI فراہم کنندگان کو بھیجی جا سکتی ہیں۔ براؤزر کی آواز پہچان اور پڑھ کر سنانے میں بیرونی سروسز استعمال ہو سکتی ہیں۔ صرف مجاز مواد بھیجیں۔"
+      ],
+      [
+        "کوکیز اور براؤزر اسٹوریج",
+        "ضروری سیشن کوکیز لاگ ان اور حفاظت کے لیے ہیں؛ براؤزر ترجیحات یاد رکھ سکتا ہے۔ اپ ڈیٹ سرور سات دن کا قابل تجدید تصدیق شدہ سیشن استعمال کرتا ہے۔ ضروری کوکیز بند کرنے سے لاگ ان رک سکتا ہے۔"
+      ],
+      [
+        "ذخیرہ اور حذف",
+        "اکاؤنٹ اور چیٹس فعال اکاؤنٹ کی مدت تک رہ سکتے ہیں۔ کوڈ پانچ منٹ میں ختم ہوتے ہیں مگر فوری حذف نہیں ہوتے۔ حذف فعال ریکارڈ پر لاگو ہے؛ بیک اپ، لاگز اور فراہم کنندگان کی مدت مختلف ہو سکتی ہے۔ صرف Google والے اکاؤنٹس کو حذف کرنے میں مدد چاہیے کیونکہ پاس ورڈ جانچ ان کی تصدیق نہیں کرتی۔"
+      ],
+      [
+        "آپ کے انتخاب اور حقوق",
+        "نام اور ترجیحات بدلیں، چیٹس ایکسپورٹ یا حذف کریں، عارضی موڈ استعمال کریں یا اکاؤنٹ حذف کرنے کی درخواست کریں۔ قابل اطلاق قانون کے مطابق رسائی، اصلاح، حذف، پابندی، اعتراض اور منتقلی کے حقوق ہو سکتے ہیں۔ علیحدہ درخواست اور شناخت کی تصدیق ضروری ہو سکتی ہے۔"
+      ],
+      [
+        "AI کی حدود",
+        "جوابات غلط، نامکمل یا پرانے ہو سکتے ہیں۔ اہم معلومات خود تصدیق کریں؛ AI مستند طبی، قانونی یا مالی مشورے کا متبادل نہیں ہے۔"
+      ],
+      [
+        "پالیسی میں تبدیلی",
+        "خصوصیات اور ڈیٹا پروسیسنگ بدلنے پر نوٹس بدل سکتا ہے۔ ضرورت کے مطابق اہم تبدیلیوں کی اطلاع دی جانی چاہیے۔"
+      ],
+      [
+        "رابطہ اور رازداری کی درخواستیں",
+        "سرکاری آپریٹر کی شناخت اور تصدیق شدہ رازداری رابطہ ابھی شائع نہیں ہوئے۔ مسودے کو حتمی عوامی نوٹس بنانے سے پہلے یہ فراہم کرنا ضروری ہے۔ ذخیرہ مدت، قانونی بنیاد اور بین الاقوامی منتقلی کے حفاظتی اقدامات کی تصدیق بھی ضروری ہے۔"
+      ]
+    ]
+  },
+  "fa": {
+    "ui": [
+      "حریم خصوصی و شفافیت",
+      "داده‌های شما. انتخاب‌های شما.",
+      "با نحوه پردازش اطلاعات در ZAKI AI و گزینه‌های خود آشنا شوید.",
+      "در این صفحه",
+      "بازگشت به ZAKI",
+      "سیاست حریم خصوصی"
+    ],
+    "highlights": [
+      [
+        "حفاظت از داده‌ها",
+        "اطلاعات شخصی ذخیره‌شده پشتیبانی‌شده و محتوای گفتگو رمزگذاری می‌شوند."
+      ],
+      [
+        "امنیت حساب",
+        "هش گذرواژه، تأیید ایمیل و بررسی مالکیت حساب به حفاظت از دسترسی کمک می‌کنند."
+      ],
+      [
+        "کنترل‌های شما",
+        "نمایه، ترجیحات و گفتگوهای ذخیره‌شده را مدیریت کنید."
+      ]
+    ],
+    "sections": [
+      [
+        "نمای کلی",
+        "ZAKI AI از یادگیری، پژوهش، نگارش، برنامه‌نویسی، خلاقیت و کمک روزمره پشتیبانی می‌کند. این اطلاعیه جمع‌آوری، استفاده، ذخیره و اشتراک اطلاعات را توضیح می‌دهد."
+      ],
+      [
+        "اطلاعات جمع‌آوری‌شده",
+        "ایمیل ثبت‌شده، هش گذرواژه حساب‌های دارای گذرواژه، نام نمایشی، پیام‌ها، فایل‌ها و تصاویر ارسالی، زبان، پوسته، ترجیحات، سوابق احراز هویت و استفاده و اطلاعات فنی امنیت پردازش می‌شوند. ورود Google ایمیل تأییدشده و شناسه حساب را نیز استفاده می‌کند. گذرواژه، اطلاعات مالی، فایل محرمانه یا داده حساس غیرضروری را به اشتراک نگذارید."
+      ],
+      [
+        "استفاده از اطلاعات",
+        "اطلاعات برای احراز هویت، ایمیل تأیید، پاسخ هوش مصنوعی، تاریخچه، ترجیحات، بازیابی گذرواژه، جلوگیری از سوءاستفاده، امنیت، رفع اشکال و قابلیت اطمینان استفاده می‌شوند."
+      ],
+      [
+        "امنیت داده",
+        "فیلدهای پشتیبانی‌شده با AES-256-GCM در سطح برنامه رمزگذاری و گذرواژه‌ها هش می‌شوند. کدها منقضی و مالکیت حساب بررسی می‌شود. این رمزگذاری سرتاسری نیست؛ برنامه محتوای لازم را رمزگشایی می‌کند و مسئولان مجاز دارای دسترسی کافی از نظر فنی می‌توانند آن را ببینند. امنیت مطلق تضمین نمی‌شود."
+      ],
+      [
+        "ارائه‌دهندگان خدمات",
+        "Anthropic پاسخ و تحلیل فایل، Supabase میزبانی پایگاه داده، Render میزبانی برنامه، Brevo ارسال ایمیل، Google ورود اختیاری، OpenAI تولید تصویر در صورت پیکربندی و Tavily پردازش جستجو را انجام می‌دهند. داده لازم به اشتراک گذاشته می‌شود؛ شرایط، نگهداری و پردازش بین‌المللی ممکن است متفاوت باشد. اطلاعیه‌های زیر را ببینید."
+      ],
+      [
+        "گفتگوهای ذخیره‌شده",
+        "گفتگوهای عادی در حساب ذخیره می‌شوند و تاریخچه مرتبط ممکن است به ارائه‌دهنده هوش مصنوعی ارسال شود. تغییر نام، سنجاق، بایگانی، خروجی و حذف امکان‌پذیر است. بایگانی حذف نیست."
+      ],
+      [
+        "شخصی‌سازی",
+        "نام ترجیحی ممکن است در درخواست‌های گفتگوهای ذخیره‌شده باشد. خاموش کردن شخصی‌سازی ارسال متن ترجیحات ذخیره‌شده را متوقف می‌کند، اما لزوماً نام را حذف نمی‌کند و داده قبلی را پاک نمی‌کند."
+      ],
+      [
+        "گفتگوهای موقت",
+        "محتوای موقت به تاریخچه عادی اضافه نمی‌شود اما برنامه و ارائه‌دهندگان آن را پردازش می‌کنند. سوابق استفاده و امنیت و نگهداری ارائه‌دهندگان ممکن است اعمال شوند. موقت به معنی ناشناس یا بدون نگهداری نیست. تولید تصویر فعلاً موقت است."
+      ],
+      [
+        "فایل‌ها، تصاویر و صدا",
+        "فایل‌ها و تصاویر ممکن است به ارائه‌دهندگان هوش مصنوعی ارسال شوند. تشخیص گفتار و بلندخوانی مرورگر ممکن است از خدمات بیرونی استفاده کنند. فقط محتوایی را بفرستید که مجاز به اشتراک آن هستید."
+      ],
+      [
+        "کوکی‌ها و ذخیره مرورگر",
+        "کوکی‌های ضروری نشست برای ورود و امنیت هستند؛ مرورگر ممکن است ترجیحات را به خاطر بسپارد. سرور به‌روز شده از نشست احراز هویت هفت‌روزه قابل تمدید استفاده می‌کند. غیرفعال کردن کوکی ضروری ممکن است مانع ورود شود."
+      ],
+      [
+        "نگهداری و حذف",
+        "حساب و گفتگوها ممکن است تا زمانی که حساب فعال است نگهداری شوند. کدها پس از پنج دقیقه منقضی می‌شوند اما فوراً حذف نمی‌شوند. حذف شامل رکوردهای فعال است؛ پشتیبان‌ها، گزارش‌ها و زمان نگهداری ارائه‌دهندگان ممکن است متفاوت باشند. حساب‌های صرفاً Google برای حذف به کمک نیاز دارند زیرا بررسی گذرواژه آنها را احراز نمی‌کند."
+      ],
+      [
+        "انتخاب‌ها و حقوق شما",
+        "نام و ترجیحات را تغییر دهید، گفتگوها را صادر یا حذف کنید، حالت موقت را به کار ببرید یا درخواست حذف حساب دهید. بسته به قانون قابل اجرا ممکن است حقوق دسترسی، اصلاح، حذف، محدودیت، اعتراض و انتقال‌پذیری داشته باشید. درخواست جداگانه و تأیید هویت ممکن است لازم باشد."
+      ],
+      [
+        "محدودیت‌های هوش مصنوعی",
+        "پاسخ‌ها ممکن است نادرست، ناقص یا قدیمی باشند. اطلاعات مهم را مستقل بررسی کنید؛ هوش مصنوعی جایگزین مشاوره تخصصی پزشکی، حقوقی یا مالی نیست."
+      ],
+      [
+        "تغییرات سیاست",
+        "با تغییر قابلیت‌ها و پردازش، اطلاعیه ممکن است تغییر کند. در صورت لزوم تغییرات مهم باید اطلاع‌رسانی شوند."
+      ],
+      [
+        "تماس و درخواست‌های حریم خصوصی",
+        "هویت رسمی گرداننده و تماس تأییدشده حریم خصوصی هنوز منتشر نشده‌اند. پیش از استفاده از پیش‌نویس به عنوان اطلاعیه عمومی نهایی باید این اطلاعات تکمیل شوند. مدت نگهداری، مبانی قانونی و حفاظت‌های انتقال بین‌المللی نیز نیازمند تأیید هستند."
+      ]
+    ]
+  }
+} %}
+{% set pc = privacy_copy.get(lang, privacy_copy['en']) %}
+{% set section_ids = ['overview','information','usage','security','providers','conversations','personalization','temporary','attachments','cookies','retention','rights','limitations','changes','contact'] %}
+{% set providers = [
+    ['Anthropic','https://www.anthropic.com/legal/privacy'],
+    ['Supabase','https://supabase.com/privacy'],
+    ['Render','https://render.com/privacy'],
+    ['Brevo','https://www.brevo.com/legal/privacypolicy/'],
+    ['Google','https://policies.google.com/privacy'],
+    ['OpenAI','https://openai.com/policies/privacy-policy/'],
+    ['Tavily','https://tavily.com/privacy']
+] %}
+{% block title %}{{ pc.ui[5] }} — {{ t.brand_name }}{% endblock %}
 {% block body_class %}privacy-body{% endblock %}
-
-{% block content %}
-
-{% macro icon(name) %}
-<svg class="icon" aria-hidden="true">
-    <use href="#icon-{{ name }}"></use>
-</svg>
-{% endmacro %}
-
-<div class="privacy-layout">
-
-    <!-- Background -->
-
-    <div class="auth-background" aria-hidden="true">
-        <div class="ambient-orb orb-one"></div>
-        <div class="ambient-orb orb-two"></div>
-        <div class="background-grid"></div>
-    </div>
-
-
-    <!-- Header -->
-
-    <header class="auth-header">
-
-        <a href="{{ url_for('index') }}"
-           class="brand">
-
-            <img src="{{ url_for('static', filename='logo.svg') }}"
-                 alt="ZAKI AI"
-                 class="brand-logo">
-
-            <span>ZAKI AI</span>
-
-        </a>
-
-        <div class="auth-header-actions">
-
-            <div class="header-select">
-
-                {{ icon('globe') }}
-
-                <select data-language-select
-                        aria-label="Language">
-
-                    {% for code, label in languages.items() %}
-
-                    <option value="{{ code }}"
-                        {% if lang == code %}selected{% endif %}>
-
-                        {{ label }}
-
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-            <div class="header-select">
-
-                {{ icon('sun') }}
-
-                <select data-theme-select
-                        aria-label="Appearance">
-
-                    <option value="auto"
-                        {% if theme == 'auto' %}selected{% endif %}>
-                        System
-                    </option>
-
-                    <option value="light"
-                        {% if theme == 'light' %}selected{% endif %}>
-                        Light
-                    </option>
-
-                    <option value="dark"
-                        {% if theme == 'dark' %}selected{% endif %}>
-                        Dark
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-    </header>
-
-
-    <main class="privacy-main">
-
-        <a href="{{ url_for('index') }}"
-           class="back-link">
-
-            <span class="back-arrow">←</span>
-
-            Return to ZAKI
-
-        </a>
-
-
-        <!-- Hero section -->
-
-        <section class="privacy-hero">
-
-            <div class="privacy-emblem">
-
-                {{ icon('shield') }}
-
-            </div>
-
-            <div class="privacy-eyebrow">
-
-                PRIVACY & TRANSPARENCY
-
-            </div>
-
-            <h1>
-
-                Your data.
-
-                <span class="gold-text">
-                    Your choices.
-                </span>
-
-            </h1>
-
-            <p>
-
-                Understand how ZAKI AI processes your
-                information and the choices available to you.
-
-            </p>
-
-        </section>
-
-
-        <!-- Privacy highlights -->
-
-        <div class="privacy-highlights">
-
-            <article class="privacy-highlight">
-
-                <div class="privacy-feature-icon">
-
-                    {{ icon('lock') }}
-
-                </div>
-
-                <h3>Data protection</h3>
-
-                <p>
-
-                    Application-level encryption for
-                    supported personal information and
-                    saved conversation content.
-
-                </p>
-
-            </article>
-
-            <article class="privacy-highlight">
-
-                <div class="privacy-feature-icon">
-
-                    {{ icon('shield') }}
-
-                </div>
-
-                <h3>Account security</h3>
-
-                <p>
-
-                    Password hashing and email
-                    verification help protect
-                    access to your account.
-
-                </p>
-
-            </article>
-
-            <article class="privacy-highlight">
-
-                <div class="privacy-feature-icon">
-
-                    {{ icon('settings') }}
-
-                </div>
-
-                <h3>Your controls</h3>
-
-                <p>
-
-                    Manage personalization,
-                    conversations and account data.
-
-                </p>
-
-            </article>
-
-        </div>
-
-
-        <!-- Privacy content -->
-
-        <div class="privacy-document">
-
-
-            <!-- Table of contents -->
-
-            <aside class="privacy-navigation">
-
-                <h3>On this page</h3>
-
-                <a href="#overview">Overview</a>
-
-                <a href="#information">Information collected</a>
-
-                <a href="#usage">How information is used</a>
-
-                <a href="#security">Data security</a>
-
-                <a href="#providers">Service providers</a>
-
-                <a href="#conversations">Conversations</a>
-
-                <a href="#personalization">Personalization</a>
-
-                <a href="#temporary">Temporary chats</a>
-
-                <a href="#attachments">Files and voice</a>
-
-                <a href="#cookies">Cookies</a>
-
-                <a href="#retention">Data retention</a>
-
-                <a href="#rights">Your choices and rights</a>
-
-                <a href="#limitations">AI limitations</a>
-
-                <a href="#changes">Policy changes</a>
-
-                <a href="#contact">Contact</a>
-
-            </aside>
-
-
-            <article class="privacy-article">
-
-                <!-- 01 -->
-
-                <section id="overview"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">01</span>
-
-                    <h2>Overview</h2>
-
-                    <p>
-
-                        ZAKI AI is an artificial intelligence
-                        chat platform designed to support
-                        learning, research, writing, programming,
-                        creativity and everyday assistance.
-
-                    </p>
-
-                    <p>
-
-                        This policy describes how information
-                        may be collected, processed, stored
-                        and shared when you use the platform.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 02 -->
-
-                <section id="information"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">02</span>
-
-                    <h2>Information we collect</h2>
-
-                    <p>
-
-                        Depending on the features you use,
-                        ZAKI AI may process the following
-                        information:
-
-                    </p>
-
-                    <ul>
-
-                        <li>Your registered email address.</li>
-
-                        <li>Your password in securely hashed form.</li>
-
-                        <li>Your preferred display name.</li>
-
-                        <li>Messages and saved conversations.</li>
-
-                        <li>Files and images you choose to submit.</li>
-
-                        <li>Language and appearance preferences.</li>
-
-                        <li>Personalization preferences.</li>
-
-                        <li>Authentication and service usage records.</li>
-
-                        <li>Technical information needed for security.</li>
-
-                    </ul>
-
-                    <div class="privacy-note">
-
-                        {{ icon('info') }}
-
-                        <p>
-
-                            Avoid submitting passwords,
-                            financial credentials, confidential
-                            documents or unnecessary sensitive
-                            personal information in conversations.
-
-                        </p>
-
-                    </div>
-
-                </section>
-
-
-                <!-- 03 -->
-
-                <section id="usage"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">03</span>
-
-                    <h2>How information is used</h2>
-
-                    <p>
-
-                        Information may be processed to:
-
-                    </p>
-
-                    <ul>
-
-                        <li>Create and authenticate accounts.</li>
-
-                        <li>Deliver email verification codes.</li>
-
-                        <li>Generate AI responses.</li>
-
-                        <li>Maintain saved conversation history.</li>
-
-                        <li>Apply your selected preferences.</li>
-
-                        <li>Support account recovery.</li>
-
-                        <li>Prevent abuse and unauthorized access.</li>
-
-                        <li>Diagnose technical problems.</li>
-
-                        <li>Maintain and improve service reliability.</li>
-
-                    </ul>
-
-                </section>
-
-
-                <!-- 04 -->
-
-                <section id="security"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">04</span>
-
-                    <h2>Data security</h2>
-
-                    <p>
-
-                        ZAKI AI is designed to use security
-                        measures including:
-
-                    </p>
-
-                    <div class="privacy-security-grid">
-
-                        <div>
-
-                            {{ icon('lock') }}
-
-                            <strong>Encryption</strong>
-
-                            <p>
-
-                                AES-256-GCM encryption for
-                                supported stored personal
-                                information and messages.
-
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            {{ icon('shield') }}
-
-                            <strong>Password hashing</strong>
-
-                            <p>
-
-                                Passwords are designed to be
-                                stored as hashes rather than
-                                readable text.
-
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            {{ icon('mail') }}
-
-                            <strong>Email verification</strong>
-
-                            <p>
-
-                                Time-limited verification codes
-                                help protect account access.
-
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            {{ icon('user') }}
-
-                            <strong>Access controls</strong>
-
-                            <p>
-
-                                Account ownership checks help
-                                prevent users from accessing
-                                other users' conversations.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    <p>
-
-                        Application-level encryption is not
-                        end-to-end encryption. The application
-                        must decrypt relevant information to
-                        provide its features and generate
-                        AI responses.
-
-                    </p>
-
-                    <p>
-
-                        Authorized operators with sufficient
-                        system access may technically be able
-                        to access decrypted information.
-                        No online service can guarantee
-                        absolute security.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 05 -->
-
-                <section id="providers"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">05</span>
-
-                    <h2>Third-party service providers</h2>
-
-                    <p>
-
-                        ZAKI AI uses external infrastructure
-                        and may send information to external
-                        providers when necessary to deliver
-                        its features.
-
-                    </p>
-
-                    <div class="provider-list">
-
-                        <div class="provider-item">
-
-                            <strong>Anthropic</strong>
-
-                            <p>
-
-                                AI response generation and
-                                supported document or image
-                                analysis.
-
-                            </p>
-
-                            <a href="https://www.anthropic.com/legal/privacy"
-                               target="_blank"
-                               rel="noopener noreferrer">
-
-                                Privacy policy ↗
-
-                            </a>
-
-                        </div>
-
-                        <div class="provider-item">
-
-                            <strong>Supabase</strong>
-
-                            <p>
-
-                                Database infrastructure
-                                and application data storage.
-
-                            </p>
-
-                            <a href="https://supabase.com/privacy"
-                               target="_blank"
-                               rel="noopener noreferrer">
-
-                                Privacy policy ↗
-
-                            </a>
-
-                        </div>
-
-                        <div class="provider-item">
-
-                            <strong>Render</strong>
-
-                            <p>
-
-                                Application hosting and
-                                server infrastructure.
-
-                            </p>
-
-                            <a href="https://render.com/privacy"
-                               target="_blank"
-                               rel="noopener noreferrer">
-
-                                Privacy policy ↗
-
-                            </a>
-
-                        </div>
-
-                        <div class="provider-item">
-
-                            <strong>Brevo</strong>
-
-                            <p>
-
-                                Delivery of verification
-                                and account-related emails.
-
-                            </p>
-
-                            <a href="https://www.brevo.com/legal/privacypolicy/"
-                               target="_blank"
-                               rel="noopener noreferrer">
-
-                                Privacy policy ↗
-
-                            </a>
-
-                        </div>
-
-                        <div class="provider-item">
-
-                            <strong>OpenAI</strong>
-
-                            <p>
-
-                                Image generation when
-                                the feature is configured
-                                and requested.
-
-                            </p>
-
-                            <a href="https://openai.com/policies/privacy-policy/"
-                               target="_blank"
-                               rel="noopener noreferrer">
-
-                                Privacy policy ↗
-
-                            </a>
-
-                        </div>
-
-                        <div class="provider-item">
-
-                            <strong>Tavily</strong>
-
-                            <p>
-
-                                Web search and research
-                                when the feature is configured
-                                and used.
-
-                            </p>
-
-                            <a href="https://tavily.com/privacy"
-                               target="_blank"
-                               rel="noopener noreferrer">
-
-                                Privacy policy ↗
-
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                    <p>
-
-                        These providers may process information
-                        according to their own terms, privacy
-                        policies and applicable agreements.
-                        Processing may occur outside your
-                        country of residence.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 06 -->
-
-                <section id="conversations"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">06</span>
-
-                    <h2>Saved conversations</h2>
-
-                    <p>
-
-                        Regular conversations are intended
-                        to be saved to your account so that
-                        you can return to them later.
-
-                    </p>
-
-                    <p>
-
-                        Relevant conversation history may be
-                        sent to the AI provider to help
-                        maintain context and generate
-                        appropriate responses.
-
-                    </p>
-
-                    <p>
-
-                        Available conversation controls
-                        include renaming, pinning, archiving,
-                        exporting and deleting conversations.
-
-                    </p>
-
-                    <p>
-
-                        Archiving a conversation hides it
-                        from your regular history.
-                        It does not delete the conversation.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 07 -->
-
-                <section id="personalization"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">07</span>
-
-                    <h2>Personalization</h2>
-
-                    <p>
-
-                        ZAKI AI may use your preferred name
-                        and saved preferences to make
-                        responses more relevant to you.
-
-                    </p>
-
-                    <p>
-
-                        You can manage these preferences
-                        through My Account settings.
-
-                    </p>
-
-                    <p>
-
-                        Disabling personalization is intended
-                        to stop saved personalization preferences
-                        from being included in future AI requests.
-                        It does not automatically delete previously
-                        saved conversations or preferences.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 08 -->
-
-                <section id="temporary"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">08</span>
-
-                    <h2>Temporary conversations</h2>
-
-                    <p>
-
-                        Temporary chat mode is designed
-                        to prevent conversation content
-                        from being added to your regular
-                        saved chat history.
-
-                    </p>
-
-                    <p>
-
-                        Temporary messages must still be
-                        processed by the application and
-                        relevant AI service providers.
-
-                    </p>
-
-                    <div class="privacy-note">
-
-                        {{ icon('info') }}
-
-                        <p>
-
-                            Temporary chat does not mean
-                            anonymous communication or
-                            guaranteed zero retention.
-                            Security records, usage records
-                            and provider retention policies
-                            may still apply.
-
-                        </p>
-
-                    </div>
-
-                </section>
-
-
-                <!-- 09 -->
-
-                <section id="attachments"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">09</span>
-
-                    <h2>Files, images and voice</h2>
-
-                    <p>
-
-                        Uploaded files and images may be
-                        processed by external AI providers
-                        to answer your requests.
-
-                    </p>
-
-                    <p>
-
-                        Voice input and read-aloud features
-                        may use speech recognition and
-                        speech synthesis services provided
-                        by your browser or operating system.
-
-                    </p>
-
-                    <p>
-
-                        Depending on your device and browser,
-                        voice processing may involve external
-                        speech services.
-
-                    </p>
-
-                    <p>
-
-                        Only upload information that you
-                        have permission to share.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 10 -->
-
-                <section id="cookies"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">10</span>
-
-                    <h2>Cookies and local storage</h2>
-
-                    <p>
-
-                        ZAKI AI uses session cookies and
-                        may use browser storage to support
-                        authentication, security and
-                        interface preferences.
-
-                    </p>
-
-                    <p>
-
-                        Disabling essential cookies may
-                        prevent login and other account
-                        features from working correctly.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 11 -->
-
-                <section id="retention"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">11</span>
-
-                    <h2>Data retention and deletion</h2>
-
-                    <p>
-
-                        Account information and saved
-                        conversations may be retained
-                        while your account remains active.
-
-                    </p>
-
-                    <p>
-
-                        Verification codes are designed
-                        to expire after five minutes.
-
-                    </p>
-
-                    <p>
-
-                        Deleting conversations or your
-                        account is intended to remove the
-                        associated records from the active
-                        application database.
-
-                    </p>
-
-                    <p>
-
-                        Backups, security records and
-                        information processed by external
-                        providers may remain subject to
-                        separate retention periods and
-                        legal obligations.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 12 -->
-
-                <section id="rights"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">12</span>
-
-                    <h2>Your choices and rights</h2>
-
-                    <p>
-
-                        Depending on applicable law,
-                        you may have rights relating to
-                        access, correction, deletion,
-                        restriction, objection and
-                        portability of your personal data.
-
-                    </p>
-
-                    <p>
-
-                        Available account controls are
-                        intended to allow you to:
-
-                    </p>
-
-                    <ul>
-
-                        <li>Update your preferred name.</li>
-
-                        <li>Manage personalization preferences.</li>
-
-                        <li>Export saved conversations.</li>
-
-                        <li>Delete individual conversations.</li>
-
-                        <li>Use temporary conversations.</li>
-
-                        <li>Request account deletion.</li>
-
-                    </ul>
-
-                    <p>
-
-                        Some rights may require a separate
-                        request and identity verification.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 13 -->
-
-                <section id="limitations"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">13</span>
-
-                    <h2>AI limitations and responsible use</h2>
-
-                    <p>
-
-                        AI-generated information may be
-                        incorrect, incomplete or outdated.
-
-                    </p>
-
-                    <p>
-
-                        ZAKI AI should not be treated as
-                        a replacement for qualified medical,
-                        legal, financial or other professional
-                        advice.
-
-                    </p>
-
-                    <p>
-
-                        Users should independently verify
-                        important information and use
-                        the platform responsibly.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 14 -->
-
-                <section id="changes"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">14</span>
-
-                    <h2>Changes to this policy</h2>
-
-                    <p>
-
-                        This policy may be updated as
-                        ZAKI AI develops, introduces new
-                        features or changes its data
-                        processing practices.
-
-                    </p>
-
-                    <p>
-
-                        Material changes should be
-                        communicated where required
-                        by applicable law.
-
-                    </p>
-
-                </section>
-
-
-                <!-- 15 -->
-
-                <section id="contact"
-                         class="privacy-section">
-
-                    <span class="privacy-section-number">15</span>
-
-                    <h2>Contact and privacy requests</h2>
-
-                    <p>
-
-                        For privacy questions, account
-                        concerns or requests concerning
-                        personal information, contact
-                        the operator of ZAKI AI.
-
-                    </p>
-
-                    <!--
-                    IMPORTANT:
-                    Replace this notice with the actual
-                    operator identity and verified privacy
-                    contact email before public deployment.
-                    -->
-
-                    <div class="privacy-note">
-
-                        {{ icon('mail') }}
-
-                        <p>
-
-                            The official privacy contact
-                            information has not yet been
-                            published.
-
-                        </p>
-
-                    </div>
-
-                </section>
-
-
-                <!-- Return button -->
-
-                <div class="privacy-bottom">
-
-                    <img src="{{ url_for('static', filename='logo.svg') }}"
-                         alt="ZAKI AI"
-                         class="privacy-bottom-logo">
-
-                    <h2>Designed around you.</h2>
-
-                    <p>
-
-                        Understand your choices.
-                        Stay informed about your data.
-
-                    </p>
-
-                    <a href="{{ url_for('index') }}"
-                       class="primary-button">
-
-                        Return to ZAKI
-
-                        {{ icon('arrow-right') }}
-
-                    </a>
-
-                </div>
-
-            </article>
-
-        </div>
-
-    </main>
-
-
-    <!-- Footer -->
-
-    <footer class="auth-footer">
-
-        <div class="footer-brand">
-
-            ZAKI AI
-
-        </div>
-
-        <div class="footer-links">
-
-            <a href="#overview">
-
-                Privacy & Data Protection
-
-            </a>
-
-            <span class="footer-dot">·</span>
-
-            <a href="{{ url_for('index') }}">
-
-                Home
-
-            </a>
-
-        </div>
-
-    </footer>
-
-</div>
-
+{% block head %}
+{{ super() }}
+<meta name="robots" content="noindex, follow">
+<style>
+.privacy-layout { isolation:isolate; }
+.privacy-layout .auth-background { pointer-events:none; }
+.privacy-layout .auth-header,.privacy-layout .auth-footer { position:relative; z-index:1; }
+.privacy-section { scroll-margin-top:24px; }
+.privacy-section h2,.privacy-section p,.privacy-highlight,.privacy-navigation a { overflow-wrap:anywhere; }
+.privacy-section p { white-space:normal; }
+.privacy-navigation a:focus-visible,.privacy-layout a:focus-visible,.privacy-layout select:focus-visible { outline:2px solid var(--gold-dark,#b79b66); outline-offset:3px; }
+.privacy-layout .provider-list { margin-block-start:16px; }
+.privacy-layout .provider-item a { overflow-wrap:anywhere; }
+.privacy-layout .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.privacy-layout .privacy-note { align-items:flex-start; }
+.privacy-layout .privacy-note .icon { flex-shrink:0; }
+[dir="rtl"] .privacy-layout .back-arrow,[dir="rtl"] .privacy-layout .direction-arrow { transform:scaleX(-1); }
+@media(max-width:600px) { .privacy-layout .auth-header-actions { flex-wrap:wrap; } .privacy-navigation { max-width:100%; } .privacy-layout select { font-size:16px; } }
+@media(prefers-reduced-motion:reduce) { .privacy-layout *, .privacy-layout *::before,.privacy-layout *::after { animation:none!important; scroll-behavior:auto!important; transition:none!important; } }
+@media print { .privacy-layout .auth-background,.privacy-layout .auth-header,.privacy-layout .auth-footer,.privacy-navigation,.privacy-bottom,.privacy-layout .back-link {display:none!important;} .privacy-main {padding:0;max-width:none;} .privacy-document {display:block;} .privacy-section {break-inside:avoid; } .privacy-layout {color:#111;background:white;} .privacy-layout p,.privacy-layout h1,.privacy-layout h2,.privacy-layout h3 {color:#111!important;} }
+</style>
 {% endblock %}
-
-
+{% block content %}
+{% macro icon(name, extra='') %}<svg class="icon {{ extra }}" aria-hidden="true" focusable="false"><use href="#icon-{{ name }}"></use></svg>{% endmacro %}
+{% macro local(group, index, part=none) %}<span data-privacy-group="{{ group }}" data-privacy-index="{{ index }}"{% if part is not none %} data-privacy-part="{{ part }}"{% endif %}>{{ pc[group][index] if part is none else pc[group][index][part] }}</span>{% endmacro %}
+<div class="privacy-layout">
+  <div class="auth-background" aria-hidden="true"><div class="ambient-orb orb-one"></div><div class="ambient-orb orb-two"></div><div class="background-grid"></div></div>
+  <header class="auth-header">
+    <a href="{{ url_for('index') }}" class="brand"><img src="{{ url_for('static',filename='logo.svg') }}" alt="" class="brand-logo"><span data-i18n="brand_name">{{ t.brand_name }}</span></a>
+    <div class="auth-header-actions">
+      <div class="header-select">{{ icon('globe') }}<select data-language-select aria-label="{{ t.language }}" data-i18n-aria="language">{% for code,label in languages.items() %}<option value="{{ code }}" lang="{{ code }}"{% if lang==code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="header-select">{{ icon('sun') }}<select data-theme-select aria-label="{{ t.appearance }}" data-i18n-aria="appearance">{% for value in ['auto','light','dark'] %}<option value="{{ value }}" data-i18n="{{ value }}"{% if theme==value %} selected{% endif %}>{{ t[value] }}</option>{% endfor %}</select></div>
+    </div>
+  </header>
+  <main class="privacy-main">
+    <a href="{{ url_for('index') }}" class="back-link"><span class="back-arrow" aria-hidden="true">←</span>{{ local('ui',4) }}</a>
+    <section class="privacy-hero" aria-labelledby="privacyTitle">
+      <div class="privacy-emblem">{{ icon('shield') }}</div>
+      <div class="privacy-eyebrow">{{ local('ui',0) }}</div>
+      <h1 id="privacyTitle" class="gold-text">{{ local('ui',1) }}</h1>
+      <p>{{ local('ui',2) }}</p>
+    </section>
+    <div class="privacy-highlights">
+      {% for item in pc.highlights %}
+      <article class="privacy-highlight"><div class="privacy-feature-icon">{{ icon(['lock','shield','settings'][loop.index0]) }}</div><h3>{{ local('highlights',loop.index0,0) }}</h3><p>{{ local('highlights',loop.index0,1) }}</p></article>
+      {% endfor %}
+    </div>
+    <div class="privacy-document">
+      <nav class="privacy-navigation" aria-labelledby="privacyNavTitle"><h3 id="privacyNavTitle">{{ local('ui',3) }}</h3>{% for id in section_ids %}<a href="#{{ id }}">{{ local('sections',loop.index0,0) }}</a>{% endfor %}</nav>
+      <article class="privacy-article" aria-labelledby="privacyTitle">
+        {% for id in section_ids %}
+        <section id="{{ id }}" class="privacy-section" aria-labelledby="heading-{{ id }}">
+          <span class="privacy-section-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+          <h2 id="heading-{{ id }}">{{ local('sections',loop.index0,0) }}</h2>
+          {% if id in ['contact','temporary','security'] %}<div class="privacy-note">{{ icon('mail' if id=='contact' else 'info') }}<p>{{ local('sections',loop.index0,1) }}</p></div>{% else %}<p>{{ local('sections',loop.index0,1) }}</p>{% endif %}
+          {% if id=='providers' %}
+          <div class="provider-list">{% for provider in providers %}<div class="provider-item"><strong><bdi>{{ provider[0] }}</bdi></strong><a href="{{ provider[1] }}" target="_blank" rel="noopener noreferrer"><span>{{ local('ui',5) }}</span> <span aria-hidden="true">↗</span><span class="sr-only"> — {{ provider[0] }}</span></a></div>{% endfor %}</div>
+          {% endif %}
+        </section>
+        {% endfor %}
+        <div class="privacy-bottom"><img src="{{ url_for('static',filename='logo.svg') }}" alt="" class="privacy-bottom-logo"><h2 data-i18n="designed_around_you">{{ t.designed_around_you }}</h2><a href="{{ url_for('index') }}" class="primary-button">{{ local('ui',4) }}{{ icon('arrow-right','direction-arrow') }}</a></div>
+      </article>
+    </div>
+  </main>
+  <footer class="auth-footer"><div class="footer-brand" data-i18n="brand_name">{{ t.brand_name }}</div><div class="footer-links"><a href="#overview">{{ local('ui',5) }}</a><span class="footer-dot" aria-hidden="true">·</span><a href="{{ url_for('index') }}">{{ local('ui',4) }}</a></div></footer>
+</div>
+<script type="application/json" id="privacy-copy">{{ privacy_copy|tojson }}</script>
+{% endblock %}
 {% block scripts %}
-
+{{ super() }}
 <script>
-
 (() => {
-
-    "use strict";
-
-    const links = Array.from(
-        document.querySelectorAll(
-            ".privacy-navigation a"
-        )
-    );
-
-    const sections = Array.from(
-        document.querySelectorAll(
-            ".privacy-section"
-        )
-    );
-
-    if ("IntersectionObserver" in window) {
-
-        const observer = new IntersectionObserver(
-            entries => {
-
-                entries.forEach(entry => {
-
-                    if (!entry.isIntersecting) return;
-
-                    links.forEach(link => {
-
-                        const active =
-                            link.getAttribute("href")
-                            === "#" + entry.target.id;
-
-                        link.classList.toggle(
-                            "active",
-                            active
-                        );
-
-                        if (active) {
-
-                            link.setAttribute(
-                                "aria-current",
-                                "location"
-                            );
-
-                        } else {
-
-                            link.removeAttribute(
-                                "aria-current"
-                            );
-
-                        }
-
-                    });
-
-                });
-
-            },
-            {
-                rootMargin: "-15% 0px -65% 0px",
-                threshold: 0
-            }
-        );
-
-        sections.forEach(section => {
-
-            observer.observe(section);
-
+    'use strict';
+    const copy = JSON.parse(document.getElementById('privacy-copy').textContent);
+    function refresh() {
+        const lang = document.documentElement.lang || 'en';
+        const data = copy[lang] || copy.en;
+        document.querySelectorAll('[data-privacy-group]').forEach(el => {
+            const row = data[el.dataset.privacyGroup]?.[Number(el.dataset.privacyIndex)];
+            const value = el.dataset.privacyPart === undefined ? row : row?.[Number(el.dataset.privacyPart)];
+            if (typeof value === 'string') el.textContent = value;
         });
-
+        const brand = window.ZAKI?.translations?.brand_name || (lang === 'ar' ? 'ذكي' : 'ZAKI AI');
+        document.title = data.ui[5] + ' — ' + brand;
     }
-
+    document.addEventListener('zaki:settings', refresh);
+    refresh();
+    const links = Array.from(document.querySelectorAll('.privacy-navigation a'));
+    const sections = Array.from(document.querySelectorAll('.privacy-section'));
+    function activate(id) {
+        links.forEach(link => {
+            const active = link.getAttribute('href') === '#' + id;
+            link.classList.toggle('active',active);
+            if(active) link.setAttribute('aria-current','location');
+            else link.removeAttribute('aria-current');
+        });
+    }
+    // Use native fragment links; preserve browser history and keyboard access.
+    links.forEach(link => link.addEventListener('click', () => activate(link.hash.slice(1))));
+    let queued = false;
+    function updateActive() {
+        queued = false;
+        let current = sections[0];
+        for (const section of sections) {
+            if (section.getBoundingClientRect().top <= 100) current = section;
+            else break;
+        }
+        if (current) activate(current.id);
+    }
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(updateActive); } }
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('hashchange',schedule);
+    document.addEventListener('zaki:settings',schedule);
+    schedule();
 })();
-
 </script>
-
 {% endblock %}
