@@ -25,6 +25,9 @@
 
     if (!workspace || !form || !box || !list) return;
 
+    const tr = (key, fallback) =>
+        window.ZAKI?.translations?.[key] || fallback;
+
     const csrf = window.ZAKI?.csrf ||
         $('meta[name="csrf-token"]')?.content ||
         form.elements.csrf?.value;
@@ -116,6 +119,11 @@
         }
     };
 
+    const modeTitle = value => tr(
+        value === "language" ? "language_coach" : value,
+        (modes[value] || modes.general).title
+    );
+
     const speechLanguages = {
         en: "en-US",
         ar: "ar-SA",
@@ -133,7 +141,6 @@
         ur: "ur-PK",
         fa: "fa-IR"
     };
-
 
     /* ==================================================
        01. SHARED HELPERS
@@ -175,7 +182,9 @@
         button.className = "icon-button";
         button.title = label;
         button.setAttribute("aria-label", label);
+
         button.append(icon(name));
+
         button.addEventListener("click", callback);
 
         return button;
@@ -194,8 +203,10 @@
 
         if (!element) {
             element = document.createElement("input");
+
             element.type = "hidden";
             element.name = name;
+
             form.append(element);
         }
 
@@ -219,9 +230,17 @@
     async function copyText(text) {
         try {
             await navigator.clipboard.writeText(text);
-            notify("Copied to clipboard.");
+
+            notify(tr(
+                "copied",
+                "Copied to clipboard."
+            ));
+
         } catch {
-            notify("Clipboard access is unavailable.");
+            notify(tr(
+                "clipboard_error",
+                "Clipboard access is unavailable."
+            ));
         }
     }
 
@@ -249,7 +268,9 @@
         if (controller) return;
 
         box.value = text;
+
         resizeComposer();
+
         box.focus();
     }
 
@@ -258,7 +279,10 @@
     }
 
     function setChatId(value) {
-        setField("chat_id", value ? String(value) : "");
+        setField(
+            "chat_id",
+            value ? String(value) : ""
+        );
     }
 
     function setBusy(busy) {
@@ -272,10 +296,16 @@
             stop.disabled = false;
         }
 
-        box.setAttribute("aria-busy", String(busy));
-        form.classList.toggle("generating", busy);
-    }
+        box.setAttribute(
+            "aria-busy",
+            String(busy)
+        );
 
+        form.classList.toggle(
+            "generating",
+            busy
+        );
+    }
 
     /* ==================================================
        02. SIDEBAR
@@ -292,7 +322,8 @@
             open && mobile.matches
         );
 
-        const overlay = $(".sidebar-overlay");
+        const overlay = $("#sidebarOverlay") ||
+            $(".sidebar-overlay");
 
         if (overlay) {
             overlay.hidden = !(open && mobile.matches);
@@ -307,6 +338,7 @@
     sidebar(!mobile.matches);
 
     bind("#toggleSide", "click", () => {
+
         const open = mobile.matches
             ? workspace.classList.contains("sidebar-open")
             : !workspace.classList.contains(
@@ -324,99 +356,186 @@
         sidebar(!mobile.matches);
     });
 
-
     /* ==================================================
        03. CONVERSATION SEARCH
        ================================================== */
 
     bind("#search", "input", event => {
+
         const query = event.target.value
             .trim()
             .toLocaleLowerCase();
 
-        $$(".conversation-item, .chat-item").forEach(item => {
-            const title = $(
-                ".conversation-title, .conversation-link, a",
-                item
-            );
+        let visible = 0;
 
-            item.hidden = !(
-                title?.textContent || ""
-            ).toLocaleLowerCase().includes(query);
+        $$(".conversation-item, .chat-item")
+            .forEach(item => {
 
-            if (query && !item.hidden) {
-                const details = item.closest("details");
+                const title = $(
+                    ".conversation-title, .conversation-link, a",
+                    item
+                );
 
-                if (details) details.open = true;
-            }
-        });
+                const matches = (
+                    title?.textContent || ""
+                ).toLocaleLowerCase().includes(query);
+
+                item.hidden = !matches;
+
+                if (matches) visible++;
+
+                if (query && matches) {
+                    const details = item.closest("details");
+
+                    if (details) {
+                        details.open = true;
+                    }
+                }
+            });
+
+        const noResults = $("#noSearchResults");
+
+        if (noResults) {
+            noResults.hidden = !query || visible > 0;
+        }
     });
-
 
     /* ==================================================
        04. DROPDOWN MENUS
        ================================================== */
 
+    let activeTrigger = null;
+    let menuPlaceholder = null;
+
     function closeMenus() {
+
+        if (activeMenu && menuPlaceholder) {
+
+            menuPlaceholder.replaceWith(activeMenu);
+
+            activeMenu.style.removeProperty("position");
+            activeMenu.style.removeProperty("left");
+            activeMenu.style.removeProperty("right");
+            activeMenu.style.removeProperty("top");
+            activeMenu.style.removeProperty("bottom");
+            activeMenu.style.removeProperty("z-index");
+            activeMenu.style.removeProperty("max-height");
+            activeMenu.style.removeProperty("overflow-y");
+
+            activeMenu.classList.remove("floating-menu");
+        }
+
         $$(".dropdown-menu").forEach(menu => {
             menu.hidden = true;
         });
 
-        $$("[data-menu], [data-menu-toggle]").forEach(button => {
-            button.setAttribute("aria-expanded", "false");
-        });
+        $$("[data-menu], [data-menu-toggle]")
+            .forEach(button => {
+
+                button.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            });
 
         activeMenu = null;
+        activeTrigger = null;
+        menuPlaceholder = null;
     }
 
     function toggleMenu(menu, trigger) {
-        if (!menu) return;
 
-        const wasOpen = !menu.hidden;
+        if (!menu || !trigger) return;
+
+        const wasOpen =
+            activeMenu === menu && !menu.hidden;
 
         closeMenus();
 
         if (wasOpen) return;
 
-        menu.hidden = false;
         activeMenu = menu;
+        activeTrigger = trigger;
 
-        trigger?.setAttribute("aria-expanded", "true");
+        menuPlaceholder =
+            document.createComment("zaki-menu");
 
-        if (menu.classList.contains("conversation-menu")) {
-            const rect = trigger.getBoundingClientRect();
+        menu.before(menuPlaceholder);
 
-            menu.classList.add("floating-menu");
+        document.body.append(menu);
 
-            const width = menu.offsetWidth;
-            const height = menu.offsetHeight;
+        menu.hidden = false;
 
-            menu.style.left = Math.max(
-                8,
-                Math.min(
-                    rect.right - width,
-                    window.innerWidth - width - 8
-                )
-            ) + "px";
+        menu.classList.add("floating-menu");
 
-            menu.style.top = Math.max(
-                8,
-                Math.min(
-                    rect.bottom + 5,
-                    window.innerHeight - height - 8
-                )
-            ) + "px";
+        menu.style.position = "fixed";
+        menu.style.zIndex = "9999";
+        menu.style.right = "auto";
+        menu.style.bottom = "auto";
+        menu.style.left = "0px";
+        menu.style.top = "0px";
+        menu.style.maxHeight = "calc(100vh - 24px)";
+        menu.style.overflowY = "auto";
+
+        const rect = trigger.getBoundingClientRect();
+
+        const width = menu.offsetWidth;
+        const height = menu.offsetHeight;
+
+        const rtl =
+            document.documentElement.dir === "rtl";
+
+        let left = rtl
+            ? rect.right - width
+            : rect.left;
+
+        let top = rect.bottom + 8;
+
+        if (
+            top + height > window.innerHeight - 12
+        ) {
+            top = rect.top - height - 8;
         }
+
+        left = Math.max(
+            12,
+            Math.min(
+                left,
+                window.innerWidth - width - 12
+            )
+        );
+
+        top = Math.max(
+            12,
+            Math.min(
+                top,
+                window.innerHeight - height - 12
+            )
+        );
+
+        menu.style.left = left + "px";
+        menu.style.top = top + "px";
+
+        trigger.setAttribute(
+            "aria-expanded",
+            "true"
+        );
     }
 
     document.addEventListener("click", event => {
+
+        if (!(event.target instanceof Element)) return;
+
         const trigger = event.target.closest(
             "[data-menu], [data-menu-toggle]"
         );
 
         if (trigger) {
+
             const id = trigger.dataset.menu ||
                 trigger.dataset.menuToggle;
+
+            if (!id) return;
 
             const menu = document.getElementById(
                 id.replace(/^#/, "")
@@ -437,54 +556,53 @@
         }
     });
 
-    const menuPairs = [
-        ["#accountButton", "#accountMenu"],
-        ["#modeButton", "#modeMenu"],
-        ["#toolsButton", "#toolsMenu"],
-        ["#moreButton", "#moreMenu"],
-        ["#headerMore", "#headerMenu"]
-    ];
+    window.addEventListener("resize", closeMenus);
 
-    menuPairs.forEach(([buttonSelector, menuSelector]) => {
-        const button = $(buttonSelector);
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            const trigger = activeTrigger;
 
-        if (
-            button &&
-            !button.dataset.menu &&
-            !button.dataset.menuToggle
-        ) {
-            button.addEventListener("click", event => {
-                event.stopPropagation();
-                toggleMenu($(menuSelector), button);
-            });
+            closeMenus();
+
+            trigger?.focus();
         }
     });
 
-
+ 
     /* ==================================================
        05. AI MODES AND PROMPT STARTERS
        ================================================== */
 
     function renderStarters() {
+
         const container = $("#starters");
 
         if (!container) return;
 
-        const config = modes[mode?.value] || modes.general;
+        const selected = mode?.value || "general";
+
+        const config = modes[selected] || modes.general;
 
         container.replaceChildren();
 
-        config.starters.forEach(text => {
+        config.starters.forEach((text, index) => {
+
+            const translated = tr(
+                `starter_${selected}_${index + 1}`,
+                text
+            );
+
             const button = document.createElement("button");
 
             button.type = "button";
+
             button.append(
                 icon(config.icon),
-                document.createTextNode(text)
+                document.createTextNode(translated)
             );
 
             button.addEventListener("click", () => {
-                fillPrompt(text);
+                fillPrompt(translated);
             });
 
             container.append(button);
@@ -492,48 +610,92 @@
     }
 
     function chooseMode(value) {
+
         if (!modes[value] || controller) return;
 
+        const previous = mode?.value;
+
         setField("mode", value);
+
+        workspace.dataset.mode = value;
 
         const label = $("#selectedModeLabel");
 
         if (label) {
-            label.textContent = modes[value].title;
+            label.textContent = modeTitle(value);
         }
 
-        $$("[data-mode]").forEach(button => {
-            const active = button.dataset.mode === value;
+        $$("[data-mode], [data-select-mode]")
+            .forEach(button => {
 
-            button.classList.toggle("active", active);
-            button.setAttribute(
-                "aria-pressed",
-                String(active)
-            );
-        });
+                if (button === workspace) return;
+
+                const selected =
+                    button.dataset.selectMode ||
+                    button.dataset.mode;
+
+                const active = selected === value;
+
+                button.classList.toggle(
+                    "active",
+                    active
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+            });
 
         if (value === "research") {
             setField("web", "1");
+        } else if (previous === "research") {
+            setField("web", "0");
         }
 
         renderStarters();
+
         updateTools();
+
         closeMenus();
 
-        if (palette?.open) palette.close();
+        if (palette?.open) {
+            palette.close();
+        }
+
+        if (mobile.matches) {
+            sidebar(false);
+        }
     }
 
     document.addEventListener("click", event => {
-        const button = event.target.closest("[data-mode]");
+
+        const button = event.target.closest(
+            "button[data-mode], button[data-select-mode]"
+        );
 
         if (button) {
+
             event.preventDefault();
-            chooseMode(button.dataset.mode);
+
+            chooseMode(
+                button.dataset.selectMode ||
+                button.dataset.mode
+            );
+
+            box.focus();
+
+            return;
         }
 
-        const starter = event.target.closest("[data-prompt]");
+        const starter = event.target.closest(
+            "[data-prompt]"
+        );
 
         if (starter) {
+
+            event.preventDefault();
+
             fillPrompt(starter.dataset.prompt);
         }
     });
@@ -548,54 +710,98 @@
        ================================================== */
 
     function renderPalette(query = "") {
+
         const container = $("#paletteModes");
 
         if (!container) return;
 
         container.replaceChildren();
 
-        Object.entries(modes).forEach(([value, config]) => {
-            if (
-                !config.title.toLowerCase()
-                    .includes(query.toLowerCase())
-            ) return;
+        const search = query
+            .trim()
+            .toLocaleLowerCase();
 
-            const button = document.createElement("button");
+        Object.entries(modes).forEach(
+            ([value, config]) => {
 
-            button.type = "button";
-            button.className = "mode-option";
+                const translatedTitle = modeTitle(value);
 
-            const symbol = document.createElement("span");
-            symbol.className = "mode-icon";
-            symbol.append(icon(config.icon));
+                const matches = (
+                    translatedTitle + " " + config.title
+                ).toLocaleLowerCase().includes(search);
 
-            const label = document.createElement("span");
-            label.className = "mode-information";
+                if (!matches) return;
 
-            const title = document.createElement("strong");
-            title.textContent = config.title;
+                const button =
+                    document.createElement("button");
 
-            label.append(title);
-            button.append(symbol, label);
+                button.type = "button";
+                button.className = "mode-option";
 
-            button.addEventListener("click", () => {
-                chooseMode(value);
-                box.focus();
-            });
+                const symbol =
+                    document.createElement("span");
 
-            container.append(button);
-        });
+                symbol.className = "mode-icon";
+
+                symbol.append(icon(config.icon));
+
+                const label =
+                    document.createElement("span");
+
+                label.className = "mode-information";
+
+                const title =
+                    document.createElement("strong");
+
+                title.textContent = translatedTitle;
+
+                label.append(title);
+
+                button.append(symbol, label);
+
+                button.addEventListener("click", () => {
+
+                    chooseMode(value);
+
+                    box.focus();
+                });
+
+                container.append(button);
+            }
+        );
+
+        if (!container.children.length) {
+
+            const empty = document.createElement("p");
+
+            empty.className = "history-empty";
+
+            empty.textContent = tr(
+                "no_results",
+                "No results found"
+            );
+
+            container.append(empty);
+        }
     }
 
     function openPalette() {
+
         if (!palette || palette.open) return;
 
         closeMenus();
+
+        const search = $("#commandSearch");
+
+        if (search) {
+            search.value = "";
+        }
+
         renderPalette();
 
         palette.showModal();
 
-        $("#commandSearch")?.focus();
+        search?.focus();
     }
 
     bind("#openPalette", "click", openPalette);
@@ -609,18 +815,37 @@
     });
 
     document.addEventListener("keydown", event => {
+
         if (
             (event.ctrlKey || event.metaKey) &&
             event.key.toLowerCase() === "k"
         ) {
+
             event.preventDefault();
+
             openPalette();
         }
 
+        if (
+            (event.ctrlKey || event.metaKey) &&
+            event.shiftKey &&
+            event.key.toLowerCase() === "f"
+        ) {
+
+            event.preventDefault();
+
+            sidebar(true);
+
+            $("#search")?.focus();
+        }
+
         if (event.key === "Escape") {
+
             closeMenus();
 
-            if (mobile.matches) sidebar(false);
+            if (mobile.matches) {
+                sidebar(false);
+            }
         }
     });
 
@@ -629,90 +854,211 @@
        07. ACCOUNT SETTINGS
        ================================================== */
 
-    function openSettings() {
+    function selectSettingsTab(selected = "profile") {
+
+        const panels = $$("[data-settings-panel]");
+
+        if (!panels.some(panel =>
+            panel.dataset.settingsPanel === selected
+        )) {
+            selected = "profile";
+        }
+
+        $$("[data-settings-tab]").forEach(item => {
+
+            const active =
+                item.dataset.settingsTab === selected;
+
+            item.classList.toggle("active", active);
+
+            item.setAttribute(
+                "aria-selected",
+                String(active)
+            );
+        });
+
+        panels.forEach(panel => {
+
+            panel.hidden =
+                panel.dataset.settingsPanel !== selected;
+        });
+    }
+
+    function openSettings(selected = "profile") {
+
         closeMenus();
 
-        if (settings && !settings.open) {
+        if (!settings) return;
+
+        selectSettingsTab(selected);
+
+        if (!settings.open) {
             settings.showModal();
         }
     }
 
-    bind("#openSettings", "click", openSettings);
+    bind("#openSettings", "click", () => {
+        openSettings("profile");
+    });
 
     bind("#closeSettings", "click", () => {
         settings?.close();
     });
 
-    document.addEventListener("click", event => {
+    document.addEventListener("click", async event => {
+
         const open = event.target.closest(
             "[data-open-settings]"
         );
 
-        if (open) openSettings();
+        if (open) {
+
+            event.preventDefault();
+
+            openSettings(
+                open.dataset.openSettings || "profile"
+            );
+
+            return;
+        }
 
         const tab = event.target.closest(
             "[data-settings-tab]"
         );
 
         if (tab) {
-            const selected = tab.dataset.settingsTab;
 
-            $$("[data-settings-tab]").forEach(item => {
-                const active =
-                    item.dataset.settingsTab === selected;
+            event.preventDefault();
 
-                item.classList.toggle("active", active);
-                item.setAttribute(
-                    "aria-selected",
-                    String(active)
-                );
-            });
+            selectSettingsTab(
+                tab.dataset.settingsTab
+            );
 
-            $$("[data-settings-panel]").forEach(panel => {
-                panel.hidden =
-                    panel.dataset.settingsPanel !== selected;
-            });
+            return;
+        }
+
+        const close = event.target.closest(
+            "[data-close-dialog]"
+        );
+
+        if (close) {
+
+            event.preventDefault();
+
+            const dialog = document.getElementById(
+                close.dataset.closeDialog
+            );
+
+            if (dialog?.open) {
+                dialog.close();
+            }
+
+            return;
         }
 
         const themeButton = event.target.closest(
-            "[data-theme-value], [data-appearance]"
+            "[data-set-theme], " +
+            "[data-theme-value], " +
+            "[data-appearance]"
         );
 
         if (themeButton) {
-            const value = themeButton.dataset.themeValue ||
+
+            event.preventDefault();
+
+            const value =
+                themeButton.dataset.setTheme ||
+                themeButton.dataset.themeValue ||
                 themeButton.dataset.appearance;
 
+            if (
+                !["light", "dark", "auto"].includes(value)
+            ) return;
+
             if (window.updateZAKISettings) {
-                window.updateZAKISettings({
-                    theme: value
-                }).catch(() => {
-                    notify("Unable to save appearance.");
-                });
+
+                try {
+
+                    await window.updateZAKISettings({
+                        theme: value
+                    });
+
+                    updateAppearanceCards();
+
+                } catch {
+
+                    notify(tr(
+                        "appearance_error",
+                        "Unable to save appearance."
+                    ));
+                }
             }
         }
     });
 
+    function updateAppearanceCards() {
+
+        $$(
+            "[data-set-theme], " +
+            "[data-theme-value], " +
+            "[data-appearance]"
+        ).forEach(button => {
+
+            const value =
+                button.dataset.setTheme ||
+                button.dataset.themeValue ||
+                button.dataset.appearance;
+
+            const active =
+                value === window.ZAKI?.theme;
+
+            button.classList.toggle(
+                "active",
+                active
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+        });
+    }
+
     document.addEventListener("zaki:settings", () => {
-        $$("[data-theme-value], [data-appearance]")
-            .forEach(button => {
-                const value = button.dataset.themeValue ||
-                    button.dataset.appearance;
 
-                const active = value === window.ZAKI?.theme;
+        updateAppearanceCards();
 
-                button.classList.toggle("active", active);
-                button.setAttribute(
-                    "aria-pressed",
-                    String(active)
-                );
-            });
+        const label = $("#selectedModeLabel");
+
+        if (label) {
+
+            label.textContent = modeTitle(
+                mode?.value || "general"
+            );
+        }
+
+        renderStarters();
+
+        updateTools();
+
+        if (palette?.open) {
+
+            renderPalette(
+                $("#commandSearch")?.value || ""
+            );
+        }
+
+        updateInterfaceTranslations();
     });
 
     $$("dialog").forEach(dialog => {
+
         dialog.addEventListener("click", event => {
+
             if (event.target !== dialog) return;
 
-            const rect = dialog.getBoundingClientRect();
+            const rect =
+                dialog.getBoundingClientRect();
 
             const outside =
                 event.clientX < rect.left ||
@@ -720,8 +1066,33 @@
                 event.clientY < rect.top ||
                 event.clientY > rect.bottom;
 
-            if (outside) dialog.close();
+            if (outside) {
+                dialog.close();
+            }
         });
+    });
+
+    bind("#openDeleteAccount", "click", () => {
+
+        closeMenus();
+
+        const dialog = $("#deleteAccountDialog");
+
+        if (!dialog) return;
+
+        settings?.close();
+
+        const password = $("#deletePassword");
+
+        if (password) {
+            password.value = "";
+        }
+
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+
+        password?.focus();
     });
 
 
@@ -729,11 +1100,23 @@
        08. CHAT MANAGEMENT
        ================================================== */
 
-    async function manageChat(id, operation, title = "") {
+    async function manageChat(
+        id,
+        operation,
+        title = ""
+    ) {
+
         if (controller) {
-            notify("Stop the current response first.");
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
             return;
         }
+
+        if (!id) return;
 
         const data = new FormData();
 
@@ -744,21 +1127,34 @@
         data.set("ajax", "1");
 
         try {
-            const response = await fetch("/chat/manage", {
-                method: "POST",
-                body: data,
-                credentials: "same-origin"
-            });
+
+            const response = await fetch(
+                "/chat/manage",
+                {
+                    method: "POST",
+                    body: data,
+                    credentials: "same-origin"
+                }
+            );
 
             if (!response.ok) {
-                throw new Error("Unable to update conversation.");
+
+                throw new Error(tr(
+                    "chat_update_error",
+                    "Unable to update conversation."
+                ));
             }
 
             const result = await response.json();
 
-            if (result.error || result.success === false) {
+            if (
+                result.error ||
+                result.success === false
+            ) {
+
                 throw new Error(
-                    result.error || "Update failed."
+                    result.error ||
+                    "Update failed."
                 );
             }
 
@@ -766,83 +1162,282 @@
                 operation === "delete" &&
                 String(id) === chatId()
             ) {
-                location.href = "/chat";
+
+                location.assign("/chat");
+
             } else {
-                location.reload();
+
+                const current = chatId();
+
+                location.assign(
+                    current
+                        ? "/chat?id=" +
+                          encodeURIComponent(current)
+                        : "/chat"
+                );
             }
 
         } catch (error) {
+
             notify(error.message);
         }
     }
 
+    function openRenameDialog(id, currentTitle) {
+
+        if (controller) {
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return;
+        }
+
+        closeMenus();
+
+        const dialog = $("#renameDialog");
+
+        const idInput = $("#renameChatId");
+
+        const titleInput = $("#renameTitle");
+
+        if (!dialog || !idInput || !titleInput) {
+
+            const title = prompt(
+                tr("rename", "Rename"),
+                currentTitle
+            );
+
+            if (title?.trim()) {
+
+                manageChat(
+                    id,
+                    "rename",
+                    title.trim()
+                );
+            }
+
+            return;
+        }
+
+        idInput.value = id;
+
+        titleInput.value = currentTitle || "";
+
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+
+        titleInput.focus();
+
+        titleInput.select();
+    }
+
+    function openDeleteChatDialog(id) {
+
+        if (controller) {
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return;
+        }
+
+        closeMenus();
+
+        const dialog = $("#deleteChatDialog");
+
+        const idInput = $("#deleteChatId");
+
+        if (!dialog || !idInput) {
+
+            if (confirm(tr(
+                "confirm_delete_chat",
+                "Permanently delete this conversation?"
+            ))) {
+
+                manageChat(id, "delete");
+            }
+
+            return;
+        }
+
+        idInput.value = id;
+
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+    }
+
     document.addEventListener("click", event => {
+
         const button = event.target.closest(
-            "[data-chat-action]"
+            "[data-chat-action], " +
+            "[data-rename-chat], " +
+            "[data-delete-chat]"
         );
 
         if (!button) return;
 
         event.preventDefault();
 
-        const item = button.closest(
-            ".conversation-item, .chat-item"
-        );
+        const item =
+            button.closest(".conversation-item") ||
+            activeTrigger?.closest(".conversation-item");
 
-        const id = button.dataset.chatId ||
+        const id =
+            button.dataset.renameChat ||
+            button.dataset.deleteChat ||
+            button.dataset.chatId ||
             item?.dataset.chatId ||
             item?.dataset.id;
 
-        const operation = button.dataset.chatAction;
-
         if (!id) {
-            notify("Conversation could not be identified.");
+
+            notify(tr(
+                "chat_not_found",
+                "Conversation could not be identified."
+            ));
+
             return;
         }
+
+        let operation = button.dataset.chatAction;
+
+        if (button.hasAttribute("data-rename-chat")) {
+            operation = "rename";
+        }
+
+        if (button.hasAttribute("data-delete-chat")) {
+            operation = "delete";
+        }
+
+        const title =
+            button.dataset.currentTitle ||
+            item?.dataset.title ||
+            item?.querySelector(
+                ".conversation-title"
+            )?.textContent.trim() ||
+            "";
 
         closeMenus();
 
         if (operation === "rename") {
-            const oldTitle = $(
-                ".conversation-title",
-                item || document
-            )?.textContent.trim() || "";
 
-            const title = prompt(
-                "Enter a new conversation title:",
-                oldTitle
-            );
-
-            if (title === null) return;
-
-            const cleaned = title.trim();
-
-            if (!cleaned || cleaned.length > 80) {
-                notify("Enter a title of 1–80 characters.");
-                return;
-            }
-
-            manageChat(id, "rename", cleaned);
+            openRenameDialog(id, title);
 
         } else if (operation === "delete") {
 
-            if (confirm(
-                "Permanently delete this conversation?"
-            )) {
-                manageChat(id, "delete");
-            }
+            openDeleteChatDialog(id);
 
         } else if (
             operation === "pin" ||
             operation === "archive"
         ) {
+
             manageChat(id, operation);
         }
     });
 
+    document.addEventListener("click", event => {
+
+        const link = event.target.closest(
+            "a.conversation-link"
+        );
+
+        if (!link) return;
+
+        if (controller) {
+
+            event.preventDefault();
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return;
+        }
+
+        closeMenus();
+    });
+
+    document.addEventListener("submit", event => {
+
+        const submitted = event.target;
+
+        if (!(submitted instanceof HTMLFormElement)) {
+            return;
+        }
+
+        if (submitted === form) return;
+
+        const url = new URL(
+            submitted.action,
+            location.href
+        );
+
+        if (
+            url.origin === location.origin &&
+            url.pathname === "/chat/manage"
+        ) {
+
+            event.preventDefault();
+
+            const data = new FormData(submitted);
+
+            const id = data.get("chat_id");
+
+            const operation = data.get("action");
+
+            const title = String(
+                data.get("title") || ""
+            ).trim();
+
+            if (
+                operation === "rename" &&
+                (!title || title.length > 80)
+            ) {
+
+                notify(tr(
+                    "invalid_chat_title",
+                    "Enter a title of 1–80 characters."
+                ));
+
+                return;
+            }
+
+            submitted.closest("dialog")?.close();
+
+            closeMenus();
+
+            manageChat(id, operation, title);
+        }
+    });
 
     /* ==================================================
-       09. ATTACHMENTS
+       09. REFRESH BEHAVIOR
+       ================================================== */
+
+    const navigation =
+        performance.getEntriesByType("navigation")[0];
+
+    if (
+        navigation?.type === "reload" &&
+        new URLSearchParams(location.search).has("id")
+    ) {
+
+        location.replace("/chat");
+
+        return;
+    }
+
+    /* ==================================================
+       10. ATTACHMENTS
        ================================================== */
 
     const fileInput = $("#attachments") ||
@@ -855,29 +1450,36 @@
     ];
 
     function renderAttachments() {
-        const container = $("#attachmentPreviews") ||
+
+        const container =
+            $("#attachmentPreviews") ||
             $("#attachmentNames") ||
             $(".attachment-previews");
 
         if (!container) return;
 
         container.replaceChildren();
+
         container.hidden = attachments.length === 0;
 
         attachments.forEach((file, index) => {
+
             const chip = document.createElement("div");
 
             chip.className = "attachment-chip";
 
             const name = document.createElement("span");
+
             name.textContent = file.name;
             name.title = file.name;
 
             const remove = iconButton(
                 "close",
-                "Remove attachment",
+                tr("remove_attachment", "Remove attachment"),
                 () => {
+
                     attachments.splice(index, 1);
+
                     renderAttachments();
                 }
             );
@@ -897,206 +1499,563 @@
     }
 
     function addFiles(files) {
+
         if (controller) return;
 
         Array.from(files).forEach(file => {
+
             if (attachments.length >= 3) {
-                notify("You can attach up to three files.");
+
+                notify(tr(
+                    "attachment_limit",
+                    "You can attach up to three files."
+                ));
+
                 return;
             }
 
             if (!allowedTypes.includes(file.type)) {
-                notify("Please use PDF, PNG or JPEG files.");
+
+                notify(tr(
+                    "invalid_file_type",
+                    "Please use PDF, PNG or JPEG files."
+                ));
+
                 return;
             }
 
             if (file.size > 5 * 1024 * 1024) {
-                notify("Each attachment must be under 5 MB.");
+
+                notify(tr(
+                    "file_size_limit",
+                    "Each attachment must be under 5 MB."
+                ));
+
                 return;
             }
 
             const duplicate = attachments.some(item =>
+
                 item.name === file.name &&
                 item.size === file.size &&
                 item.lastModified === file.lastModified
             );
 
-            if (!duplicate) attachments.push(file);
+            if (!duplicate) {
+                attachments.push(file);
+            }
         });
 
         renderAttachments();
+
+        box.focus();
     }
 
+    function openFilePicker(type = "all") {
+
+        if (!fileInput || controller) return;
+
+        closeMenus();
+
+        if (type === "image") {
+
+            fileInput.accept =
+                ".png,.jpg,.jpeg,image/png,image/jpeg";
+
+        } else if (type === "pdf") {
+
+            fileInput.accept =
+                ".pdf,application/pdf";
+
+        } else {
+
+            fileInput.accept =
+                ".pdf,.png,.jpg,.jpeg";
+        }
+
+        fileInput.value = "";
+
+        fileInput.click();
+    }
+
+    document.addEventListener("click", event => {
+
+        const button = event.target.closest(
+            "[data-upload-type]"
+        );
+
+        if (!button) return;
+
+        event.preventDefault();
+
+        openFilePicker(
+            button.dataset.uploadType || "all"
+        );
+    });
+
     fileInput?.addEventListener("change", () => {
+
         addFiles(fileInput.files);
 
-        // Reset so the same file can be selected again.
         fileInput.value = "";
     });
 
     ["#attachButton", "#attachmentButton", "#attach"]
         .forEach(selector => {
+
             bind(selector, "click", () => {
-                fileInput?.click();
+
+                openFilePicker("all");
             });
         });
 
     form.addEventListener("dragover", event => {
-        if (event.dataTransfer?.types.includes("Files")) {
+
+        if (
+            event.dataTransfer?.types.includes("Files")
+        ) {
+
             event.preventDefault();
+
+            form.classList.add("dragging");
+        }
+    });
+
+    form.addEventListener("dragleave", event => {
+
+        if (!form.contains(event.relatedTarget)) {
+
+            form.classList.remove("dragging");
         }
     });
 
     form.addEventListener("drop", event => {
+
+        form.classList.remove("dragging");
+
         if (!event.dataTransfer?.files.length) return;
 
         event.preventDefault();
+
         addFiles(event.dataTransfer.files);
     });
 
     box.addEventListener("paste", event => {
+
         const files = event.clipboardData?.files;
 
         if (files?.length) {
+
             addFiles(files);
         }
     });
 
 
     /* ==================================================
-       10. CHAT TOOLS
+       11. AI TOOLS
        ================================================== */
 
+    function normalizeTool(name) {
+
+        if (name === "image") {
+            return "generate_image";
+        }
+
+        return name;
+    }
+
     function updateTools() {
+
         const labels = {
-            web: "Web search",
-            generate_image: "Image generation",
-            temporary: "Temporary chat"
+
+            web: tr(
+                "web_search",
+                "Web search"
+            ),
+
+            generate_image: tr(
+                "generate_image",
+                "Generate image"
+            ),
+
+            temporary: tr(
+                "temporary",
+                "Temporary chat"
+            )
         };
 
         $$("[data-tool]").forEach(button => {
-            const name = button.dataset.tool;
+
+            const name = normalizeTool(
+                button.dataset.tool
+            );
+
+            const active = enabled(name);
 
             button.setAttribute(
                 "aria-pressed",
-                String(enabled(name))
+                String(active)
+            );
+
+            button.classList.toggle(
+                "active",
+                active
             );
         });
 
-        const container = $("#activeTools") ||
+        const temporaryButton =
+            $("#temporaryToggle");
+
+        if (temporaryButton) {
+
+            temporaryButton.setAttribute(
+                "aria-pressed",
+                String(temporary)
+            );
+
+            temporaryButton.classList.toggle(
+                "active",
+                temporary
+            );
+        }
+
+        const container =
+            $("#activeTools") ||
             $(".active-tools");
 
         if (!container) return;
 
         container.replaceChildren();
 
-        Object.entries(labels).forEach(([name, label]) => {
-            if (!enabled(name)) return;
+        Object.entries(labels).forEach(
+            ([name, label]) => {
 
-            const chip = document.createElement("span");
-            chip.className = "tool-chip";
+                if (!enabled(name)) return;
 
-            chip.append(document.createTextNode(label));
+                const chip =
+                    document.createElement("span");
 
-            chip.append(iconButton(
-                "close",
-                "Disable " + label,
-                () => toggleTool(name)
-            ));
+                chip.className = "tool-chip";
 
-            container.append(chip);
-        });
+                const symbol =
+                    name === "web"
+                        ? "globe"
+                        : name === "generate_image"
+                            ? "image"
+                            : "clock";
 
-        container.hidden = !container.children.length;
-    }
+                chip.append(
+                    icon(symbol),
+                    document.createTextNode(label)
+                );
 
-    function clearConversation() {
-        $$(".message", list).forEach(message => {
-            message.remove();
-        });
+                chip.append(
+                    iconButton(
+                        "close",
+                        tr("disable", "Disable") +
+                            " " + label,
+                        () => toggleTool(name)
+                    )
+                );
 
-        $$(".follow-up-suggestions").forEach(item => {
-            item.remove();
-        });
+                container.append(chip);
+            }
+        );
 
-        const welcome = $("#welcome");
-
-        if (welcome) welcome.hidden = false;
-
-        const starters = $("#starters");
-
-        if (starters) starters.hidden = false;
-
-        workspace.classList.add("empty-chat");
-        $(".chat-main")?.classList.add("empty-chat");
-    }
-
-    function setTemporary(value) {
-        if (controller || temporary === value) return;
-
-        if (
-            list.querySelector(".message") &&
-            !confirm(
-                "Start a separate conversation? " +
-                "Unsaved temporary messages will be lost."
-            )
-        ) {
-            return;
-        }
-
-        temporary = value;
-        temporaryHistory = [];
-
-        setField("temporary", value ? "1" : "0");
-        setChatId("");
-
-        action = "send";
-        messageId = "";
-
-        clearConversation();
-
-        history.replaceState({}, "", "/chat");
-
-        const banner = $("#temporaryBanner") ||
-            $(".temporary-banner");
-
-        if (banner) banner.hidden = !value;
-
-        updateTools();
+        container.hidden =
+            !container.children.length;
     }
 
     function toggleTool(name) {
-        if (controller) return;
+
+        if (controller) {
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return;
+        }
+
+        name = normalizeTool(name);
 
         if (name === "temporary") {
+
             setTemporary(!temporary);
+
+            closeMenus();
+
             return;
         }
 
-        if (!["web", "generate_image"].includes(name)) {
-            return;
+        if (
+            !["web", "generate_image"].includes(name)
+        ) return;
+
+        const next = !enabled(name);
+
+        if (name === "generate_image" && next) {
+
+            if (!temporary) {
+
+                const changed = setTemporary(true);
+
+                if (!changed) return;
+            }
+
+            setField("web", "0");
         }
 
-        setField(name, enabled(name) ? "0" : "1");
+        if (name === "web" && next) {
+
+            setField("generate_image", "0");
+        }
+
+        setField(
+            name,
+            next ? "1" : "0"
+        );
+
         updateTools();
+
         closeMenus();
+
+        box.focus();
     }
 
     document.addEventListener("click", event => {
-        const button = event.target.closest("[data-tool]");
 
-        if (button) {
+        const button = event.target.closest(
+            "[data-tool]"
+        );
+
+        if (!button) return;
+
+        event.preventDefault();
+
+        toggleTool(button.dataset.tool);
+    });
+
+
+    /* ==================================================
+       12. TEMPORARY CHAT
+       ================================================== */
+
+    function clearConversation() {
+
+        list.replaceChildren();
+
+        const suggestions =
+            $("#followUpSuggestions");
+
+        if (suggestions) {
+
+            suggestions.replaceChildren();
+
+            suggestions.hidden = true;
+        }
+
+        const welcome = $("#welcome");
+
+        if (welcome) {
+            welcome.hidden = false;
+        }
+
+        const starters = $("#starters");
+
+        if (starters) {
+            starters.hidden = false;
+        }
+
+        workspace.classList.add("empty-chat");
+
+        $(".chat-main")?.classList.add(
+            "empty-chat"
+        );
+
+        $$(".conversation-item").forEach(item => {
+
+            item.classList.remove("active");
+
+            item.querySelector("a")
+                ?.removeAttribute("aria-current");
+        });
+
+        workspace.dataset.chatId = "";
+
+        setChatId("");
+
+        action = "send";
+
+        messageId = "";
+
+        editingText = "";
+
+        setField("action", "send");
+
+        setField("message_id", "");
+
+        const editingBanner = $("#editingBanner");
+
+        if (editingBanner) {
+            editingBanner.hidden = true;
+        }
+
+        box.value = "";
+
+        attachments = [];
+
+        renderAttachments();
+
+        resizeComposer();
+    }
+
+    function setTemporary(value) {
+
+        if (controller) {
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return false;
+        }
+
+        value = Boolean(value);
+
+        if (temporary === value) {
+            return true;
+        }
+
+        const hasMessages =
+            Boolean(list.querySelector(".message"));
+
+        const hasDraft =
+            Boolean(box.value.trim()) ||
+            attachments.length > 0;
+
+        if (hasMessages || hasDraft) {
+
+            const confirmation = temporary
+
+                ? tr(
+                    "leave_temporary_confirm",
+                    "Leave temporary chat? Unsaved messages and drafts will be lost."
+                )
+
+                : tr(
+                    "start_temporary_confirm",
+                    "Start a temporary chat? Your saved conversations will remain available, but your current draft will be cleared."
+                );
+
+            if (!confirm(confirmation)) {
+                return false;
+            }
+        }
+
+        temporary = value;
+
+        temporaryHistory = [];
+
+        clearConversation();
+
+        setField(
+            "temporary",
+            value ? "1" : "0"
+        );
+
+        if (!value) {
+
+            setField("generate_image", "0");
+        }
+
+        history.replaceState(
+            {},
+            "",
+            "/chat"
+        );
+
+        const banner =
+            $("#temporaryBanner") ||
+            $(".temporary-banner");
+
+        if (banner) {
+
+            banner.hidden = !value;
+        }
+
+        updateTools();
+
+        renderStarters();
+
+        box.focus();
+
+        return true;
+    }
+
+    bind("#temporaryToggle", "click", event => {
+
+        event.preventDefault();
+
+        setTemporary(!temporary);
+    });
+
+    bind("#startTemporaryChat", "click", event => {
+
+        event.preventDefault();
+
+        if (setTemporary(true)) {
+
+            settings?.close();
+
+            closeMenus();
+        }
+    });
+
+    bind("#newChatForm", "submit", event => {
+
+        if (controller) {
+
             event.preventDefault();
-            toggleTool(button.dataset.tool);
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return;
+        }
+
+        if (
+            temporary &&
+            (
+                list.querySelector(".message") ||
+                box.value.trim() ||
+                attachments.length
+            )
+        ) {
+
+            const accepted = confirm(tr(
+                "leave_temporary_confirm",
+                "Leave temporary chat? Unsaved messages and drafts will be lost."
+            ));
+
+            if (!accepted) {
+
+                event.preventDefault();
+            }
         }
     });
 
 
     /* ==================================================
-       11. VOICE INPUT
+       13. VOICE INPUT
        ================================================== */
 
     function currentSpeechLanguage() {
+
         const language =
             window.ZAKI?.language ||
             document.documentElement.lang ||
@@ -1106,18 +2065,27 @@
     }
 
     function stopRecording() {
-        if (recognition) {
-            try {
-                recognition.stop();
-            } catch {
-                // Recognition may already have stopped.
-            }
+
+        if (!recognition) return;
+
+        try {
+
+            recognition.stop();
+
+        } catch {
+
+            // Recognition may already have stopped.
         }
     }
 
     function startVoice() {
+
+        if (controller) return;
+
         if (recording) {
+
             stopRecording();
+
             return;
         }
 
@@ -1126,22 +2094,31 @@
             window.webkitSpeechRecognition;
 
         if (!SpeechRecognition) {
-            notify(
+
+            notify(tr(
+                "voice_unsupported",
                 "Voice input is not supported by this browser."
-            );
+            ));
+
             return;
         }
 
         recognition = new SpeechRecognition();
 
-        recognition.lang = currentSpeechLanguage();
+        recognition.lang =
+            currentSpeechLanguage();
+
         recognition.continuous = false;
+
         recognition.interimResults = false;
 
         recognition.onstart = () => {
+
             recording = true;
 
-            $("#mic")?.classList.add("recording");
+            $("#mic")?.classList.add(
+                "recording"
+            );
 
             $("#mic")?.setAttribute(
                 "aria-pressed",
@@ -1150,8 +2127,13 @@
         };
 
         recognition.onresult = event => {
-            const transcript = Array.from(event.results)
-                .map(result => result[0].transcript)
+
+            const transcript = Array.from(
+                event.results
+            )
+                .map(result =>
+                    result[0].transcript
+                )
                 .join(" ");
 
             box.value = (
@@ -1159,18 +2141,51 @@
             ).trim();
 
             resizeComposer();
+
+            box.focus();
         };
 
-        recognition.onerror = () => {
-            notify(
-                "Voice input failed. Check microphone permissions."
-            );
+        recognition.onerror = event => {
+
+            if (event.error === "aborted") return;
+
+            if (
+                event.error === "not-allowed" ||
+                event.error === "service-not-allowed"
+            ) {
+
+                notify(tr(
+                    "microphone_permission",
+                    "Please allow microphone access in your browser."
+                ));
+
+            } else if (
+                event.error === "no-speech"
+            ) {
+
+                notify(tr(
+                    "no_speech",
+                    "No speech was detected. Please try again."
+                ));
+
+            } else {
+
+                notify(tr(
+                    "voice_error",
+                    "Voice input failed. Please try again."
+                ));
+            }
         };
 
         recognition.onend = () => {
+
             recording = false;
 
-            $("#mic")?.classList.remove("recording");
+            recognition = null;
+
+            $("#mic")?.classList.remove(
+                "recording"
+            );
 
             $("#mic")?.setAttribute(
                 "aria-pressed",
@@ -1179,1796 +2194,3565 @@
         };
 
         try {
+
             recognition.start();
+
         } catch {
-            notify("Unable to start voice input.");
+
+            recording = false;
+
+            recognition = null;
+
+            notify(tr(
+                "voice_start_error",
+                "Unable to start voice input."
+            ));
         }
     }
 
-    bind("#mic", "click", startVoice);
+    bind("#mic", "click", event => {
+
+        event.preventDefault();
+
+        startVoice();
+    });
 
 
     /* ==================================================
-       12. READ ALOUD
+       14. READ ALOUD
        ================================================== */
 
+    function detectSpeechLanguage(text) {
+
+        if (/[\u0600-\u06FF]/.test(text)) {
+
+            const selected =
+                window.ZAKI?.language;
+
+            if (selected === "fa") {
+                return "fa-IR";
+            }
+
+            if (selected === "ur") {
+                return "ur-PK";
+            }
+
+            return "ar-SA";
+        }
+
+        if (/[\u3040-\u30FF]/.test(text)) {
+            return "ja-JP";
+        }
+
+        if (/[\uAC00-\uD7AF]/.test(text)) {
+            return "ko-KR";
+        }
+
+        if (/[\u4E00-\u9FFF]/.test(text)) {
+            return "zh-CN";
+        }
+
+        if (/[\u0400-\u04FF]/.test(text)) {
+            return "ru-RU";
+        }
+
+        if (/[\u0900-\u097F]/.test(text)) {
+            return "hi-IN";
+        }
+
+        if (/[ğışİĞŞ]/.test(text)) {
+            return "tr-TR";
+        }
+
+        return currentSpeechLanguage();
+    }
+
     function speak(text) {
+
         if (!("speechSynthesis" in window)) {
-            notify("Read aloud is unavailable.");
+
+            notify(tr(
+                "read_aloud_unsupported",
+                "Read aloud is unavailable."
+            ));
+
             return;
         }
 
         if (speechSynthesis.speaking) {
+
             speechSynthesis.cancel();
+
             return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        const cleaned = String(text || "")
+            .replace(/```[\s\S]*?```/g, " ")
+            .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+            .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+            .replace(/https?:\/\/\S+/g, "")
+            .replace(/[#*_`~]/g, "")
+            .trim();
 
-        utterance.lang = currentSpeechLanguage();
+        if (!cleaned) return;
+
+        const utterance =
+            new SpeechSynthesisUtterance(cleaned);
+
+        utterance.lang =
+            detectSpeechLanguage(cleaned);
+
         utterance.rate = 1;
+
         utterance.pitch = 1;
 
-        const voices = speechSynthesis.getVoices();
+        const voices =
+            speechSynthesis.getVoices();
 
         const voice = voices.find(item =>
+
             item.lang.toLowerCase() ===
             utterance.lang.toLowerCase()
+
         ) || voices.find(item =>
+
             item.lang.split("-")[0] ===
             utterance.lang.split("-")[0]
         );
 
-        if (voice) utterance.voice = voice;
+        if (voice) {
+
+            utterance.voice = voice;
+        }
+
+        utterance.onerror = event => {
+
+            if (
+                event.error === "interrupted" ||
+                event.error === "canceled"
+            ) return;
+
+            notify(tr(
+                "read_aloud_error",
+                "Unable to read this message aloud."
+            ));
+        };
 
         speechSynthesis.speak(utterance);
     }
 
+    window.addEventListener("pagehide", () => {
+
+        stopRecording();
+
+        if ("speechSynthesis" in window) {
+
+            speechSynthesis.cancel();
+        }
+    });
 
     /* ==================================================
-       13. MESSAGE RENDERING
+       15. MESSAGE RENDERING
        ================================================== */
 
-    function messageBubble(message) {
-        return $(
-            ".message-bubble, .bubble",
-            message
-        );
-    }
+    function getMessageId(message) {
 
-    function messageText(message) {
-        return rawMessages.get(message) ??
-            message.dataset.raw ??
-            messageBubble(message)?.innerText ??
+        return message?.dataset.messageId ||
+            message?.dataset.id ||
             "";
     }
 
-    function showConversation() {
-        const welcome = $("#welcome");
+    function setMessageId(message, id) {
 
-        if (welcome) welcome.hidden = true;
+        if (!message || !id) return;
 
-        const starters = $("#starters");
+        message.dataset.messageId = String(id);
 
-        if (starters) starters.hidden = true;
-
-        workspace.classList.remove("empty-chat");
-        $(".chat-main")?.classList.remove("empty-chat");
+        message.dataset.id = String(id);
     }
 
-    function appendMessage(role, content, id = "") {
-        showConversation();
+    function getRawMessage(message) {
 
-        const message = document.createElement("article");
+        if (!message) return "";
 
-        message.className = "message " + role;
-        message.dataset.role = role;
+        if (rawMessages.has(message)) {
 
-        if (id) message.dataset.id = String(id);
-
-        if (role === "assistant") {
-            const author = document.createElement("div");
-
-            author.className = "message-author";
-
-            const avatar = document.createElement("img");
-
-            avatar.src = "/static/logo.svg";
-            avatar.alt = "";
-            avatar.className = "assistant-avatar";
-
-            const label = document.createElement("strong");
-            label.textContent = "ZAKI AI";
-
-            author.append(avatar, label);
-            message.append(author);
+            return rawMessages.get(message);
         }
 
-        const bubble = document.createElement("div");
+        const raw = $(".raw-message", message);
 
-        bubble.className = "message-bubble";
-        bubble.textContent = content;
+        if (raw) {
 
-        message.append(bubble);
+            try {
+
+                const content = JSON.parse(
+                    raw.textContent
+                );
+
+                if (typeof content === "string") {
+
+                    rawMessages.set(
+                        message,
+                        content
+                    );
+
+                    return content;
+                }
+
+            } catch {
+
+                // Fall back to visible message text.
+            }
+        }
+
+        const content =
+            message.dataset.raw ||
+            $(".message-bubble", message)?.innerText ||
+            "";
 
         rawMessages.set(message, content);
 
+        return content;
+    }
+
+    function setRawMessage(message, content) {
+
+        if (!message) return;
+
+        rawMessages.set(
+            message,
+            String(content || "")
+        );
+    }
+
+    function hideWelcome() {
+
+        const welcome = $("#welcome");
+
+        if (welcome) {
+            welcome.hidden = true;
+        }
+
+        const starters = $("#starters");
+
+        if (starters) {
+            starters.hidden = true;
+        }
+
+        workspace.classList.remove(
+            "empty-chat"
+        );
+
+        $(".chat-main")?.classList.remove(
+            "empty-chat"
+        );
+    }
+
+    function appendMessage(
+        role,
+        content = "",
+        id = ""
+    ) {
+
+        hideWelcome();
+
+        const message =
+            document.createElement("article");
+
+        message.className =
+            "message " + role;
+
+        message.dataset.role = role;
+
+        setMessageId(message, id);
+
+        const author =
+            document.createElement("div");
+
+        author.className = "message-author";
+
+        if (role === "assistant") {
+
+            const avatar =
+                document.createElement("span");
+
+            avatar.className = "assistant-avatar";
+
+            avatar.append(icon("sparkles"));
+
+            const name =
+                document.createElement("span");
+
+            name.textContent = "ZAKI AI";
+
+            author.append(avatar, name);
+
+        } else {
+
+            const name =
+                document.createElement("span");
+
+            name.textContent = tr(
+                "you",
+                "You"
+            );
+
+            author.append(name);
+        }
+
+        const bubble =
+            document.createElement("div");
+
+        bubble.className = "message-bubble";
+
+        bubble.dir = "auto";
+
+        bubble.textContent = content;
+
+        message.append(author, bubble);
+
+        setRawMessage(message, content);
+
         list.append(message);
+
+        addMessageActions(message);
 
         scrollBottom(true);
 
         return message;
     }
 
+    function renderFormatted(
+        message,
+        content,
+        html = null
+    ) {
+
+        const bubble =
+            $(".message-bubble", message);
+
+        if (!bubble) return;
+
+        setRawMessage(message, content);
+
+        bubble.dir = "auto";
+
+        if (
+            message.dataset.role === "assistant" &&
+            typeof html === "string"
+        ) {
+
+            // HTML must come from the backend's
+            // sanitized safe_markdown formatter.
+
+            bubble.innerHTML = html;
+
+            enhanceFormattedContent(bubble);
+
+        } else {
+
+            bubble.textContent = content;
+        }
+    }
+
+    async function formatResponse(content) {
+
+        try {
+
+            const response = await fetch(
+                "/api/format",
+                {
+                    method: "POST",
+
+                    credentials: "same-origin",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        "X-CSRF-Token":
+                            csrf
+                    },
+
+                    body: JSON.stringify({
+                        content
+                    })
+                }
+            );
+
+            if (!response.ok) return null;
+
+            const result = await response.json();
+
+            return typeof result.html === "string"
+                ? result.html
+                : null;
+
+        } catch {
+
+            return null;
+        }
+    }
+
+    function enhanceFormattedContent(root) {
+
+        $$("pre", root).forEach(pre => {
+
+            if (
+                pre.parentElement?.classList.contains(
+                    "code-container"
+                )
+            ) return;
+
+            const code = $("code", pre);
+
+            if (!code) return;
+
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className = "code-container";
+
+            const toolbar =
+                document.createElement("div");
+
+            toolbar.className = "code-toolbar";
+
+            const language =
+                document.createElement("span");
+
+            const languageClass = Array.from(
+                code.classList
+            ).find(name =>
+                name.startsWith("language-")
+            );
+
+            language.textContent =
+                languageClass
+                    ?.replace("language-", "") ||
+                tr("code", "Code");
+
+            const copy = iconButton(
+                "copy",
+                tr("copy", "Copy"),
+                () => copyText(code.textContent)
+            );
+
+            toolbar.append(language, copy);
+
+            pre.before(wrapper);
+
+            wrapper.append(toolbar, pre);
+        });
+
+        $$("table", root).forEach(table => {
+
+            if (
+                table.parentElement?.classList.contains(
+                    "table-scroll"
+                )
+            ) return;
+
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className = "table-scroll";
+
+            wrapper.style.maxWidth = "100%";
+
+            wrapper.style.overflowX = "auto";
+
+            table.before(wrapper);
+
+            wrapper.append(table);
+        });
+
+        $$("a", root).forEach(link => {
+
+            if (
+                link.protocol === "https:" ||
+                link.protocol === "http:"
+            ) {
+
+                link.target = "_blank";
+
+                link.rel = "noopener noreferrer";
+            }
+        });
+
+        $$("img", root).forEach(image => {
+
+            image.loading = "lazy";
+
+            image.style.maxWidth = "100%";
+
+            image.style.height = "auto";
+        });
+    }
+
+
+    /* ==================================================
+       16. MESSAGE STATUS
+       ================================================== */
+
+    function setMessageStatus(
+        message,
+        status = "",
+        detail = ""
+    ) {
+
+        if (!message) return;
+
+        message.dataset.responseStatus = status;
+
+        let element =
+            $(".message-status", message);
+
+        if (!status || status === "complete") {
+
+            element?.remove();
+
+            return;
+        }
+
+        if (!element) {
+
+            element =
+                document.createElement("div");
+
+            element.className = "message-status";
+
+            message.append(element);
+        }
+
+        element.className =
+            "message-status status-" + status;
+
+        const labels = {
+
+            pending: tr(
+                "thinking",
+                "Thinking..."
+            ),
+
+            stopped: tr(
+                "response_stopped",
+                "Response stopped."
+            ),
+
+            failed: tr(
+                "response_failed",
+                "Unable to complete the response."
+            )
+        };
+
+        element.textContent =
+            detail ||
+            labels[status] ||
+            status;
+    }
+
+
+    /* ==================================================
+       17. MESSAGE ACTIONS
+       ================================================== */
+
+    function previousUserMessage(message) {
+
+        let previous =
+            message?.previousElementSibling;
+
+        while (previous) {
+
+            if (
+                previous.dataset.role === "user" ||
+                previous.classList.contains("user")
+            ) {
+
+                return previous;
+            }
+
+            previous =
+                previous.previousElementSibling;
+        }
+
+        return null;
+    }
+
     function addMessageActions(message) {
+
+        if (!message) return;
+
         $(".message-actions", message)?.remove();
 
-        const actions = document.createElement("div");
-
-        actions.className = "message-actions";
-
-        const role = message.dataset.role ||
+        const role =
+            message.dataset.role ||
             (
                 message.classList.contains("user")
                     ? "user"
                     : "assistant"
             );
 
-        actions.append(iconButton(
+        message.dataset.role = role;
+
+        const actions =
+            document.createElement("div");
+
+        actions.className = "message-actions";
+
+        const copy = iconButton(
             "copy",
-            "Copy message",
-            () => copyText(messageText(message))
-        ));
+            tr("copy", "Copy"),
+            () => {
 
-        if (role === "assistant") {
-            actions.append(iconButton(
-                "volume",
-                "Read aloud",
-                () => speak(
-                    messageBubble(message)?.innerText || ""
-                )
-            ));
+                copyText(
+                    getRawMessage(message)
+                );
+            }
+        );
 
-            if (message.dataset.id && !temporary) {
-                actions.append(iconButton(
+        actions.append(copy);
+
+        if (role === "user") {
+
+            const edit = iconButton(
+                "edit",
+                tr("edit", "Edit"),
+                () => beginEdit(message)
+            );
+
+            actions.append(edit);
+
+            if (
+                message.dataset.responseStatus ===
+                "failed"
+            ) {
+
+                const retry = iconButton(
                     "refresh",
-                    "Regenerate response",
-                    () => regenerate(message)
-                ));
+                    tr("regenerate", "Regenerate"),
+                    () => regenerateMessage(message)
+                );
+
+                actions.append(retry);
             }
 
-        } else if (message.dataset.id && !temporary) {
+        } else {
 
-            actions.append(iconButton(
-                "edit",
-                "Edit message",
-                () => editMessage(message)
-            ));
+            const read = iconButton(
+                "volume",
+                tr("read_aloud", "Read aloud"),
+                () => {
+
+                    speak(
+                        getRawMessage(message)
+                    );
+                }
+            );
+
+            const regenerate = iconButton(
+                "refresh",
+                tr("regenerate", "Regenerate"),
+                () => regenerateMessage(message)
+            );
+
+            actions.append(read, regenerate);
         }
 
         message.append(actions);
     }
 
+    function refreshMessageActions() {
+
+        $$(".message", list).forEach(message => {
+
+            addMessageActions(message);
+        });
+    }
+
 
     /* ==================================================
-       14. MARKDOWN AND CODE BLOCKS
+       18. EDIT MESSAGES
        ================================================== */
 
-    function enhanceCodeBlocks(message) {
-        $$("pre", message).forEach(pre => {
-            if (pre.parentElement.classList.contains(
-                "code-block-wrapper"
-            )) return;
+    function beginEdit(message) {
 
-            const code = $("code", pre);
+        if (controller) {
 
-            const language = Array.from(
-                code?.classList || []
-            ).find(name =>
-                name.startsWith("language-")
-            )?.replace("language-", "") || "Code";
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
 
-            const wrapper = document.createElement("div");
+            return;
+        }
 
-            wrapper.className = "code-block-wrapper";
+        if (temporary) {
 
-            const header = document.createElement("div");
+            notify(tr(
+                "temporary_edit_unavailable",
+                "Editing saved messages is unavailable in temporary chat."
+            ));
 
-            header.className = "code-block-header";
+            return;
+        }
 
-            const label = document.createElement("span");
-            label.textContent = language;
+        const id = getMessageId(message);
 
-            const copy = iconButton(
-                "copy",
-                "Copy code",
-                () => copyText(code?.textContent ||
-                    pre.textContent)
+        if (!id) {
+
+            notify(tr(
+                "message_not_found",
+                "Message could not be identified."
+            ));
+
+            return;
+        }
+
+        if (action !== "edit") {
+
+            editingText = box.value;
+        }
+
+        action = "edit";
+
+        messageId = id;
+
+        setField("action", "edit");
+
+        setField("message_id", id);
+
+        box.value = getRawMessage(message);
+
+        const banner = $("#editingBanner");
+
+        if (banner) {
+
+            banner.hidden = false;
+        }
+
+        $$(".message", list).forEach(item => {
+
+            item.classList.toggle(
+                "editing",
+                item === message
             );
+        });
 
-            header.append(label, copy);
+        resizeComposer();
 
-            pre.before(wrapper);
-            wrapper.append(header, pre);
+        box.focus();
+
+        box.setSelectionRange(
+            box.value.length,
+            box.value.length
+        );
+
+        $("#composerArea")?.scrollIntoView({
+            block: "nearest",
+            behavior: "smooth"
         });
     }
 
-    function renderFormatted(message, html) {
-        const bubble = messageBubble(message);
+    function cancelEdit(
+        restoreDraft = true
+    ) {
 
-        if (!bubble) return;
+        if (restoreDraft && action === "edit") {
 
-        // Only use HTML returned by the backend's
-        // sanitized Markdown renderer.
-        bubble.innerHTML = html;
+            box.value = editingText;
+        }
 
-        enhanceCodeBlocks(message);
+        action = "send";
 
-        $$("a", bubble).forEach(link => {
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-        });
-    }
+        messageId = "";
 
-    async function formatResponse(message, content) {
-        const data = new FormData();
+        editingText = "";
 
-        data.set("csrf", csrf);
-        data.set("content", content);
+        setField("action", "send");
 
-        try {
-            const response = await fetch("/api/format", {
-                method: "POST",
-                body: data,
-                credentials: "same-origin"
+        setField("message_id", "");
+
+        const banner = $("#editingBanner");
+
+        if (banner) {
+
+            banner.hidden = true;
+        }
+
+        $$(".message.editing", list)
+            .forEach(message => {
+
+                message.classList.remove(
+                    "editing"
+                );
             });
 
-            if (!response.ok) return;
+        resizeComposer();
+    }
 
-            const result = await response.json();
+    bind("#cancelEdit", "click", event => {
 
-            if (typeof result.html === "string") {
-                renderFormatted(message, result.html);
-            }
+        event.preventDefault();
 
-        } catch {
-            // Preserve the readable plain-text response.
+        cancelEdit(true);
+
+        box.focus();
+    });
+
+    function removeMessagesAfter(message) {
+
+        if (!message) return;
+
+        let next =
+            message.nextElementSibling;
+
+        while (next) {
+
+            const following =
+                next.nextElementSibling;
+
+            next.remove();
+
+            next = following;
         }
     }
 
+    function findMessage(id) {
+
+        return $$(".message", list).find(
+            message =>
+                getMessageId(message) === String(id)
+        ) || null;
+    }
+
 
     /* ==================================================
-       15. FOLLOW-UP SUGGESTIONS
+       19. REGENERATE RESPONSES
        ================================================== */
 
-    function renderSuggestions(suggestions) {
-        $$(".follow-up-suggestions").forEach(item => {
-            item.remove();
+    function regenerateMessage(message) {
+
+        if (controller) {
+
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
+
+            return;
+        }
+
+        if (temporary) {
+
+            notify(tr(
+                "temporary_regenerate_unavailable",
+                "Regeneration is unavailable in temporary chat."
+            ));
+
+            return;
+        }
+
+        const userMessage =
+            message.dataset.role === "user"
+                ? message
+                : previousUserMessage(message);
+
+        if (!userMessage) {
+
+            notify(tr(
+                "message_not_found",
+                "Message could not be identified."
+            ));
+
+            return;
+        }
+
+        const id = getMessageId(userMessage);
+
+        if (!id) return;
+
+        const content =
+            getRawMessage(userMessage);
+
+        if (!content.trim()) return;
+
+        if (userMessage.nextElementSibling) {
+
+            const accepted = confirm(tr(
+                "regenerate_confirm",
+                "Regenerate this response? Later messages in this conversation may be replaced."
+            ));
+
+            if (!accepted) return;
+        }
+
+        cancelEdit(false);
+
+        action = "regenerate";
+
+        messageId = id;
+
+        setField("action", "regenerate");
+
+        setField("message_id", id);
+
+        sendMessage({
+            text: content,
+            operation: "regenerate",
+            targetId: id
         });
+    }
 
-        if (!Array.isArray(suggestions)) return;
 
-        const container = document.createElement("div");
+    /* ==================================================
+       20. FOLLOW-UP SUGGESTIONS
+       ================================================== */
 
-        container.className = "follow-up-suggestions";
+    function clearSuggestions() {
 
-        suggestions.slice(0, 4).forEach(text => {
-            if (typeof text !== "string") return;
+        const container =
+            $("#followUpSuggestions");
 
-            const button = document.createElement("button");
+        if (!container) return;
+
+        container.replaceChildren();
+
+        container.hidden = true;
+    }
+
+    function renderSuggestions(suggestions = []) {
+
+        const container =
+            $("#followUpSuggestions");
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        if (!Array.isArray(suggestions)) {
+
+            container.hidden = true;
+
+            return;
+        }
+
+        const translationKeys = {
+
+            "Explain in more detail":
+                "suggestion_detail",
+
+            "Give an example":
+                "suggestion_example",
+
+            "Summarize the answer":
+                "suggestion_summary"
+        };
+
+        const unique = Array.from(
+            new Set(
+                suggestions.filter(item =>
+                    typeof item === "string" &&
+                    item.trim()
+                )
+            )
+        ).slice(0, 3);
+
+        unique.forEach(suggestion => {
+
+            const key =
+                translationKeys[suggestion];
+
+            const text = key
+                ? tr(key, suggestion)
+                : suggestion;
+
+            const button =
+                document.createElement("button");
 
             button.type = "button";
-            button.textContent = text;
+
+            button.className =
+                "follow-up-button";
+
+            button.append(
+                icon("sparkles"),
+                document.createTextNode(text)
+            );
 
             button.addEventListener("click", () => {
+
+                if (controller) return;
+
                 fillPrompt(text);
+
+                clearSuggestions();
             });
 
             container.append(button);
         });
 
-        if (container.children.length) {
-            list.append(container);
-        }
+        container.hidden =
+            !container.children.length;
     }
 
 
     /* ==================================================
-       16. EDIT AND REGENERATE
+       21. GENERATED IMAGES
        ================================================== */
 
-    function cancelEditing() {
-        action = "send";
-        messageId = "";
-        editingText = "";
+    function renderGeneratedImage(
+        message,
+        imageData
+    ) {
 
-        const banner = $("#editingBanner") ||
-            $(".editing-banner");
+        if (
+            typeof imageData !== "string" ||
+            !imageData.length
+        ) return;
 
-        if (banner) banner.hidden = true;
-    }
+        const bubble =
+            $(".message-bubble", message);
 
-    function editMessage(message) {
-        if (controller || temporary) return;
+        if (!bubble) return;
 
-        messageId = message.dataset.id || "";
+        let source = imageData;
 
-        if (!messageId) return;
-
-        action = "edit";
-        editingText = messageText(message);
-
-        const banner = $("#editingBanner") ||
-            $(".editing-banner");
-
-        if (banner) banner.hidden = false;
-
-        fillPrompt(editingText);
-    }
-
-    bind("#cancelEdit", "click", () => {
-        cancelEditing();
-        box.value = "";
-        resizeComposer();
-    });
-
-    function regenerate(message) {
-        if (controller || temporary) return;
-
-        let previous = message.previousElementSibling;
-
-        while (
-            previous &&
-            !previous.classList.contains("user")
+        if (
+            /^[A-Za-z0-9+/=\r\n]+$/.test(imageData)
         ) {
-            previous = previous.previousElementSibling;
+
+            source =
+                "data:image/png;base64," +
+                imageData.replace(/\s/g, "");
         }
 
-        if (!previous?.dataset.id) {
-            notify("Original message could not be found.");
+        if (
+            !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i
+                .test(source)
+        ) {
+
+            notify(tr(
+                "invalid_generated_image",
+                "The generated image could not be displayed."
+            ));
+
             return;
         }
 
-        if (!confirm(
-            "Regenerate this response? " +
-            "Later messages in this conversation will be replaced."
-        )) return;
+        bubble.replaceChildren();
 
-        action = "regenerate";
-        messageId = previous.dataset.id;
+        const wrapper =
+            document.createElement("div");
 
-        submitMessage(messageText(previous), true);
-    }
+        wrapper.className =
+            "generated-image-container";
 
-    function removeFromMessage(id) {
-        const messages = $$(".message", list);
+        const image =
+            document.createElement("img");
 
-        const index = messages.findIndex(message =>
-            message.dataset.id === String(id)
+        image.className = "generated-image";
+
+        image.src = source;
+
+        image.alt = tr(
+            "generated_image",
+            "AI-generated image"
         );
 
-        if (index < 0) return;
+        image.style.maxWidth = "100%";
 
-        messages.slice(index).forEach(message => {
-            message.remove();
+        image.style.height = "auto";
+
+        const download =
+            document.createElement("a");
+
+        download.className =
+            "generated-image-download";
+
+        download.href = source;
+
+        const extension =
+            source.startsWith("data:image/jpeg")
+                ? "jpg"
+                : source.startsWith("data:image/webp")
+                    ? "webp"
+                    : "png";
+
+        download.download =
+            "ZAKI-AI-" +
+            Date.now() +
+            "." +
+            extension;
+
+        download.append(
+            icon("download"),
+            document.createTextNode(
+                tr(
+                    "download_image",
+                    "Download image"
+                )
+            )
+        );
+
+        wrapper.append(image, download);
+
+        bubble.append(wrapper);
+
+        setRawMessage(
+            message,
+            tr(
+                "generated_image",
+                "AI-generated image"
+            )
+        );
+
+        image.addEventListener("load", () => {
+
+            scrollBottom(true);
         });
+
+        scrollBottom(true);
     }
 
 
     /* ==================================================
-       17. STREAMING AI RESPONSES
+       22. RESTORE SAVED MESSAGES
        ================================================== */
 
-    async function submitMessage(
-        text,
-        confirmed = false
+    function initializeMessages() {
+
+        $$(".message", list).forEach(message => {
+
+            const role =
+                message.dataset.role ||
+                (
+                    message.classList.contains("user")
+                        ? "user"
+                        : "assistant"
+                );
+
+            message.dataset.role = role;
+
+            const id = getMessageId(message);
+
+            if (id) {
+
+                setMessageId(message, id);
+            }
+
+            getRawMessage(message);
+
+            const bubble =
+                $(".message-bubble", message);
+
+            if (bubble) {
+
+                bubble.dir = "auto";
+
+                if (role === "assistant") {
+
+                    enhanceFormattedContent(bubble);
+                }
+            }
+
+            addMessageActions(message);
+        });
+
+        if (list.querySelector(".message")) {
+
+            hideWelcome();
+
+            scrollBottom(true);
+        }
+    }
+
+    /* ==================================================
+       23. CONVERSATION HISTORY
+       ================================================== */
+
+    function updateHistoryItem(id, text) {
+
+        if (!id || temporary) return;
+
+        const container = $("#conversationHistory");
+
+        if (!container) return;
+
+        const existing = $$(".conversation-item")
+            .find(item =>
+                item.dataset.chatId === String(id)
+            );
+
+        $$(".conversation-item").forEach(item => {
+
+            item.classList.remove("active");
+
+            item.querySelector("a")
+                ?.removeAttribute("aria-current");
+        });
+
+        if (existing) {
+
+            existing.classList.add("active");
+
+            existing.querySelector("a")
+                ?.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+
+            return;
+        }
+
+        const title = String(text || "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 60) ||
+            tr("new_chat", "New chat");
+
+        const item =
+            document.createElement("div");
+
+        item.className =
+            "conversation-item active";
+
+        item.dataset.conversation = "";
+
+        item.dataset.chatId = String(id);
+
+        item.dataset.title = title;
+
+        const link =
+            document.createElement("a");
+
+        link.className = "conversation-link";
+
+        link.href =
+            "/chat?id=" +
+            encodeURIComponent(id);
+
+        link.setAttribute(
+            "aria-current",
+            "page"
+        );
+
+        const label =
+            document.createElement("span");
+
+        label.className = "conversation-title";
+
+        label.textContent = title;
+
+        link.append(label);
+
+        const more =
+            document.createElement("button");
+
+        more.type = "button";
+
+        more.className =
+            "icon-button conversation-more";
+
+        more.dataset.menuToggle =
+            "chat-menu-" + id;
+
+        more.setAttribute(
+            "aria-label",
+            tr("more", "More options")
+        );
+
+        more.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        more.append(icon("more"));
+
+        const menu =
+            document.createElement("div");
+
+        menu.className =
+            "dropdown-menu conversation-menu";
+
+        menu.id = "chat-menu-" + id;
+
+        menu.hidden = true;
+
+        const operations = [
+
+            {
+                action: "rename",
+                icon: "edit",
+                label: tr("rename", "Rename")
+            },
+
+            {
+                action: "pin",
+                icon: "pin",
+                label: tr("pin", "Pin")
+            },
+
+            {
+                action: "archive",
+                icon: "archive",
+                label: tr("archive", "Archive")
+            },
+
+            {
+                action: "delete",
+                icon: "trash",
+                label: tr("delete", "Delete")
+            }
+        ];
+
+        operations.forEach(operation => {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.dataset.chatAction =
+                operation.action;
+
+            button.dataset.chatId =
+                String(id);
+
+            button.dataset.currentTitle =
+                title;
+
+            button.append(
+                icon(operation.icon),
+                document.createTextNode(
+                    operation.label
+                )
+            );
+
+            if (operation.action === "delete") {
+
+                button.classList.add(
+                    "danger-text"
+                );
+            }
+
+            menu.append(button);
+        });
+
+        item.append(link, more, menu);
+
+        const sections =
+            $$(".history-section", container);
+
+        const recent =
+            sections[sections.length - 1] ||
+            container;
+
+        $(".history-empty", recent)?.remove();
+
+        const first =
+            $(".conversation-item", recent);
+
+        if (first) {
+
+            first.before(item);
+
+        } else {
+
+            recent.append(item);
+        }
+
+        const noResults = $("#noSearchResults");
+
+        if (noResults) {
+
+            noResults.hidden = true;
+        }
+
+        const search = $("#search");
+
+        if (search) {
+
+            search.value = "";
+
+            search.dispatchEvent(
+                new Event("input")
+            );
+        }
+    }
+
+
+    /* ==================================================
+       24. TEMPORARY CONVERSATION HISTORY
+       ================================================== */
+
+    function buildTemporaryHistory() {
+
+        return temporaryHistory
+            .filter(item =>
+
+                ["user", "assistant"]
+                    .includes(item.role) &&
+
+                typeof item.content === "string" &&
+
+                item.content.trim()
+            )
+            .slice(-20)
+            .map(item => ({
+
+                role: item.role,
+
+                content: item.content
+            }));
+    }
+
+    function rememberTemporaryMessage(
+        role,
+        content
     ) {
+
+        if (!temporary || !content) return;
+
+        temporaryHistory.push({
+
+            role,
+
+            content: String(content)
+        });
+
+        temporaryHistory =
+            temporaryHistory.slice(-20);
+    }
+
+
+    /* ==================================================
+       25. STREAMING RESPONSE HELPERS
+       ================================================== */
+
+    function showThinking(message) {
+
+        const bubble =
+            $(".message-bubble", message);
+
+        if (!bubble) return;
+
+        bubble.replaceChildren();
+
+        const indicator =
+            document.createElement("div");
+
+        indicator.className =
+            "thinking-indicator";
+
+        const dots =
+            document.createElement("span");
+
+        dots.className = "thinking-dots";
+
+        for (let index = 0; index < 3; index++) {
+
+            const dot =
+                document.createElement("span");
+
+            dots.append(dot);
+        }
+
+        const label =
+            document.createElement("span");
+
+        label.textContent = tr(
+            "thinking",
+            "Thinking..."
+        );
+
+        indicator.append(dots, label);
+
+        bubble.append(indicator);
+
+        message.classList.add("streaming");
+
+        message.setAttribute(
+            "aria-busy",
+            "true"
+        );
+
+        $(".message-actions", message)
+            ?.setAttribute("hidden", "");
+    }
+
+    function finishThinking(message) {
+
+        if (!message) return;
+
+        message.classList.remove(
+            "streaming"
+        );
+
+        message.setAttribute(
+            "aria-busy",
+            "false"
+        );
+
+        $(".thinking-indicator", message)
+            ?.remove();
+
+        addMessageActions(message);
+    }
+
+    function renderStreamingContent(
+        message,
+        content,
+        html = null
+    ) {
+
+        const bubble =
+            $(".message-bubble", message);
+
+        if (!bubble) return;
+
+        setRawMessage(message, content);
+
+        if (typeof html === "string") {
+
+            // Only accept HTML returned by
+            // the backend's safe Markdown formatter.
+
+            bubble.innerHTML = html;
+
+        } else {
+
+            bubble.textContent = content;
+        }
+
+        bubble.dir = "auto";
+
+        scrollBottom();
+    }
+
+    async function readStream(
+        response,
+        onEvent
+    ) {
+
+        if (!response.body) {
+
+            throw new Error(tr(
+                "stream_unavailable",
+                "Streaming is unavailable."
+            ));
+        }
+
+        const reader =
+            response.body.getReader();
+
+        const decoder =
+            new TextDecoder("utf-8");
+
+        let buffer = "";
+
+        function processLine(line) {
+
+            const cleaned = line.trim();
+
+            if (!cleaned) return;
+
+            let event;
+
+            try {
+
+                event = JSON.parse(cleaned);
+
+            } catch {
+
+                throw new Error(tr(
+                    "invalid_response",
+                    "The server returned an invalid response."
+                ));
+            }
+
+            onEvent(event);
+        }
+
+        try {
+
+            while (true) {
+
+                const result =
+                    await reader.read();
+
+                if (result.done) break;
+
+                buffer += decoder.decode(
+                    result.value,
+                    { stream: true }
+                );
+
+                const lines =
+                    buffer.split("\n");
+
+                buffer = lines.pop() || "";
+
+                for (const line of lines) {
+
+                    processLine(line);
+                }
+            }
+
+            buffer += decoder.decode();
+
+            if (buffer.trim()) {
+
+                processLine(buffer);
+            }
+
+        } catch (error) {
+
+            try {
+
+                await reader.cancel();
+
+            } catch {
+
+                // The stream may already be closed.
+            }
+
+            throw error;
+
+        } finally {
+
+            reader.releaseLock();
+        }
+    }
+
+
+    /* ==================================================
+       26. SEND MESSAGE
+       ================================================== */
+
+    async function sendMessage(options = {}) {
+
         if (controller) return;
 
-        text = text.trim();
+        const text = String(
+            options.text ?? box.value
+        ).trim();
+
+        const operation =
+            options.operation || action || "send";
+
+        const targetId =
+            options.targetId || messageId || "";
+
+        const selectedMode =
+            mode?.value || "general";
+
+        const imageEnabled =
+            enabled("generate_image");
+
+        const webEnabled =
+            enabled("web") ||
+            selectedMode === "research";
 
         if (!text && !attachments.length) {
+
             box.focus();
+
             return;
         }
 
         if (text.length > 12000) {
-            notify("Your message is too long.");
+
+            notify(tr(
+                "message_too_long",
+                "Your message is too long."
+            ));
+
             return;
         }
 
-        const requestAction = action;
-        const targetId = messageId;
+        if (imageEnabled && !text) {
 
-        if (
-            requestAction === "edit" &&
-            !confirmed &&
-            !confirm(
-                "Editing this message replaces it " +
-                "and later messages in this conversation."
-            )
-        ) return;
+            notify(tr(
+                "image_prompt_required",
+                "Describe the image you want to generate."
+            ));
 
-        const requestTemporary = temporary ||
-            enabled("temporary");
-
-        const requestImage = enabled("generate_image");
-
-        if (requestImage && !requestTemporary) {
-            if (!confirm(
-                "Generated images are not saved yet. " +
-                "Open a separate temporary image conversation?"
-            )) return;
-
-            setTemporary(true);
-
-            if (!temporary) return;
+            return;
         }
 
-        const data = new FormData(form);
+        if (
+            temporary &&
+            operation !== "send"
+        ) {
+
+            notify(tr(
+                "temporary_edit_unavailable",
+                "Editing is unavailable in temporary chat."
+            ));
+
+            return;
+        }
+
+        if (
+            ["edit", "regenerate"]
+                .includes(operation) &&
+            !targetId
+        ) {
+
+            notify(tr(
+                "message_not_found",
+                "Message could not be identified."
+            ));
+
+            return;
+        }
+
+        if (imageEnabled && !temporary) {
+
+            notify(tr(
+                "image_temporary_required",
+                "Image generation requires temporary chat."
+            ));
+
+            return;
+        }
+
+        const originalDraft = box.value;
+
+        const originalAttachments =
+            attachments.slice();
+
+        const requestAttachments =
+            operation === "regenerate"
+                ? []
+                : attachments.slice();
+
+        const originalChatId = chatId();
+
+        const target =
+            targetId
+                ? findMessage(targetId)
+                : null;
+
+        if (
+            operation !== "send" &&
+            !target
+        ) {
+
+            notify(tr(
+                "message_not_found",
+                "Message could not be identified."
+            ));
+
+            return;
+        }
+
+        const data = new FormData();
 
         data.set("csrf", csrf);
+
         data.set("message", text);
-        data.set("mode", mode?.value || "general");
-        data.set("action", requestAction);
+
+        data.set("chat_id", originalChatId);
+
+        data.set("mode", selectedMode);
+
+        data.set("action", operation);
+
         data.set("message_id", targetId);
-        data.set("chat_id", temporary ? "" : chatId());
-        data.set("temporary", temporary ? "1" : "0");
-        data.set("web", enabled("web") ? "1" : "0");
+
         data.set(
-            "generate_image",
-            requestImage ? "1" : "0"
+            "temporary",
+            temporary ? "1" : "0"
         );
 
-        data.delete("attachments");
+        data.set(
+            "web",
+            webEnabled && !imageEnabled
+                ? "1"
+                : "0"
+        );
 
-        attachments.forEach(file => {
-            data.append("attachments", file, file.name);
-        });
+        data.set(
+            "generate_image",
+            imageEnabled ? "1" : "0"
+        );
 
         if (temporary) {
+
             data.set(
                 "history",
-                JSON.stringify(temporaryHistory.slice(-20))
+                JSON.stringify(
+                    buildTemporaryHistory()
+                )
             );
         }
 
-        closeMenus();
+        requestAttachments.forEach(file => {
 
-        $$(".follow-up-suggestions").forEach(item => {
-            item.remove();
+            data.append(
+                "attachments",
+                file,
+                file.name
+            );
         });
 
         controller = new AbortController();
 
-        setBusy(true);
+        const requestController = controller;
 
-        const userMessage = appendMessage(
-            "user",
-            text || "Attached files"
-        );
+        let userMessage = null;
 
-        const assistant = appendMessage(
-            "assistant",
-            "Thinking..."
-        );
-
-        assistant.classList.add("streaming");
-
-        const bubble = messageBubble(assistant);
+        let assistantMessage = null;
 
         let reply = "";
-        let completed = false;
-        let receivedImage = false;
+
         let accepted = false;
-        let buffer = "";
 
-        box.value = "";
-        resizeComposer();
+        let completed = false;
 
-        cancelEditing();
+        let receivedImage = false;
+
+        let temporaryUserRecorded = false;
+
+        let finalHTML = null;
+
+        let suggestions = [];
+
+        let responseChatId = originalChatId;
+
+        let responseUserId = "";
+
+        let responseAssistantId = "";
+
+        clearSuggestions();
+
+        closeMenus();
+
+        stopRecording();
+
+        setBusy(true);
+
+        if (operation === "send") {
+
+            userMessage = appendMessage(
+                "user",
+                text
+            );
+
+            if (requestAttachments.length) {
+
+                const files =
+                    document.createElement("div");
+
+                files.className =
+                    "message-attachments";
+
+                requestAttachments.forEach(file => {
+
+                    const chip =
+                        document.createElement("span");
+
+                    chip.className =
+                        "attachment-chip";
+
+                    chip.append(
+                        icon(
+                            file.type.startsWith("image/")
+                                ? "image"
+                                : "attachment"
+                        ),
+
+                        document.createTextNode(
+                            file.name
+                        )
+                    );
+
+                    files.append(chip);
+                });
+
+                userMessage.append(files);
+            }
+
+            assistantMessage = appendMessage(
+                "assistant",
+                ""
+            );
+
+            showThinking(assistantMessage);
+
+        } else {
+
+            userMessage = target;
+        }
+
+        if (operation !== "regenerate") {
+
+            box.value = "";
+
+            attachments = [];
+
+            renderAttachments();
+
+            resizeComposer();
+        }
 
         function acceptRequest(event) {
+
             if (accepted) return;
 
             accepted = true;
 
-            if (
-                requestAction !== "send" &&
-                targetId
-            ) {
-                const messages = $$(".message", list);
+            if (event.chat_id) {
 
-                const index = messages.findIndex(item =>
-                    item.dataset.id === String(targetId)
-                );
+                responseChatId =
+                    String(event.chat_id);
 
-                if (index >= 0) {
-                    messages.slice(index).forEach(item => {
-                        if (
-                            item !== userMessage &&
-                            item !== assistant
-                        ) item.remove();
-                    });
-                }
-            }
+                setChatId(responseChatId);
 
-            if (event.chat_id && !temporary) {
-                setChatId(event.chat_id);
+                workspace.dataset.chatId =
+                    responseChatId;
 
                 history.replaceState(
                     {},
                     "",
                     "/chat?id=" +
-                        encodeURIComponent(event.chat_id)
+                    encodeURIComponent(
+                        responseChatId
+                    )
+                );
+
+                updateHistoryItem(
+                    responseChatId,
+                    text
                 );
             }
 
             if (event.user_message_id) {
-                userMessage.dataset.id =
-                    String(event.user_message_id);
-            }
 
-            attachments = [];
-            renderAttachments();
-        }
-
-        function processEvent(event) {
-            if (event.error) {
-                if (
-                    event.id ||
-                    event.user_message_id
-                ) {
-                    acceptRequest({
-                        chat_id: event.id,
-                        user_message_id:
-                            event.user_message_id
-                    });
-                }
-
-                throw new Error(event.error);
+                responseUserId =
+                    String(
+                        event.user_message_id
+                    );
             }
 
             if (
-                event.chat_id ||
-                event.user_message_id
+                operation === "edit" ||
+                operation === "regenerate"
             ) {
-                acceptRequest(event);
-            }
 
-            if (typeof event.delta === "string") {
-                reply += event.delta;
-            
-                if (typeof event.html === "string") {
-                    bubble.innerHTML = event.html;
-                } else {
-                    bubble.textContent = reply;
-                }
-            
-                rawMessages.set(assistant, reply);
-            
-                scrollBottom();
-            }
+                removeMessagesAfter(
+                    userMessage
+                );
 
-            if (typeof event.image === "string") {
-                const source = event.image.startsWith(
-                    "data:image/"
-                )
-                    ? event.image
-                    : "data:image/png;base64," + event.image;
+                if (operation === "edit") {
 
-                if (!/^data:image\/(png|jpeg|webp);base64,/
-                    .test(source)) {
-                    throw new Error(
-                        "Invalid generated image."
-                    );
-                }
-
-                const image = document.createElement("img");
-
-                image.src = source;
-                image.alt = "Generated image";
-                image.className = "generated-image";
-
-                bubble.replaceChildren(image);
-
-                receivedImage = true;
-            }
-
-            if (event.done) {
-                acceptRequest(event);
-
-                completed = true;
-
-                if (event.id && !temporary) {
-                    setChatId(event.id);
-
-                    history.replaceState(
-                        {},
-                        "",
-                        "/chat?id=" +
-                            encodeURIComponent(event.id)
-                    );
-                }
-
-                if (event.assistant_message_id) {
-                    assistant.dataset.id = String(
-                        event.assistant_message_id
-                    );
-                }
-
-                if (typeof event.html === "string") {
                     renderFormatted(
-                        assistant,
-                        event.html
+                        userMessage,
+                        text
                     );
                 }
 
-                renderSuggestions(event.suggestions);
-
-                if (temporary && !receivedImage) {
-                    temporaryHistory.push(
-                        {
-                            role: "user",
-                            content: text
-                        },
-                        {
-                            role: "assistant",
-                            content: reply
-                        }
+                assistantMessage =
+                    appendMessage(
+                        "assistant",
+                        ""
                     );
 
-                    temporaryHistory =
-                        temporaryHistory.slice(-20);
-                }
+                showThinking(
+                    assistantMessage
+                );
             }
+
+            if (responseUserId) {
+
+                setMessageId(
+                    userMessage,
+                    responseUserId
+                );
+            }
+
+            if (
+                temporary &&
+                !temporaryUserRecorded
+            ) {
+
+                rememberTemporaryMessage(
+                    "user",
+                    text
+                );
+
+                temporaryUserRecorded = true;
+            }
+
+            setMessageStatus(
+                userMessage,
+                "complete"
+            );
+
+            addMessageActions(userMessage);
+
+            cancelEdit(false);
         }
 
         try {
-            const response = await fetch("/api/answer", {
-                method: "POST",
-                body: data,
-                credentials: "same-origin",
-                signal: controller.signal
-            });
+
+            const response = await fetch(
+                "/api/answer",
+                {
+                    method: "POST",
+
+                    credentials: "same-origin",
+
+                    headers: {
+
+                        "X-CSRF-Token": csrf
+                    },
+
+                    body: data,
+
+                    signal:
+                        requestController.signal
+                }
+            );
 
             if (!response.ok) {
-                let message = "Unable to generate a response.";
+
+                let errorMessage = tr(
+                    "request_failed",
+                    "Unable to send your message."
+                );
 
                 try {
-                    const result = await response.json();
-                    message = result.error || message;
+
+                    const error =
+                        await response.json();
+
+                    errorMessage =
+                        error.error ||
+                        error.message ||
+                        errorMessage;
+
                 } catch {
-                    // Non-JSON error response.
-                }
 
-                throw new Error(message);
-            }
+                    if (response.status === 429) {
 
-            if (!response.body) {
-                throw new Error("Streaming is unavailable.");
-            }
+                        errorMessage = tr(
+                            "usage_limit",
+                            "Your usage limit has been reached."
+                        );
 
-            const reader = response.body.getReader();
+                    } else if (
+                        response.status === 401 ||
+                        response.status === 403
+                    ) {
 
-            const decoder = new TextDecoder();
-
-            try {
-                while (true) {
-                    const { value, done } =
-                        await reader.read();
-
-                    if (done) break;
-
-                    buffer += decoder.decode(value, {
-                        stream: true
-                    });
-
-                    const lines = buffer.split("\n");
-
-                    buffer = lines.pop() || "";
-
-                    for (const line of lines) {
-                        if (!line.trim()) continue;
-
-                        processEvent(JSON.parse(line));
+                        errorMessage = tr(
+                            "session_expired",
+                            "Your session may have expired. Please log in again."
+                        );
                     }
                 }
 
-                buffer += decoder.decode();
-
-                if (buffer.trim()) {
-                    processEvent(JSON.parse(buffer));
-                }
-
-            } finally {
-                reader.releaseLock();
+                throw new Error(errorMessage);
             }
+
+            await readStream(
+                response,
+                event => {
+
+                    if (
+                        !event ||
+                        typeof event !== "object"
+                    ) return;
+
+                    if (event.error) {
+
+                        if (
+                            event.user_message_id &&
+                            !accepted
+                        ) {
+
+                            acceptRequest({
+
+                                chat_id:
+                                    event.id,
+
+                                user_message_id:
+                                    event.user_message_id
+                            });
+                        }
+
+                        throw new Error(
+                            String(event.error)
+                        );
+                    }
+
+                    if (
+                        event.chat_id ||
+                        event.user_message_id
+                    ) {
+
+                        acceptRequest(event);
+                    }
+
+                    if (
+                        typeof event.delta ===
+                        "string"
+                    ) {
+
+                        if (!accepted) {
+
+                            acceptRequest(event);
+                        }
+
+                        reply += event.delta;
+
+                        renderStreamingContent(
+                            assistantMessage,
+                            reply,
+                            event.html
+                        );
+                    }
+
+                    if (
+                        typeof event.image ===
+                        "string"
+                    ) {
+
+                        if (!accepted) {
+
+                            acceptRequest(event);
+                        }
+
+                        receivedImage = true;
+
+                        renderGeneratedImage(
+                            assistantMessage,
+                            event.image
+                        );
+                    }
+
+                    if (event.done === true) {
+
+                        if (!accepted) {
+
+                            acceptRequest({
+
+                                chat_id:
+                                    event.id,
+
+                                user_message_id:
+                                    event.user_message_id
+                            });
+                        }
+
+                        completed = true;
+
+                        if (event.id && !temporary) {
+
+                            responseChatId =
+                                String(event.id);
+
+                            setChatId(
+                                responseChatId
+                            );
+
+                            workspace.dataset.chatId =
+                                responseChatId;
+
+                            history.replaceState(
+                                {},
+                                "",
+                                "/chat?id=" +
+                                encodeURIComponent(
+                                    responseChatId
+                                )
+                            );
+
+                            updateHistoryItem(
+                                responseChatId,
+                                text
+                            );
+                        }
+
+                        if (
+                            event.assistant_message_id
+                        ) {
+
+                            responseAssistantId =
+                                String(
+                                    event.assistant_message_id
+                                );
+
+                            setMessageId(
+                                assistantMessage,
+                                responseAssistantId
+                            );
+                        }
+
+                        if (
+                            typeof event.html ===
+                            "string"
+                        ) {
+
+                            finalHTML = event.html;
+                        }
+
+                        if (
+                            Array.isArray(
+                                event.suggestions
+                            )
+                        ) {
+
+                            suggestions =
+                                event.suggestions;
+                        }
+                    }
+                }
+            );
 
             if (!completed) {
-                throw new Error(
-                    "The response ended before completion."
-                );
+
+                throw new Error(tr(
+                    "stream_interrupted",
+                    "The response ended unexpectedly."
+                ));
             }
 
-            if (!receivedImage && reply) {
-                await formatResponse(assistant, reply);
+            if (!receivedImage) {
+
+                if (
+                    finalHTML === null &&
+                    reply
+                ) {
+
+                    finalHTML =
+                        await formatResponse(
+                            reply
+                        );
+                }
+
+                renderFormatted(
+                    assistantMessage,
+                    reply,
+                    finalHTML
+                );
+
+                if (temporary) {
+
+                    rememberTemporaryMessage(
+                        "assistant",
+                        reply
+                    );
+                }
             }
+
+            setMessageStatus(
+                assistantMessage,
+                "complete"
+            );
+
+            setMessageStatus(
+                userMessage,
+                "complete"
+            );
+
+            finishThinking(
+                assistantMessage
+            );
 
             addMessageActions(userMessage);
-            addMessageActions(assistant);
 
-            if (!temporary && chatId()) {
-                updateHistoryItem(chatId(), text);
+            renderSuggestions(suggestions);
+
+            if (imageEnabled) {
+
+                setField(
+                    "generate_image",
+                    "0"
+                );
+
+                updateTools();
             }
+
+            scrollBottom(true);
 
         } catch (error) {
 
-            const stopped = error.name === "AbortError";
+            const stopped =
+                error.name === "AbortError";
 
-            if (!accepted && !reply && !receivedImage) {
-                userMessage.remove();
-                assistant.remove();
+            if (accepted) {
 
-                box.value = text;
-                resizeComposer();
+                if (
+                    assistantMessage &&
+                    !receivedImage
+                ) {
 
-                if (!list.querySelector(".message")) {
-                    clearConversation();
+                    renderFormatted(
+                        assistantMessage,
+                        reply
+                    );
                 }
 
-                notify(
+                if (
+                    temporary &&
+                    reply
+                ) {
+
+                    rememberTemporaryMessage(
+                        "assistant",
+                        reply
+                    );
+                }
+
+                setMessageStatus(
+                    assistantMessage,
                     stopped
-                        ? "Generation stopped."
+                        ? "stopped"
+                        : "failed",
+                    stopped
+                        ? tr(
+                            "response_stopped",
+                            "Response stopped."
+                        )
                         : error.message
                 );
 
+                setMessageStatus(
+                    userMessage,
+                    stopped
+                        ? "stopped"
+                        : "failed"
+                );
+
+                finishThinking(
+                    assistantMessage
+                );
+
+                addMessageActions(
+                    userMessage
+                );
+
             } else {
-                if (!reply && !receivedImage) {
-                    bubble.textContent = "";
+
+                if (operation === "send") {
+
+                    userMessage?.remove();
+
+                    assistantMessage?.remove();
                 }
 
-                const status = document.createElement("div");
+                box.value = originalDraft;
 
-                status.className = stopped
-                    ? "message-status"
-                    : "message-error";
+                attachments =
+                    originalAttachments;
 
-                status.textContent = stopped
-                    ? "Generation stopped."
-                    : error.message;
+                renderAttachments();
 
-                assistant.append(status);
+                resizeComposer();
 
-                if (reply) {
-                    await formatResponse(assistant, reply);
+                if (
+                    !list.querySelector(
+                        ".message"
+                    )
+                ) {
+
+                    const welcome =
+                        $("#welcome");
+
+                    if (welcome) {
+
+                        welcome.hidden = false;
+                    }
+
+                    const starters =
+                        $("#starters");
+
+                    if (starters) {
+
+                        starters.hidden = false;
+                    }
+
+                    workspace.classList.add(
+                        "empty-chat"
+                    );
                 }
 
-                addMessageActions(userMessage);
-                addMessageActions(assistant);
+                if (
+                    operation === "edit" &&
+                    targetId
+                ) {
+
+                    action = "edit";
+
+                    messageId = targetId;
+
+                    setField(
+                        "action",
+                        "edit"
+                    );
+
+                    setField(
+                        "message_id",
+                        targetId
+                    );
+
+                    const banner =
+                        $("#editingBanner");
+
+                    if (banner) {
+
+                        banner.hidden = false;
+                    }
+
+                } else {
+
+                    cancelEdit(false);
+                }
+            }
+
+            if (!stopped) {
+
+                notify(
+                    error.message ||
+                    tr(
+                        "request_failed",
+                        "Unable to complete your request."
+                    )
+                );
             }
 
         } finally {
-            assistant.classList.remove("streaming");
 
-            controller = null;
+            if (
+                controller === requestController
+            ) {
+
+                controller = null;
+            }
 
             setBusy(false);
-            updateTools();
-            scrollBottom(true);
+
+            resizeComposer();
+
+            if (!mobile.matches) {
+
+                box.focus();
+            }
         }
     }
 
 
     /* ==================================================
-       18. UPDATE SIDEBAR HISTORY
+       27. COMPOSER EVENTS
        ================================================== */
 
-    function updateHistoryItem(id, title) {
-        const existing = $$(".conversation-item, .chat-item")
-            .find(item =>
-                String(item.dataset.chatId || item.dataset.id)
-                    === String(id)
-            );
+    form.addEventListener(
+        "submit",
+        event => {
 
-        if (existing) return;
+            event.preventDefault();
 
-        const container = $("#recentChats") ||
-            $("#recentHistory") ||
-            $(".recent-chats") ||
-            $(".conversation-history");
+            if (controller) return;
 
-        if (!container) return;
+            sendMessage();
+        }
+    );
 
-        const item = document.createElement("div");
+    box.addEventListener(
+        "input",
+        resizeComposer
+    );
 
-        item.className = "conversation-item active";
-        item.dataset.chatId = String(id);
+    box.addEventListener(
+        "keydown",
+        event => {
 
-        const link = document.createElement("a");
+            if (
+                event.key !== "Enter" ||
+                event.shiftKey ||
+                event.isComposing ||
+                event.keyCode === 229
+            ) return;
 
-        link.className = "conversation-link";
-        link.href = "/chat?id=" + encodeURIComponent(id);
+            // Keep the mobile Enter key
+            // available for multiline typing.
 
-        const label = document.createElement("span");
+            if (mobile.matches) return;
 
-        label.className = "conversation-title";
-        label.textContent =
-            title.slice(0, 60) || "New conversation";
-
-        link.append(label);
-        item.append(link);
-
-        const menu = document.createElement("div");
-
-        menu.className = "dropdown-menu conversation-menu";
-        menu.hidden = true;
-
-        [
-            ["edit", "Rename", "rename"],
-            ["pin", "Pin", "pin"],
-            ["archive", "Archive", "archive"],
-            ["trash", "Delete", "delete"]
-        ].forEach(([symbol, label, operation]) => {
-            const button = document.createElement("button");
-
-            button.type = "button";
-
-            button.dataset.chatAction = operation;
-            button.dataset.chatId = String(id);
-
-            button.append(
-                icon(symbol),
-                document.createTextNode(label)
-            );
-
-            menu.append(button);
-        });
-
-        const more = iconButton(
-            "more",
-            "Conversation options",
-            event => {
-                event.stopPropagation();
-                toggleMenu(menu, more);
-            }
-        );
-
-        more.classList.add("conversation-more");
-
-        item.append(more, menu);
-
-        $$(".conversation-item.active").forEach(element => {
-            element.classList.remove("active");
-        });
-
-        container.prepend(item);
-
-        $(".history-empty", container)?.remove();
-    }
-
-
-    /* ==================================================
-       19. COMPOSER EVENTS
-       ================================================== */
-
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-        submitMessage(box.value);
-    });
-
-    box.addEventListener("input", resizeComposer);
-
-    box.addEventListener("keydown", event => {
-        if (
-            event.key === "Enter" &&
-            !event.shiftKey &&
-            !event.isComposing &&
-            !mobile.matches
-        ) {
             event.preventDefault();
 
             if (!controller) {
+
                 form.requestSubmit();
             }
         }
-    });
+    );
 
-    stop?.addEventListener("click", () => {
-        if (controller) {
+    stop?.addEventListener(
+        "click",
+        event => {
+
+            event.preventDefault();
+
+            if (!controller) return;
+
             stop.disabled = true;
+
             controller.abort();
         }
-    });
+    );
+
+    window.addEventListener(
+        "beforeunload",
+        event => {
+
+            const hasTemporaryContent =
+                temporary &&
+                (
+                    temporaryHistory.length > 0 ||
+                    box.value.trim() ||
+                    attachments.length > 0
+                );
+
+            if (
+                controller ||
+                hasTemporaryContent
+            ) {
+
+                event.preventDefault();
+
+                event.returnValue = "";
+            }
+        }
+    );
+
+    /* ==================================================
+       28. MULTILINGUAL WELCOME
+       ================================================== */
+
+    const welcomeMessages = {
+
+        en: {
+            greeting: "Hello",
+            anonymous: "Welcome to ZAKI AI",
+            subtitle: "What can I help you with today?"
+        },
+
+        ar: {
+            greeting: "مرحباً",
+            anonymous: "مرحباً بك في ZAKI AI",
+            subtitle: "كيف يمكنني مساعدتك اليوم؟"
+        },
+
+        tr: {
+            greeting: "Merhaba",
+            anonymous: "ZAKI AI'ya hoş geldiniz",
+            subtitle: "Bugün size nasıl yardımcı olabilirim?"
+        },
+
+        de: {
+            greeting: "Hallo",
+            anonymous: "Willkommen bei ZAKI AI",
+            subtitle: "Wie kann ich Ihnen heute helfen?"
+        },
+
+        fr: {
+            greeting: "Bonjour",
+            anonymous: "Bienvenue sur ZAKI AI",
+            subtitle: "Comment puis-je vous aider aujourd’hui ?"
+        },
+
+        es: {
+            greeting: "Hola",
+            anonymous: "Bienvenido a ZAKI AI",
+            subtitle: "¿En qué puedo ayudarte hoy?"
+        },
+
+        it: {
+            greeting: "Ciao",
+            anonymous: "Benvenuto su ZAKI AI",
+            subtitle: "Come posso aiutarti oggi?"
+        },
+
+        pt: {
+            greeting: "Olá",
+            anonymous: "Boas-vindas ao ZAKI AI",
+            subtitle: "Como posso ajudar você hoje?"
+        },
+
+        ru: {
+            greeting: "Здравствуйте",
+            anonymous: "Добро пожаловать в ZAKI AI",
+            subtitle: "Чем я могу помочь вам сегодня?"
+        },
+
+        zh: {
+            greeting: "你好",
+            anonymous: "欢迎使用 ZAKI AI",
+            subtitle: "今天有什么可以帮助您的？"
+        },
+
+        ja: {
+            greeting: "こんにちは",
+            anonymous: "ZAKI AIへようこそ",
+            subtitle: "今日はどのようなお手伝いができますか？"
+        },
+
+        ko: {
+            greeting: "안녕하세요",
+            anonymous: "ZAKI AI에 오신 것을 환영합니다",
+            subtitle: "오늘 무엇을 도와드릴까요?"
+        },
+
+        hi: {
+            greeting: "नमस्ते",
+            anonymous: "ZAKI AI में आपका स्वागत है",
+            subtitle: "आज मैं आपकी कैसे मदद कर सकता हूँ?"
+        },
+
+        ur: {
+            greeting: "السلام علیکم",
+            anonymous: "ZAKI AI میں خوش آمدید",
+            subtitle: "آج میں آپ کی کیا مدد کر سکتا ہوں؟"
+        },
+
+        fa: {
+            greeting: "سلام",
+            anonymous: "به ZAKI AI خوش آمدید",
+            subtitle: "امروز چگونه می‌توانم به شما کمک کنم؟"
+        }
+    };
+
+    function currentLanguage() {
+
+        return (
+            window.ZAKI?.language ||
+            document.documentElement.lang ||
+            "en"
+        ).toLowerCase().split("-")[0];
+    }
+
+    function updateWelcome() {
+
+        const language = currentLanguage();
+
+        const content =
+            welcomeMessages[language] ||
+            welcomeMessages.en;
+
+        const name = String(
+            workspace.dataset.name || ""
+        ).trim();
+
+        const greeting = $("#welcomeGreeting");
+
+        const subtitle = $("#welcomeSubtitle");
+
+        const date = $("#welcomeDate");
+
+        if (greeting) {
+
+            greeting.dir = "auto";
+
+            greeting.textContent = name
+
+                ? content.greeting +
+                  (
+                      language === "ar" ||
+                      language === "fa" ||
+                      language === "ur"
+                          ? "، "
+                          : language === "zh"
+                              ? "，"
+                              : " "
+                  ) +
+                  name
+
+                : content.anonymous;
+        }
+
+        if (subtitle) {
+
+            subtitle.textContent =
+                content.subtitle;
+        }
+
+        if (date) {
+
+            try {
+
+                date.textContent =
+                    new Intl.DateTimeFormat(
+                        language,
+                        {
+                            weekday: "long",
+                            month: "long",
+                            day: "numeric"
+                        }
+                    ).format(new Date());
+
+            } catch {
+
+                date.textContent =
+                    new Date().toLocaleDateString();
+            }
+        }
+    }
 
 
     /* ==================================================
-       20. CONVERSATION EXPORT
+       29. INTERFACE TRANSLATIONS
        ================================================== */
 
-    function exportMarkdown() {
-        const messages = $$(".message", list);
+    function updateInterfaceTranslations() {
 
-        if (!messages.length) {
-            notify("There is no conversation to export.");
-            return;
+        $$("[data-i18n]").forEach(element => {
+
+            const key = element.dataset.i18n;
+
+            const translation =
+                window.ZAKI?.translations?.[key];
+
+            if (typeof translation !== "string") {
+                return;
+            }
+
+            const hasChildren =
+                element.children.length > 0;
+
+            if (!hasChildren) {
+
+                element.textContent = translation;
+
+            } else {
+
+                const label = $(
+                    "[data-i18n-label]",
+                    element
+                );
+
+                if (label) {
+
+                    label.textContent = translation;
+
+                } else {
+
+                    const textNodes =
+                        Array.from(element.childNodes)
+                            .filter(node =>
+
+                                node.nodeType ===
+                                Node.TEXT_NODE &&
+
+                                node.textContent.trim()
+                            );
+
+                    if (textNodes.length) {
+
+                        textNodes[0].textContent =
+                            " " + translation + " ";
+
+                        textNodes.slice(1)
+                            .forEach(node => {
+
+                                node.textContent = "";
+                            });
+                    }
+                }
+            }
+        });
+
+        $$("[data-i18n-placeholder]")
+            .forEach(element => {
+
+                const key =
+                    element.dataset.i18nPlaceholder;
+
+                const translation =
+                    window.ZAKI?.translations?.[key];
+
+                if (typeof translation === "string") {
+
+                    element.placeholder =
+                        translation;
+                }
+            });
+
+        $$("[data-i18n-title]")
+            .forEach(element => {
+
+                const key =
+                    element.dataset.i18nTitle;
+
+                const translation =
+                    window.ZAKI?.translations?.[key];
+
+                if (typeof translation === "string") {
+
+                    element.title =
+                        translation;
+                }
+            });
+
+        $$("[data-i18n-aria]")
+            .forEach(element => {
+
+                const key =
+                    element.dataset.i18nAria;
+
+                const translation =
+                    window.ZAKI?.translations?.[key];
+
+                if (typeof translation === "string") {
+
+                    element.setAttribute(
+                        "aria-label",
+                        translation
+                    );
+                }
+            });
+
+        const language = currentLanguage();
+
+        document.documentElement.lang =
+            language;
+
+        document.documentElement.dir =
+            ["ar", "ur", "fa"].includes(language)
+                ? "rtl"
+                : "ltr";
+
+        if (window.ZAKI) {
+
+            window.ZAKI.speechLanguage =
+                speechLanguages[language] ||
+                "en-US";
         }
 
-        const content = [
-            "# ZAKI AI — Conversation",
-            "",
-            "Exported: " + new Date().toLocaleString(),
+        const selectedMode =
+            mode?.value || "general";
+
+        const selectedModeLabel =
+            $("#selectedModeLabel");
+
+        if (selectedModeLabel) {
+
+            selectedModeLabel.textContent =
+                modeTitle(selectedMode);
+        }
+
+        $$(
+            "button[data-select-mode], " +
+            "button[data-mode]"
+        ).forEach(button => {
+
+            const value =
+                button.dataset.selectMode ||
+                button.dataset.mode;
+
+            if (!modes[value]) return;
+
+            const label =
+                $(".mode-information strong", button) ||
+                $("strong", button) ||
+                $("[data-mode-label]", button) ||
+                $("span:not(.mode-icon)", button);
+
+            if (label && !label.querySelector("svg")) {
+
+                label.textContent =
+                    modeTitle(value);
+            }
+        });
+
+        $$(".message.user .message-author", list)
+            .forEach(author => {
+
+                const label = $("span", author);
+
+                if (label && !label.querySelector("svg")) {
+
+                    label.textContent =
+                        tr("you", "You");
+                }
+            });
+
+        updateWelcome();
+
+        renderStarters();
+
+        updateTools();
+
+        refreshMessageActions();
+
+        updateAppearanceCards();
+    }
+
+
+    /* ==================================================
+       30. LANGUAGE SETTINGS
+       ================================================== */
+
+    let savingLanguage = false;
+
+    document.addEventListener(
+        "change",
+        async event => {
+
+            const element = event.target;
+
+            if (!(element instanceof Element)) {
+                return;
+            }
+
+            if (
+                !element.matches(
+                    "[data-chat-language-select]"
+                )
+            ) return;
+
+            if (savingLanguage) return;
+
+            if (
+                typeof window.updateZAKISettings !==
+                "function"
+            ) return;
+
+            const draft = box.value;
+
+            const previous =
+                currentLanguage();
+
+            savingLanguage = true;
+
+            element.disabled = true;
+
+            try {
+
+                await window.updateZAKISettings({
+
+                    lang: element.value
+                });
+
+                box.value = draft;
+
+                resizeComposer();
+
+                updateInterfaceTranslations();
+
+            } catch {
+
+                element.value = previous;
+
+                notify(tr(
+                    "language_error",
+                    "Unable to save your language."
+                ));
+
+            } finally {
+
+                savingLanguage = false;
+
+                element.disabled = false;
+            }
+        }
+    );
+
+
+    /* ==================================================
+       31. EXPORT CONVERSATIONS
+       ================================================== */
+
+    function conversationTitle() {
+
+        const active =
+            $(".conversation-item.active");
+
+        return (
+            $(".conversation-title", active || document)
+                ?.textContent.trim() ||
+            "ZAKI AI Conversation"
+        );
+    }
+
+    function buildExportText(markdown = false) {
+
+        const messages =
+            $$(".message", list);
+
+        const title =
+            conversationTitle();
+
+        const output = [
+
+            markdown
+                ? "# " + title
+                : title,
+
+            new Date().toLocaleString(
+                currentLanguage()
+            ),
+
             ""
         ];
 
         messages.forEach(message => {
-            const role = message.classList.contains("user")
-                ? "You"
-                : "ZAKI AI";
 
-            content.push(
-                "## " + role,
+            const author =
+                message.dataset.role === "user"
+
+                    ? tr("you", "You")
+
+                    : "ZAKI AI";
+
+            output.push(
+
+                markdown
+                    ? "## " + author
+                    : author + ":",
+
                 "",
-                messageText(message),
+
+                getRawMessage(message),
+
+                "",
+
+                markdown ? "---" : "",
+
                 ""
             );
         });
 
+        return output.join("\n");
+    }
+
+    function downloadTextFile(
+        content,
+        extension,
+        type
+    ) {
+
         const blob = new Blob(
-            [content.join("\n")],
-            { type: "text/markdown;charset=utf-8" }
+            [content],
+            {
+                type: type + ";charset=utf-8"
+            }
         );
 
-        const url = URL.createObjectURL(blob);
+        const url =
+            URL.createObjectURL(blob);
 
-        const link = document.createElement("a");
+        const link =
+            document.createElement("a");
+
+        const filename =
+            conversationTitle()
+                .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "")
+                .trim()
+                .slice(0, 80) ||
+            "ZAKI-AI-Conversation";
 
         link.href = url;
 
         link.download =
-            "ZAKI-conversation-" +
-            new Date().toISOString().slice(0, 10) +
-            ".md";
+            filename + "." + extension;
 
         document.body.append(link);
 
         link.click();
+
         link.remove();
 
         setTimeout(() => {
+
             URL.revokeObjectURL(url);
+
         }, 1000);
-
-        closeMenus();
     }
 
-    bind("#exportText", "click", exportMarkdown);
+    function exportConversation(
+        format = "txt"
+    ) {
 
-    bind("#exportPDF", "click", () => {
-        closeMenus();
-        window.print();
-    });
-
-    document.addEventListener("click", event => {
-        const button = event.target.closest("[data-export]");
-
-        if (!button) return;
-
-        if (button.dataset.export === "markdown") {
-            exportMarkdown();
-        }
-
-        if (button.dataset.export === "pdf") {
-            closeMenus();
-            window.print();
-        }
-    });
-
-
-    /* ==================================================
-       21. INITIALIZE EXISTING MESSAGES
-       ================================================== */
-
-    $$(".message", list).forEach(message => {
-        const bubble = messageBubble(message);
-
-        if (!bubble) return;
-
-        if (!message.dataset.id && message.dataset.messageId) {
-            message.dataset.id = message.dataset.messageId;
-        }
-
-        if (!message.dataset.role) {
-            message.dataset.role =
-                message.classList.contains("user")
-                    ? "user"
-                    : "assistant";
-        }
-
-        rawMessages.set(
-            message,
-            message.dataset.raw || bubble.innerText
-        );
-
-        enhanceCodeBlocks(message);
-        addMessageActions(message);
-    });
-
-
-    /* ==================================================
-       22. NAVIGATION PROTECTION
-       ================================================== */
-
-    window.addEventListener("beforeunload", event => {
         if (controller) {
-            event.preventDefault();
-            event.returnValue = "";
-        }
-    });
 
-    window.addEventListener("pagehide", () => {
-        if (controller) controller.abort();
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
 
-        if ("speechSynthesis" in window) {
-            speechSynthesis.cancel();
-        }
-
-        stopRecording();
-    });
-
-
-    /* ==================================================
-       23. INITIAL STARTUP
-       ================================================== */
-
-    closeMenus();
-
-    temporary = enabled("temporary");
-
-    chooseMode(mode?.value || "general");
-
-    renderAttachments();
-    renderPalette();
-    updateTools();
-    resizeComposer();
-    setBusy(false);
-
-    if (list.querySelector(".message")) {
-        showConversation();
-        scrollBottom(true);
-    }
-
-})();
-
-/* ==================================================
-   END OF ZAKI AI WORKSPACE
-   ================================================== */
-
-/* ==================================================
-   ZAKI AI — FUNCTIONALITY CORRECTIONS V11
-   Preserves the existing visual design.
-   ================================================== */
-
-(() => {
-    "use strict";
-
-    function initialize() {
-
-        const $ = (selector, root = document) =>
-            root.querySelector(selector);
-
-        const $$ = (selector, root = document) =>
-            Array.from(root.querySelectorAll(selector));
-
-        const workspace = $("#workspace");
-        const composer = $("#composer");
-
-        if (!workspace || !composer) return;
-
-        const csrf = window.ZAKI?.csrf ||
-            $('meta[name="csrf-token"]')?.content ||
-            composer.elements.csrf?.value;
-
-        const mode = $("#mode");
-        const message = $("#message");
-
-        function notify(text) {
-            if (typeof window.showToast === "function") {
-                window.showToast(text);
-            } else {
-                alert(text);
-            }
-        }
-
-        function busy() {
-            return composer.classList.contains("generating");
-        }
-
-        function closeMenus() {
-            $$(".dropdown-menu").forEach(menu => {
-                menu.hidden = true;
-            });
-
-            $$("[data-menu-toggle]").forEach(button => {
-                button.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            });
-        }
-
-        /* ==========================================
-           1. REFRESH OPENS A NEW CHAT
-           ========================================== */
-
-        const navigation =
-            performance.getEntriesByType("navigation")[0];
-
-        if (
-            navigation?.type === "reload" &&
-            new URLSearchParams(location.search).has("id")
-        ) {
-            location.replace("/chat");
             return;
         }
 
-        /* ==========================================
-           2. AI SPACES
-           ========================================== */
+        if (!list.querySelector(".message")) {
 
-        const modeNames = {
-            general: "General",
-            study: "Study Studio",
-            coding: "Coding",
-            writing: "Writing",
-            creative: "Creative Studio",
-            research: "Deep Research",
-            language: "Language Coach"
-        };
+            notify(tr(
+                "nothing_to_export",
+                "There is no conversation to export."
+            ));
 
-        function selectMode(value) {
+            return;
+        }
 
-            if (!modeNames[value] || !mode || busy()) {
-                return;
-            }
+        closeMenus();
 
-            mode.value = value;
+        if (format === "md") {
 
-            mode.dispatchEvent(
-                new Event("change", {
-                    bubbles: true
-                })
+            downloadTextFile(
+                buildExportText(true),
+                "md",
+                "text/markdown"
             );
 
-            $$("[data-select-mode], [data-mode]")
-                .forEach(button => {
+        } else {
 
-                    const selected =
-                        button.dataset.selectMode ||
-                        button.dataset.mode;
+            downloadTextFile(
+                buildExportText(false),
+                "txt",
+                "text/plain"
+            );
+        }
+    }
 
-                    const active = selected === value;
+    function printConversation() {
 
-                    button.classList.toggle(
-                        "active",
-                        active
-                    );
+        if (controller) {
 
-                    button.setAttribute(
-                        "aria-pressed",
-                        String(active)
-                    );
-                });
+            notify(tr(
+                "stop_first",
+                "Stop the current response first."
+            ));
 
-            const label = $("#selectedModeLabel");
-
-            if (label) {
-                label.textContent = modeNames[value];
-            }
-
-            closeMenus();
-
-            if (matchMedia("(max-width: 768px)").matches) {
-                workspace.classList.remove("sidebar-open");
-
-                const overlay = $("#sidebarOverlay");
-
-                if (overlay) overlay.hidden = true;
-            }
-
-            message?.focus();
+            return;
         }
 
-        /* ==========================================
-           3. SETTINGS PANELS
-           ========================================== */
+        if (!list.querySelector(".message")) {
 
-        function selectSettingsPanel(value) {
+            notify(tr(
+                "nothing_to_export",
+                "There is no conversation to export."
+            ));
 
-            const dialog = $("#settingsDialog");
+            return;
+        }
 
-            if (!dialog) return;
+        closeMenus();
 
-            const panels = $$(
-                "[data-settings-panel]",
-                dialog
+        settings?.close();
+
+        document.body.classList.add(
+            "printing-conversation"
+        );
+
+        window.print();
+    }
+
+    bind("#exportText", "click", event => {
+
+        event.preventDefault();
+
+        exportConversation("txt");
+    });
+
+    bind("#exportMarkdown", "click", event => {
+
+        event.preventDefault();
+
+        exportConversation("md");
+    });
+
+    bind("#exportPDF", "click", event => {
+
+        event.preventDefault();
+
+        printConversation();
+    });
+
+    document.addEventListener(
+        "click",
+        event => {
+
+            const button = event.target.closest(
+                "[data-export-format]"
             );
 
-            if (!panels.some(panel =>
-                panel.dataset.settingsPanel === value
-            )) {
-                value = "profile";
-            }
+            if (!button) return;
 
-            panels.forEach(panel => {
-                panel.hidden =
-                    panel.dataset.settingsPanel !== value;
-            });
+            event.preventDefault();
 
-            $$("[data-settings-tab]", dialog)
-                .forEach(tab => {
+            const format =
+                button.dataset.exportFormat;
 
-                    const active =
-                        tab.dataset.settingsTab === value;
+            if (format === "pdf") {
 
-                    tab.classList.toggle("active", active);
+                printConversation();
 
-                    tab.setAttribute(
-                        "aria-selected",
-                        String(active)
-                    );
-                });
+            } else {
 
-            closeMenus();
-
-            if (!dialog.open) {
-                dialog.showModal();
+                exportConversation(format);
             }
         }
+    );
 
-        /* ==========================================
-           4. THEME SELECTION
-           ========================================== */
+    window.addEventListener(
+        "afterprint",
+        () => {
 
-        function updateThemeCards() {
-
-            const current =
-                window.ZAKI?.theme ||
-                document.documentElement.dataset.theme;
-
-            $$("[data-set-theme]").forEach(button => {
-
-                const active =
-                    button.dataset.setTheme === current;
-
-                button.classList.toggle("active", active);
-
-                button.setAttribute(
-                    "aria-pressed",
-                    String(active)
-                );
-            });
+            document.body.classList.remove(
+                "printing-conversation"
+            );
         }
+    );
 
-        async function setTheme(value) {
 
-            if (!["light", "dark", "auto"].includes(value)) {
-                return;
-            }
+    /* ==================================================
+       32. KEYBOARD AND ACCESSIBILITY
+       ================================================== */
 
-            try {
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Escape") {
 
                 if (
-                    typeof window.updateZAKISettings
-                    !== "function"
+                    action === "edit" &&
+                    !controller
                 ) {
-                    throw new Error(
-                        "Settings service is unavailable."
-                    );
+
+                    cancelEdit(true);
                 }
-
-                await window.updateZAKISettings({
-                    theme: value
-                });
-
-                updateThemeCards();
-
-            } catch (error) {
-                notify(error.message);
             }
-        }
-
-        /* ==========================================
-           5. SAVED CONVERSATION DIALOGS
-           ========================================== */
-
-        function renameChat(button) {
-
-            const dialog = $("#renameDialog");
-            const id = $("#renameChatId");
-            const title = $("#renameTitle");
-
-            if (!dialog || !id || !title) return;
-
-            id.value = button.dataset.renameChat ||
-                button.closest("[data-chat-id]")
-                    ?.dataset.chatId || "";
-
-            title.value =
-                button.dataset.currentTitle ||
-                button.closest(".conversation-item")
-                    ?.querySelector(".conversation-title")
-                    ?.textContent.trim() || "";
-
-            if (!id.value) {
-                notify("Conversation could not be identified.");
-                return;
-            }
-
-            closeMenus();
-
-            if (!dialog.open) dialog.showModal();
-
-            title.focus();
-            title.select();
-        }
-
-        function deleteChat(button) {
-
-            const dialog = $("#deleteChatDialog");
-            const id = $("#deleteChatId");
-
-            if (!dialog || !id) return;
-
-            id.value = button.dataset.deleteChat ||
-                button.closest("[data-chat-id]")
-                    ?.dataset.chatId || "";
-
-            if (!id.value) {
-                notify("Conversation could not be identified.");
-                return;
-            }
-
-            closeMenus();
-
-            if (!dialog.open) dialog.showModal();
-        }
-
-        /* ==========================================
-           6. ATTACHMENT MENU
-           ========================================== */
-
-        function upload(type) {
-
-            if (busy()) return;
-
-            const input = $("#attachments");
-
-            if (!input) {
-                notify("Attachment input is unavailable.");
-                return;
-            }
-
-            const accepted = {
-                all: ".pdf,.png,.jpg,.jpeg",
-                image: ".png,.jpg,.jpeg",
-                pdf: ".pdf"
-            };
-
-            input.accept = accepted[type] || accepted.all;
-
-            closeMenus();
-
-            input.click();
-        }
-
-        /* ==========================================
-           7. TEMPORARY CHAT
-           ========================================== */
-
-        function toggleTemporary() {
-
-            if (busy()) return;
-
-            const field =
-                composer.elements.namedItem("temporary");
-
-            if (!field) return;
-
-            const desired = field.value !== "1";
-
-            // Reuse the existing temporary-chat handler.
-            // This preserves its conversation isolation.
-            const bridge = document.createElement("button");
-
-            bridge.type = "button";
-            bridge.hidden = true;
-            bridge.dataset.tool = "temporary";
-
-            document.body.append(bridge);
-
-            bridge.click();
-            bridge.remove();
-
-            const active = field.value === "1";
-
-            $("#temporaryToggle")?.setAttribute(
-                "aria-pressed",
-                String(active)
-            );
-
-            if (active === desired) {
-                $("#settingsDialog")?.close();
-            }
-        }
-
-        /* ==========================================
-           8. WEB AND IMAGE TOOLS
-           ========================================== */
-
-        function selectImageTool(button) {
-
-            // The HTML uses "image", while the API
-            // expects "generate_image".
-
-            button.dataset.tool = "generate_image";
-
-            button.click();
-        }
-
-        /* ==========================================
-           9. ACCOUNT DELETION
-           ========================================== */
-
-        function openDeleteAccount() {
-
-            const settings = $("#settingsDialog");
-            const dialog = $("#deleteAccountDialog");
-
-            if (!dialog) return;
-
-            if (settings?.open) settings.close();
-
-            if (!dialog.open) dialog.showModal();
-        }
-
-        /* ==========================================
-           10. CONNECT EXISTING BUTTONS
-           ========================================== */
-
-        document.addEventListener("click", event => {
-
-            const target = event.target;
-
-            if (!(target instanceof Element)) return;
-
-            const modeButton =
-                target.closest("[data-select-mode]");
-
-            if (modeButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                selectMode(
-                    modeButton.dataset.selectMode
-                );
-
-                return;
-            }
-
-            const settingsButton =
-                target.closest("[data-open-settings]");
-
-            if (settingsButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                selectSettingsPanel(
-                    settingsButton.dataset.openSettings ||
-                    "profile"
-                );
-
-                return;
-            }
-
-            const closeButton =
-                target.closest("[data-close-dialog]");
-
-            if (closeButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                const dialog = document.getElementById(
-                    closeButton.dataset.closeDialog
-                );
-
-                if (dialog?.open) dialog.close();
-
-                return;
-            }
-
-            const themeButton =
-                target.closest("[data-set-theme]");
-
-            if (themeButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                setTheme(themeButton.dataset.setTheme);
-
-                return;
-            }
-
-            const renameButton =
-                target.closest("[data-rename-chat]");
-
-            if (renameButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                if (!busy()) renameChat(renameButton);
-
-                return;
-            }
-
-            const deleteButton =
-                target.closest("[data-delete-chat]");
-
-            if (deleteButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                if (!busy()) deleteChat(deleteButton);
-
-                return;
-            }
-
-            const uploadButton =
-                target.closest("[data-upload-type]");
-
-            if (uploadButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                upload(uploadButton.dataset.uploadType);
-
-                return;
-            }
-
-            if (
-                target.closest("#temporaryToggle") ||
-                target.closest("#startTemporaryChat")
-            ) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                toggleTemporary();
-
-                return;
-            }
-
-            const imageButton =
-                target.closest('[data-tool="image"]');
-
-            if (imageButton) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                selectImageTool(imageButton);
-
-                return;
-            }
-
-            if (target.closest("#openDeleteAccount")) {
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                openDeleteAccount();
-
-                return;
-            }
-
-            /* Open saved conversations normally. */
-
-            const conversation =
-                target.closest("a.conversation-link");
-
-            if (
-                conversation &&
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.shiftKey &&
-                !event.altKey &&
-                event.button === 0
-            ) {
-
-                const destination = new URL(
-                    conversation.href,
-                    location.origin
-                );
-
-                if (
-                    destination.origin !== location.origin ||
-                    destination.pathname !== "/chat"
-                ) return;
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                if (busy()) {
-                    notify(
-                        "Stop the current response first."
-                    );
-                    return;
-                }
-
-                location.assign(destination.href);
-            }
-
-        }, true);
-
-        /* ==========================================
-           11. LOGOUT
-           ========================================== */
-
-        const accountMenu = $("#accountMenu");
-
-        if (
-            accountMenu &&
-            csrf &&
-            !accountMenu.querySelector(
-                'form[action$="/logout"]'
-            )
-        ) {
-
-            const logoutForm =
-                document.createElement("form");
-
-            logoutForm.method = "POST";
-            logoutForm.action = "/logout";
-
-            const token =
-                document.createElement("input");
-
-            token.type = "hidden";
-            token.name = "csrf";
-            token.value = csrf;
-
-            const button =
-                document.createElement("button");
-
-            button.type = "submit";
-
-            button.textContent =
-                window.ZAKI?.translations?.logout ||
-                "Log out";
-
-            button.dataset.i18n = "logout";
-
-            logoutForm.append(token, button);
-            accountMenu.append(logoutForm);
-        }
-
-        /* ==========================================
-           12. SEARCH RESULTS
-           ========================================== */
-
-        $("#search")?.addEventListener("input", event => {
-
-            const query =
-                event.target.value.trim().toLowerCase();
-
-            let matches = 0;
-
-            $$(".conversation-item").forEach(item => {
-
-                const title =
-                    item.querySelector(".conversation-title")
-                        ?.textContent ||
-                    item.dataset.title ||
-                    "";
-
-                const visible =
-                    title.toLowerCase().includes(query);
-
-                item.hidden = !visible;
-
-                if (visible) matches++;
-            });
-
-            const empty = $("#noSearchResults");
-
-            if (empty) {
-                empty.hidden = !query || matches > 0;
-            }
-        });
-
-        /* ==========================================
-           13. KEYBOARD SHORTCUT FOR SEARCH
-           ========================================== */
-
-        document.addEventListener("keydown", event => {
 
             if (
                 (event.ctrlKey || event.metaKey) &&
-                event.key.toLowerCase() === "k"
+                event.shiftKey &&
+                event.key.toLowerCase() === "o"
             ) {
 
                 event.preventDefault();
-                event.stopImmediatePropagation();
 
-                workspace.classList.remove(
-                    "sidebar-collapsed"
+                if (controller) return;
+
+                $("#newChatForm")?.requestSubmit();
+            }
+        }
+    );
+
+    function initializeAccessibility() {
+
+        const labels = [
+
+            ["#send", "send", "Send message"],
+
+            ["#stop", "stop", "Stop response"],
+
+            ["#mic", "voice_input", "Voice input"],
+
+            ["#toggleSide", "toggle_sidebar", "Toggle sidebar"],
+
+            ["#openPalette", "command_palette", "Command palette"],
+
+            ["#temporaryToggle", "temporary", "Temporary chat"]
+        ];
+
+        labels.forEach(
+            ([selector, key, fallback]) => {
+
+                const element = $(selector);
+
+                if (!element) return;
+
+                element.setAttribute(
+                    "aria-label",
+                    tr(key, fallback)
                 );
 
-                if (
-                    matchMedia("(max-width: 768px)").matches
-                ) {
-                    workspace.classList.add("sidebar-open");
+                element.setAttribute(
+                    "data-i18n-aria",
+                    key
+                );
 
-                    const overlay = $("#sidebarOverlay");
+                if (!element.title) {
 
-                    if (overlay) overlay.hidden = false;
+                    element.title =
+                        tr(key, fallback);
                 }
-
-                $("#search")?.focus();
             }
-
-        }, true);
-
-        /* ==========================================
-           14. INITIALIZATION
-           ========================================== */
-
-        document.addEventListener(
-            "zaki:settings",
-            updateThemeCards
         );
 
-        updateThemeCards();
+        box.setAttribute(
+            "aria-label",
+            tr("placeholder", "Message ZAKI AI")
+        );
 
-        const currentMode = mode?.value || "general";
+        box.setAttribute(
+            "data-i18n-aria",
+            "placeholder"
+        );
 
-        $$("[data-select-mode]").forEach(button => {
+        list.setAttribute(
+            "role",
+            "log"
+        );
 
-            const active =
-                button.dataset.selectMode === currentMode;
+        list.setAttribute(
+            "aria-live",
+            "polite"
+        );
 
-            button.classList.toggle("active", active);
-
-            button.setAttribute(
-                "aria-pressed",
-                String(active)
-            );
-        });
-
-        console.info(
-            "ZAKI AI: functionality corrections V11 loaded."
+        list.setAttribute(
+            "aria-relevant",
+            "additions"
         );
     }
 
-    if (document.readyState === "loading") {
+
+    /* ==================================================
+       33. LOGOUT
+       ================================================== */
+
+    document.addEventListener(
+        "submit",
+        event => {
+
+            const submitted =
+                event.target;
+
+            if (
+                !(submitted instanceof HTMLFormElement)
+            ) return;
+
+            const url = new URL(
+                submitted.action,
+                location.href
+            );
+
+            if (
+                url.origin !== location.origin ||
+                url.pathname !== "/logout"
+            ) return;
+
+            if (controller) {
+
+                event.preventDefault();
+
+                notify(tr(
+                    "stop_first",
+                    "Stop the current response first."
+                ));
+
+                return;
+            }
+
+            if (
+                temporary &&
+                (
+                    temporaryHistory.length ||
+                    box.value.trim() ||
+                    attachments.length
+                )
+            ) {
+
+                const accepted = confirm(tr(
+                    "logout_temporary_confirm",
+                    "Log out? Your temporary conversation will be lost."
+                ));
+
+                if (!accepted) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+            }
+
+            closeMenus();
+
+            temporary = false;
+
+            temporaryHistory = [];
+
+            attachments = [];
+
+            stopRecording();
+
+            if ("speechSynthesis" in window) {
+
+                speechSynthesis.cancel();
+            }
+        }
+    );
+
+
+    /* ==================================================
+       34. FINAL INITIALIZATION
+       ================================================== */
+
+    function initializeZAKI() {
+
+        closeMenus();
+
+        const initialMode =
+            workspace.dataset.mode ||
+            mode?.value ||
+            "general";
+
+        const selectedMode =
+            modes[initialMode]
+                ? initialMode
+                : "general";
+
+        setField(
+            "mode",
+            selectedMode
+        );
+
+        setField(
+            "temporary",
+            "0"
+        );
+
+        setField(
+            "action",
+            "send"
+        );
+
+        setField(
+            "message_id",
+            ""
+        );
+
+        setField(
+            "generate_image",
+            "0"
+        );
+
+        setField(
+            "web",
+            selectedMode === "research"
+                ? "1"
+                : "0"
+        );
+
+        temporary = false;
+
+        temporaryHistory = [];
+
+        action = "send";
+
+        messageId = "";
+
+        const banner =
+            $("#temporaryBanner");
+
+        if (banner) {
+
+            banner.hidden = true;
+        }
+
+        const editingBanner =
+            $("#editingBanner");
+
+        if (editingBanner) {
+
+            editingBanner.hidden = true;
+        }
+
+        const initialChatId =
+            workspace.dataset.chatId ||
+            chatId();
+
+        if (initialChatId) {
+
+            setChatId(initialChatId);
+        }
+
+        initializeMessages();
+
+        initializeAccessibility();
+
+        chooseMode(selectedMode);
+
+        updateInterfaceTranslations();
+
+        updateAppearanceCards();
+
+        renderAttachments();
+
+        updateTools();
+
+        resizeComposer();
+
+        setBusy(false);
+
+        if (
+            list.querySelector(".message")
+        ) {
+
+            hideWelcome();
+
+            requestAnimationFrame(() => {
+
+                scrollBottom(true);
+            });
+
+        } else {
+
+            const welcome =
+                $("#welcome");
+
+            if (welcome) {
+
+                welcome.hidden = false;
+            }
+
+            workspace.classList.add(
+                "empty-chat"
+            );
+        }
+
+        if (
+            !mobile.matches &&
+            !list.querySelector(".message")
+        ) {
+
+            box.focus({
+                preventScroll: true
+            });
+        }
+
+        workspace.dataset.initialized =
+            "true";
+
+        console.info(
+            "ZAKI AI workspace initialized."
+        );
+    }
+
+    if (
+        document.readyState === "loading"
+    ) {
 
         document.addEventListener(
             "DOMContentLoaded",
-            initialize,
+            initializeZAKI,
             { once: true }
         );
 
     } else {
 
-        initialize();
+        initializeZAKI();
     }
 
 })();
 
+/* ======================================================
+   END OF ZAKI AI CHAT JAVASCRIPT
+   ====================================================== */
