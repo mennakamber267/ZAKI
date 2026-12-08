@@ -2049,3 +2049,25 @@ if __name__ == "__main__":
         port=int(os.getenv("PORT", "5000")),
         debug=False
     )
+# ==================================================
+# TELEGRAM INTEGRATION
+# ==================================================
+
+import sys
+from telegram_bot import (
+    register_telegram_routes,
+    register_telegram_webhook
+)
+
+if "telegram_link_page" not in app.view_functions:
+    register_telegram_routes(
+        app,
+        login_required,
+        database_transaction
+    )
+
+if "telegram_webhook" not in app.view_functions:
+    register_telegram_webhook(
+        app,
+        sys.modules[__name__]
+    )
