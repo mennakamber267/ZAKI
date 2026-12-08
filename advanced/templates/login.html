@@ -1,55 +1,233 @@
 {% extends "base.html" %}
 
-{% block title %}Welcome | ZAKI AI{% endblock %}
+{% block title %}ZAKI AI — Welcome{% endblock %}
+
+{% block body_class %}auth-body{% endblock %}
 
 {% block content %}
 
-<main class="auth-page">
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
 
-    <section class="auth-card">
+<div class="auth-layout">
 
-        <div class="logo">Z</div>
+    <!-- Decorative background -->
 
-        <h1>ZAKI AI</h1>
+    <div class="auth-background" aria-hidden="true">
+        <div class="ambient-orb orb-one"></div>
+        <div class="ambient-orb orb-two"></div>
+        <div class="ambient-orb orb-three"></div>
+        <div class="background-grid"></div>
+    </div>
 
-        <p class="subtitle">
-            Intelligence, made personal.
-        </p>
+    <!-- Header -->
+
+    <header class="auth-header">
+
+        <a class="brand"
+           href="{{ url_for('login', mode='welcome') }}">
+
+            <img src="{{ url_for('static', filename='logo.svg') }}"
+                 alt="ZAKI AI"
+                 class="brand-logo">
+
+            <span>ZAKI AI</span>
+
+        </a>
+
+        <div class="auth-header-actions">
+
+            <div class="header-select">
+
+                {{ icon('globe') }}
+
+                <select data-language-select
+                        aria-label="Language">
+
+                    {% for code, label in languages.items() %}
+
+                    <option value="{{ code }}"
+                        {% if lang == code %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="header-select">
+
+                {{ icon('sun') }}
+
+                <select data-theme-select
+                        aria-label="Appearance">
+
+                    <option value="auto"
+                        {% if theme == 'auto' %}selected{% endif %}>
+                        System
+                    </option>
+
+                    <option value="light"
+                        {% if theme == 'light' %}selected{% endif %}>
+                        Light
+                    </option>
+
+                    <option value="dark"
+                        {% if theme == 'dark' %}selected{% endif %}>
+                        Dark
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main page -->
+
+    <main class="auth-main">
 
         {% if mode == 'welcome' %}
 
-            <a class="primary-button"
-               href="{{ url_for('login', mode='login') }}">
-                Sign in
-            </a>
+        <!-- ================================= -->
+        <!-- PAGE 1: WELCOME                   -->
+        <!-- ================================= -->
 
-            <a class="secondary-button"
-               href="{{ url_for('login', mode='signup') }}">
-                Create account
-            </a>
+        <section class="welcome-section">
 
-        {% elif mode == 'forgot_email' %}
+            <div class="welcome-emblem">
 
-            <h2>Account recovery</h2>
+                <div class="emblem-ring ring-one"></div>
+                <div class="emblem-ring ring-two"></div>
 
-            <p>
-                Backup email recovery is not yet available.
+                <img src="{{ url_for('static', filename='logo.svg') }}"
+                     alt="ZAKI AI"
+                     class="floating-logo">
+
+            </div>
+
+            <div class="welcome-eyebrow">
+                <span class="status-dot"></span>
+                YOUR PERSONAL AI COMPANION
+            </div>
+
+            <h1 class="welcome-title">
+                Intelligence,
+                <span class="gold-text">
+                    made personal.
+                </span>
+            </h1>
+
+            <p class="welcome-description">
+                A space to think, learn, create and discover.
+                Meet an AI assistant designed around you.
             </p>
 
-        {% else %}
+            <div class="welcome-actions">
 
-            <h2>
-                {% if mode == 'signup' %}
-                    Create account
-                {% elif mode == 'reset' %}
-                    Reset password
+                <a href="{{ url_for('login', mode='signup') }}"
+                   class="primary-button">
+
+                    <span data-i18n="signup">
+                        {{ t.signup }}
+                    </span>
+
+                    {{ icon('arrow-right') }}
+
+                </a>
+
+                <a href="{{ url_for('login', mode='login') }}"
+                   class="secondary-button"
+                   data-i18n="login">
+
+                    {{ t.login }}
+
+                </a>
+
+            </div>
+
+            <div class="welcome-features">
+
+                <div class="feature-pill">
+                    {{ icon('globe') }}
+                    <span>Multilingual</span>
+                </div>
+
+                <div class="feature-pill">
+                    {{ icon('sparkles') }}
+                    <span>Intelligent</span>
+                </div>
+
+                <div class="feature-pill">
+                    {{ icon('shield') }}
+                    <span>Privacy-focused</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        {% elif mode in ['login', 'signup'] %}
+
+        <!-- ================================= -->
+        <!-- PAGES 2 AND 3: LOGIN / SIGNUP     -->
+        <!-- ================================= -->
+
+        <section class="auth-card">
+
+            <a href="{{ url_for('login', mode='welcome') }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+                Back
+
+            </a>
+
+            <div class="auth-card-heading">
+
+                <div class="auth-emblem">
+
+                    <img src="{{ url_for('static', filename='logo.svg') }}"
+                         alt="ZAKI AI">
+
+                </div>
+
+                {% if mode == 'login' %}
+
+                <h1>Welcome back.</h1>
+
+                <p>
+                    Sign in to your personal workspace.
+                </p>
+
                 {% else %}
-                    Sign in
+
+                <h1>Begin your journey.</h1>
+
+                <p>
+                    Create your personal ZAKI AI account.
+                </p>
+
                 {% endif %}
-            </h2>
+
+            </div>
 
             <form method="POST"
-                  action="{{ url_for('login') }}">
+                  action="{{ url_for('login') }}"
+                  class="auth-form"
+                  id="authForm"
+                  data-single-submit>
 
                 <input type="hidden"
                        name="csrf"
@@ -59,69 +237,600 @@
                        name="mode"
                        value="{{ mode }}">
 
-                <label>Email address</label>
 
-                <input type="email"
-                       name="email"
-                       autocomplete="email"
-                       placeholder="you@example.com"
-                       required>
+                <!-- Email address -->
 
-                {% if mode != 'reset' %}
+                <div class="form-field">
 
-                    <label>Password</label>
+                    <div class="field-heading">
 
-                    <input type="password"
-                           name="password"
-                           minlength="{{ 12 if mode == 'signup' else 1 }}"
-                           maxlength="128"
-                           autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}"
-                           required>
+                        <label for="email">
+                            Email address
+                        </label>
 
-                {% endif %}
+                        {% if mode == 'login' %}
+
+                        <a class="field-link"
+                           href="{{ url_for('login', mode='forgot_email') }}">
+
+                            Forgot email?
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('mail') }}
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               placeholder="you@example.com"
+                               autocomplete="email"
+                               maxlength="254"
+                               required>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="form-field">
+
+                    <div class="field-heading">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        {% if mode == 'login' %}
+
+                        <a class="field-link"
+                           href="{{ url_for('login', mode='reset') }}">
+
+                            Forgot password?
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Enter your password"
+                               autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}"
+                               maxlength="128"
+                               {% if mode == 'signup' %}
+                               minlength="12"
+                               {% endif %}
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="password"
+                                aria-label="Show or hide password"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                </div>
+
 
                 {% if mode == 'signup' %}
 
-                    <label>Confirm password</label>
+                <!-- Password strength -->
 
-                    <input type="password"
-                           name="confirm_password"
-                           minlength="12"
-                           maxlength="128"
-                           autocomplete="new-password"
+                <div class="password-strength">
+
+                    <div class="strength-track">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </div>
+
+                    <small id="strengthText">
+                        Use at least 12 characters.
+                    </small>
+
+                </div>
+
+
+                <!-- Confirm password -->
+
+                <div class="form-field">
+
+                    <label for="confirmPassword">
+                        Confirm password
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirm_password"
+                               placeholder="Repeat your password"
+                               autocomplete="new-password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="confirmPassword"
+                                aria-label="Show or hide password"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                    <small id="passwordMatch"
+                           class="field-feedback"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+                <label class="consent-field">
+
+                    <input type="checkbox"
+                           name="privacy_consent"
                            required>
+
+                    <span>
+                        I have read the
+                        <a href="{{ url_for('privacy') }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Privacy Policy.
+                        </a>
+                    </span>
+
+                </label>
 
                 {% endif %}
 
-                <button class="primary-button"
-                        type="submit">
-                    Continue
+
+                <!-- Submit button -->
+
+                <button type="submit"
+                        class="primary-button full-width">
+
+                    {% if mode == 'login' %}
+
+                    <span data-i18n="login">
+                        {{ t.login }}
+                    </span>
+
+                    {% else %}
+
+                    <span data-i18n="signup">
+                        {{ t.signup }}
+                    </span>
+
+                    {% endif %}
+
+                    {{ icon('arrow-right') }}
+
+                </button>
+
+                <div class="security-note">
+
+                    {{ icon('shield') }}
+
+                    <span>
+                        Protected with email verification.
+                    </span>
+
+                </div>
+
+            </form>
+
+
+            <div class="auth-divider"></div>
+
+            <div class="auth-switch">
+
+                {% if mode == 'login' %}
+
+                <span>New to ZAKI AI?</span>
+
+                <a href="{{ url_for('login', mode='signup') }}"
+                   data-i18n="signup">
+
+                    {{ t.signup }}
+
+                </a>
+
+                {% else %}
+
+                <span>Already have an account?</span>
+
+                <a href="{{ url_for('login', mode='login') }}"
+                   data-i18n="login">
+
+                    {{ t.login }}
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        {% elif mode == 'reset' %}
+
+        <!-- ================================= -->
+        <!-- PAGE 4: FORGOT PASSWORD           -->
+        <!-- ================================= -->
+
+        <section class="auth-card recovery-card">
+
+            <a href="{{ url_for('login', mode='login') }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+                Back to login
+
+            </a>
+
+            <div class="auth-card-heading">
+
+                <div class="recovery-emblem">
+                    {{ icon('lock') }}
+                </div>
+
+                <h1>Reset your password.</h1>
+
+                <p>
+                    Enter your registered email address.
+                    We'll send a verification code to help
+                    you securely reset your password.
+                </p>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('login') }}"
+                  class="auth-form"
+                  data-single-submit>
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="mode"
+                       value="reset">
+
+                <div class="form-field">
+
+                    <label for="recoveryEmail">
+                        Registered email address
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('mail') }}
+
+                        <input type="email"
+                               id="recoveryEmail"
+                               name="email"
+                               placeholder="you@example.com"
+                               autocomplete="email"
+                               maxlength="254"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="primary-button full-width">
+
+                    <span>Send recovery code</span>
+
+                    {{ icon('arrow-right') }}
+
                 </button>
 
             </form>
 
-            <a href="{{ url_for('login', mode='reset') }}">
-                Forgot password?
+            <div class="security-note">
+
+                {{ icon('shield') }}
+
+                <span>
+                    Your verification code expires
+                    after five minutes.
+                </span>
+
+            </div>
+
+        </section>
+
+
+        {% elif mode == 'forgot_email' %}
+
+        <!-- ================================= -->
+        <!-- PAGE 5: FORGOT EMAIL              -->
+        <!-- ================================= -->
+
+        <section class="auth-card recovery-card">
+
+            <a href="{{ url_for('login', mode='login') }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+                Back to login
+
             </a>
+
+            <div class="auth-card-heading">
+
+                <div class="recovery-emblem">
+                    {{ icon('mail') }}
+                </div>
+
+                <h1>Find your account.</h1>
+
+                <p>
+                    Account recovery requires a previously
+                    verified backup email address.
+                </p>
+
+            </div>
+
+            <!--
+                Backup email recovery must remain unavailable
+                until the secure backend is implemented.
+            -->
+
+            <div class="recovery-notice">
+
+                {{ icon('info') }}
+
+                <div>
+
+                    <strong>
+                        Recovery is not available yet.
+                    </strong>
+
+                    <p>
+                        You will be able to recover your
+                        registered email using a verified
+                        backup email when this feature
+                        becomes available.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('login', mode='login') }}"
+               class="primary-button full-width">
+
+                <span>Return to login</span>
+
+                {{ icon('arrow-right') }}
+
+            </a>
+
+        </section>
 
         {% endif %}
 
-        {% if mode != 'welcome' %}
+    </main>
 
-            <a href="{{ url_for('login', mode='welcome') }}">
-                Back
-            </a>
 
-        {% endif %}
+    <!-- Footer -->
 
-        <footer>
+    <footer class="auth-footer">
+
+        <div class="footer-brand">
+            ZAKI AI
+        </div>
+
+        <div class="footer-links">
+
             <a href="{{ url_for('privacy') }}">
-                Privacy
+                Privacy Policy
             </a>
-        </footer>
 
-    </section>
+            <span class="footer-dot">·</span>
 
-</main>
+            <span>Designed around you.</span>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+(() => {
+
+    "use strict";
+
+    const form = document.getElementById("authForm");
+
+    const password = document.getElementById("password");
+
+    const confirm = document.getElementById("confirmPassword");
+
+    const strengthText = document.getElementById("strengthText");
+
+    const matchText = document.getElementById("passwordMatch");
+
+    const strengthBars = document.querySelectorAll(
+        ".strength-track span"
+    );
+
+
+    // Password strength indicator
+
+    function updateStrength() {
+
+        if (!password || !strengthText) return;
+
+        const value = password.value;
+
+        let score = 0;
+
+        if (value.length >= 12) score++;
+
+        if (value.length >= 16) score++;
+
+        if (/[a-z]/.test(value) && /[A-Z]/.test(value)) {
+            score++;
+        }
+
+        if (/[0-9]/.test(value) && /[^a-zA-Z0-9]/.test(value)) {
+            score++;
+        }
+
+        const labels = [
+            "Use at least 12 characters.",
+            "Basic password",
+            "Fair password",
+            "Good password",
+            "Strong password"
+        ];
+
+        const colors = [
+            "#b8b0a2",
+            "#b65e52",
+            "#c29a50",
+            "#9b9d59",
+            "#5d9670"
+        ];
+
+        strengthText.textContent = labels[score];
+
+        strengthText.style.color = colors[score];
+
+        strengthBars.forEach((bar, index) => {
+
+            bar.style.backgroundColor = index < score
+                ? colors[score]
+                : "";
+
+        });
+
+    }
+
+
+    // Confirm matching passwords
+
+    function updateMatch() {
+
+        if (!password || !confirm || !matchText) return;
+
+        if (!confirm.value) {
+
+            matchText.textContent = "";
+
+            confirm.setCustomValidity("");
+
+            return;
+
+        }
+
+        const matches = password.value === confirm.value;
+
+        matchText.textContent = matches
+            ? "Passwords match."
+            : "Passwords do not match.";
+
+        matchText.classList.toggle(
+            "feedback-success",
+            matches
+        );
+
+        matchText.classList.toggle(
+            "feedback-error",
+            !matches
+        );
+
+        confirm.setCustomValidity(
+            matches ? "" : "Passwords do not match."
+        );
+
+    }
+
+
+    if (password) {
+
+        password.addEventListener("input", () => {
+
+            updateStrength();
+
+            updateMatch();
+
+        });
+
+    }
+
+
+    if (confirm) {
+
+        confirm.addEventListener("input", updateMatch);
+
+    }
+
+
+    if (form && confirm) {
+
+        form.addEventListener("submit", event => {
+
+            updateMatch();
+
+            if (password.value !== confirm.value) {
+
+                event.preventDefault();
+
+                confirm.reportValidity();
+
+                delete form.dataset.submitting;
+
+            }
+
+        });
+
+    }
+
+})();
+
+</script>
 
 {% endblock %}
