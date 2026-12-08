@@ -1,10 +1,26 @@
-Flask
-gunicorn
-anthropic
-requests
-psycopg[binary]
-cryptography
-Markdown
-bleach
-Werkzeug
-Authlib
+
+# ZAKI AI — Python Dependencies
+
+# Web server
+Flask>=3.1,<4
+gunicorn>=23.0
+Werkzeug>=3.1,<4
+
+# Artificial intelligence
+anthropic>=0.40,<3
+
+# API connections
+requests>=2.32,<3
+
+# Supabase PostgreSQL
+psycopg[binary]>=3.3,<4
+
+# Encryption and security
+cryptography>=46
+
+# Google authentication
+Authlib>=1.6,<2
+
+# Response formatting and sanitization
+Markdown>=3.7,<4
+bleach>=6.2,<7
