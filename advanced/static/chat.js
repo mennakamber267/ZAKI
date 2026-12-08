@@ -1738,11 +1738,15 @@
 
             if (typeof event.delta === "string") {
                 reply += event.delta;
-
-                bubble.textContent = reply;
-
+            
+                if (typeof event.html === "string") {
+                    bubble.innerHTML = event.html;
+                } else {
+                    bubble.textContent = reply;
+                }
+            
                 rawMessages.set(assistant, reply);
-
+            
                 scrollBottom();
             }
 
