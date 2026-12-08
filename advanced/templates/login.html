@@ -1,0 +1,804 @@
+{% extends "base.html" %}
+
+{% set title_key = {'welcome': 'welcome', 'login': 'login', 'signup': 'signup', 'reset': 'reset_password', 'forgot_email': 'forgot_email'}.get(mode, 'welcome') %}
+{% block title %}{{ t.brand_name }} — {{ t[title_key] }}{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .auth-background, .emblem-ring { pointer-events: none; }
+    .auth-card, .welcome-section { min-width: 0; }
+    .auth-card-heading h1, .auth-card-heading p, .security-note,
+    .welcome-title, .welcome-description, .auth-switch, .recovery-notice {
+        overflow-wrap: anywhere;
+    }
+    .auth-form .field-heading { flex-wrap: wrap; gap: 6px 12px; }
+    .auth-form .input-wrapper:focus-within {
+        border-color: var(--gold-dark);
+        box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+    .auth-form input { min-width: 0; }
+    .auth-form input[dir="ltr"] { text-align: left; }
+    .auth-form input[dir="ltr"]::placeholder { text-align: start; }
+    [dir="rtl"] .auth-form input[dir="ltr"]::placeholder { direction: rtl; text-align: right; }
+    .auth-layout :is(a, button, select):focus-visible {
+        outline: 2px solid var(--gold-dark); outline-offset: 3px;
+    }
+    .auth-layout .google-button {
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; margin-top: 16px; min-height: 46px;
+    }
+    .google-button svg { width: 19px; height: 19px; flex: none; }
+    .auth-layout .auth-spinner {
+        display: none; width: 16px; height: 16px; flex: none;
+        border: 2px solid currentColor; border-inline-end-color: transparent;
+        border-radius: 50%; animation: authSpin .8s linear infinite;
+    }
+    .auth-layout .is-loading .auth-spinner { display: inline-block; }
+    .auth-layout .is-loading .auth-submit-arrow { display: none; }
+    @keyframes authSpin { to { transform: rotate(360deg); } }
+    [dir="rtl"] .auth-layout .primary-button .icon { transform: scaleX(-1); }
+    @media (max-width: 600px) {
+        .auth-layout .auth-header-actions { flex-wrap: wrap; }
+        .auth-layout input, .auth-layout select { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .auth-layout .auth-spinner { animation: none; }
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}auth-body{% endblock %}
+
+{% block content %}
+
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+<div class="auth-layout">
+
+    <!-- Decorative background -->
+
+    <div class="auth-background" aria-hidden="true">
+        <div class="ambient-orb orb-one"></div>
+        <div class="ambient-orb orb-two"></div>
+        <div class="ambient-orb orb-three"></div>
+        <div class="background-grid"></div>
+    </div>
+
+    <!-- Header -->
+
+    <header class="auth-header">
+
+        <a class="brand"
+           href="{{ url_for('login', mode='welcome') }}">
+
+            <img src="{{ url_for('static', filename='logo.svg') }}"
+                 alt=""
+                 class="brand-logo">
+
+            <span><span data-i18n="brand_name">{{ t.brand_name }}</span></span>
+
+        </a>
+
+        <div class="auth-header-actions">
+
+            <div class="header-select">
+
+                {{ icon('globe') }}
+
+                <select data-language-select
+                        aria-label="{{ t.language }}" data-i18n-aria="language">
+
+                    {% for code, label in languages.items() %}
+
+                    <option value="{{ code }}" lang="{{ code }}"
+                        {% if lang == code %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="header-select">
+
+                {{ icon('sun') }}
+
+                <select data-theme-select
+                        aria-label="{{ t.appearance }}" data-i18n-aria="appearance">
+
+                    <option value="auto"
+                        {% if theme == 'auto' %}selected{% endif %}>
+                        {{ t.auto }}
+                    </option>
+
+                    <option value="light"
+                        {% if theme == 'light' %}selected{% endif %}>
+                        {{ t.light }}
+                    </option>
+
+                    <option value="dark"
+                        {% if theme == 'dark' %}selected{% endif %}>
+                        {{ t.dark }}
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main page -->
+
+    <main class="auth-main">
+
+        {% if mode == 'welcome' %}
+
+        <!-- ================================= -->
+        <!-- PAGE 1: WELCOME                   -->
+        <!-- ================================= -->
+
+        <section class="welcome-section" aria-labelledby="authTitle">
+
+            <div class="welcome-emblem">
+
+                <div class="emblem-ring ring-one"></div>
+                <div class="emblem-ring ring-two"></div>
+
+                <img src="{{ url_for('static', filename='logo.svg') }}"
+                     alt=""
+                     class="floating-logo">
+
+            </div>
+
+            <div class="welcome-eyebrow">
+                <span class="status-dot"></span>
+                <span data-i18n="welcome_eyebrow">{{ t.welcome_eyebrow }}</span>
+            </div>
+
+            <h1 class="welcome-title" id="authTitle"><span data-i18n="welcome_title_first">{{ t.welcome_title_first }}</span> 
+                <span class="gold-text" data-i18n="welcome_title_accent">{{ t.welcome_title_accent }}</span>
+            </h1>
+
+            <p class="welcome-description" data-i18n="welcome_description">
+                {{ t.welcome_description }}
+            </p>
+
+            <div class="welcome-actions">
+
+                <a href="{{ url_for('login', mode='signup') }}"
+                   class="primary-button">
+
+                    <span data-i18n="signup">
+                        {{ t.signup }}
+                    </span>
+
+                    {{ icon('arrow-right') }}
+
+                </a>
+
+                <a href="{{ url_for('login', mode='login') }}"
+                   class="secondary-button"
+                   data-i18n="login">
+
+                    {{ t.login }}
+
+                </a>
+
+            </div>
+
+            <div class="welcome-features">
+
+                <div class="feature-pill">
+                    {{ icon('globe') }}
+                    <span data-i18n="multilingual">{{ t.multilingual }}</span>
+                </div>
+
+                <div class="feature-pill">
+                    {{ icon('sparkles') }}
+                    <span data-i18n="intelligent">{{ t.intelligent }}</span>
+                </div>
+
+                <div class="feature-pill">
+                    {{ icon('shield') }}
+                    <span data-i18n="privacy_focused">{{ t.privacy_focused }}</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        {% elif mode in ['login', 'signup'] %}
+
+        <!-- ================================= -->
+        <!-- PAGES 2 AND 3: LOGIN / SIGNUP     -->
+        <!-- ================================= -->
+
+        <section class="auth-card" aria-labelledby="authTitle">
+
+            <a href="{{ url_for('login', mode='welcome') }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+                <span data-i18n="back">{{ t.back }}</span>
+
+            </a>
+
+            <div class="auth-card-heading">
+
+                <div class="auth-emblem">
+
+                    <img src="{{ url_for('static', filename='logo.svg') }}"
+                         alt="">
+
+                </div>
+
+                {% if mode == 'login' %}
+
+                <h1 id="authTitle"><span data-i18n="welcome_back">{{ t.welcome_back }}</span></h1>
+
+                <p>
+                    <span data-i18n="sign_in_workspace">{{ t.sign_in_workspace }}</span>
+                </p>
+
+                {% else %}
+
+                <h1 id="authTitle"><span data-i18n="begin_journey">{{ t.begin_journey }}</span></h1>
+
+                <p>
+                    <span data-i18n="create_personal">{{ t.create_personal }}</span>
+                </p>
+
+                {% endif %}
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('login') }}"
+                  class="auth-form"
+                  id="authForm"
+                  data-single-submit>
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="mode"
+                       value="{{ mode }}">
+
+
+                <!-- Email address -->
+
+                <div class="form-field">
+
+                    <div class="field-heading">
+
+                        <label for="email">
+                            <span data-i18n="email">{{ t.email }}</span>
+                        </label>
+
+                        {% if mode == 'login' %}
+
+                        <a class="field-link"
+                           href="{{ url_for('login', mode='forgot_email') }}">
+
+                            <span data-i18n="forgot_email">{{ t.forgot_email }}</span>
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('mail') }}
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               placeholder="{{ t.email }}" data-i18n-placeholder="email"
+                               dir="ltr" autocapitalize="none" spellcheck="false"
+                               autocomplete="email"
+                               maxlength="254"
+                               required>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="form-field">
+
+                    <div class="field-heading">
+
+                        <label for="password">
+                            <span data-i18n="password">{{ t.password }}</span>
+                        </label>
+
+                        {% if mode == 'login' %}
+
+                        <a class="field-link"
+                           href="{{ url_for('login', mode='reset') }}">
+
+                            <span data-i18n="forgot_password">{{ t.forgot_password }}</span>
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password" dir="ltr"
+                               id="password"
+                               name="password"
+                               placeholder="{{ t.password }}" data-i18n-placeholder="password"
+                               autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}"
+                               maxlength="128"
+                               {% if mode == 'signup' %}
+                               minlength="12" aria-describedby="strengthText"
+                               {% endif %}
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="password"
+                                aria-label="{{ t.password_toggle }}" data-i18n-aria="password_toggle"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                {% if mode == 'signup' %}
+
+                <!-- Password strength -->
+
+                <div class="password-strength">
+
+                    <div class="strength-track" aria-hidden="true">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </div>
+
+                    <small id="strengthText" aria-live="polite">
+                        {{ t.password_min }}
+                    </small>
+
+                </div>
+
+
+                <!-- Confirm password -->
+
+                <div class="form-field">
+
+                    <label for="confirmPassword">
+                        <span data-i18n="confirm_password">{{ t.confirm_password }}</span>
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('lock') }}
+
+                        <input type="password" dir="ltr"
+                               id="confirmPassword" aria-describedby="passwordMatch"
+                               name="confirm_password"
+                               placeholder="{{ t.confirm_password }}" data-i18n-placeholder="confirm_password"
+                               autocomplete="new-password"
+                               minlength="12"
+                               maxlength="128"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password="confirmPassword"
+                                aria-label="{{ t.password_toggle }}" data-i18n-aria="password_toggle"
+                                aria-pressed="false">
+
+                            {{ icon('eye') }}
+
+                        </button>
+
+                    </div>
+
+                    <small id="passwordMatch"
+                           class="field-feedback"
+                           aria-live="polite">
+                    </small>
+
+                </div>
+
+                <label class="consent-field">
+
+                    <input type="checkbox"
+                           name="privacy_consent" value="1"
+                           required>
+
+                    <span>
+                        <span data-i18n="consent_read">{{ t.consent_read }}</span>
+                        <a href="{{ url_for('privacy') }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <span data-i18n="privacy_policy">{{ t.privacy_policy }}</span>
+                        </a>
+                    </span>
+
+                </label>
+
+                {% endif %}
+
+
+                <!-- Submit button -->
+
+                <button type="submit"
+                        class="primary-button full-width">
+
+                    {% if mode == 'login' %}
+
+                    <span data-i18n="login">
+                        {{ t.login }}
+                    </span>
+
+                    {% else %}
+
+                    <span data-i18n="signup">
+                        {{ t.signup }}
+                    </span>
+
+                    {% endif %}
+
+                    <span class="auth-submit-arrow">{{ icon('arrow-right') }}</span>
+                    <span class="auth-spinner" aria-hidden="true"></span>
+
+                </button>
+
+                <div class="security-note">
+
+                    {{ icon('shield') }}
+
+                    <span>
+                        <span data-i18n="protected_email">{{ t.protected_email }}</span>
+                    </span>
+
+                </div>
+
+            </form>
+
+            <a href="{{ url_for('google_login') }}" class="secondary-button full-width google-button">
+                <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.68-.35-3.96H24v7.49h11a9.4 9.4 0 0 1-4.08 6.17v5h6.61c3.87-3.57 6.08-8.83 6.08-14.7z"/>
+                    <path fill="#34A853" d="M24 44c5.51 0 10.13-1.83 13.53-4.84l-6.61-5C29.08 35.4 26.72 36 24 36c-5.33 0-9.85-3.6-11.47-8.45H5.71v5.16A20 20 0 0 0 24 44z"/>
+                    <path fill="#FBBC05" d="M12.53 27.55a12 12 0 0 1 0-7.1v-5.16H5.71a20 20 0 0 0 0 17.42z"/>
+                    <path fill="#EA4335" d="M24 12c3 0 5.69 1.03 7.81 3.05l5.86-5.86C34.12 5.88 29.51 4 24 4A20 20 0 0 0 5.71 15.29l6.82 5.16C14.15 15.6 18.67 12 24 12z"/>
+                </svg>
+                <span data-i18n="continue_google">{{ t.continue_google }}</span>
+            </a>
+
+
+            <div class="auth-divider"></div>
+
+            <div class="auth-switch">
+
+                {% if mode == 'login' %}
+
+                <span><span data-i18n="new_to_zaki">{{ t.new_to_zaki }}</span></span>
+
+                <a href="{{ url_for('login', mode='signup') }}"
+                   data-i18n="signup">
+
+                    {{ t.signup }}
+
+                </a>
+
+                {% else %}
+
+                <span><span data-i18n="already_have_account">{{ t.already_have_account }}</span></span>
+
+                <a href="{{ url_for('login', mode='login') }}"
+                   data-i18n="login">
+
+                    {{ t.login }}
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        {% elif mode == 'reset' %}
+
+        <!-- ================================= -->
+        <!-- PAGE 4: FORGOT PASSWORD           -->
+        <!-- ================================= -->
+
+        <section class="auth-card recovery-card" aria-labelledby="authTitle">
+
+            <a href="{{ url_for('login', mode='login') }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+                <span data-i18n="back_login">{{ t.back_login }}</span>
+
+            </a>
+
+            <div class="auth-card-heading">
+
+                <div class="recovery-emblem">
+                    {{ icon('lock') }}
+                </div>
+
+                <h1 id="authTitle"><span data-i18n="reset_password">{{ t.reset_password }}</span></h1>
+
+                <p>
+                    <span data-i18n="reset_intro">{{ t.reset_intro }}</span>
+                </p>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('login') }}"
+                  class="auth-form"
+                  data-single-submit>
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="mode"
+                       value="reset">
+
+                <div class="form-field">
+
+                    <label for="recoveryEmail">
+                        <span data-i18n="registered_email">{{ t.registered_email }}</span>
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        {{ icon('mail') }}
+
+                        <input type="email"
+                               id="recoveryEmail"
+                               name="email"
+                               placeholder="{{ t.email }}" data-i18n-placeholder="email"
+                               dir="ltr" autocapitalize="none" spellcheck="false"
+                               autocomplete="email"
+                               maxlength="254"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="primary-button full-width">
+
+                    <span><span data-i18n="send_recovery">{{ t.send_recovery }}</span></span>
+
+                    <span class="auth-submit-arrow">{{ icon('arrow-right') }}</span>
+                    <span class="auth-spinner" aria-hidden="true"></span>
+
+                </button>
+
+            </form>
+
+            <div class="security-note">
+
+                {{ icon('shield') }}
+
+                <span>
+                    <span data-i18n="expires_five">{{ t.expires_five }}</span>
+                </span>
+
+            </div>
+
+        </section>
+
+
+        {% elif mode == 'forgot_email' %}
+
+        <!-- ================================= -->
+        <!-- PAGE 5: FORGOT EMAIL              -->
+        <!-- ================================= -->
+
+        <section class="auth-card recovery-card" aria-labelledby="authTitle">
+
+            <a href="{{ url_for('login', mode='login') }}"
+               class="back-link">
+
+                <span class="back-arrow">←</span>
+                <span data-i18n="back_login">{{ t.back_login }}</span>
+
+            </a>
+
+            <div class="auth-card-heading">
+
+                <div class="recovery-emblem">
+                    {{ icon('mail') }}
+                </div>
+
+                <h1 id="authTitle"><span data-i18n="find_account">{{ t.find_account }}</span></h1>
+
+                <p>
+                    <span data-i18n="backup_required">{{ t.backup_required }}</span>
+                </p>
+
+            </div>
+
+            <!--
+                Backup email recovery must remain unavailable
+                until the secure backend is implemented.
+            -->
+
+            <div class="recovery-notice">
+
+                {{ icon('info') }}
+
+                <div>
+
+                    <strong>
+                        <span data-i18n="recovery_unavailable">{{ t.recovery_unavailable }}</span>
+                    </strong>
+
+                    <p>
+                        <span data-i18n="recovery_future">{{ t.recovery_future }}</span>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('login', mode='login') }}"
+               class="primary-button full-width">
+
+                <span><span data-i18n="return_login">{{ t.return_login }}</span></span>
+
+                {{ icon('arrow-right') }}
+
+            </a>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="auth-footer">
+
+        <div class="footer-brand">
+            <span data-i18n="brand_name">{{ t.brand_name }}</span>
+        </div>
+
+        <div class="footer-links">
+
+            <a href="{{ url_for('privacy') }}">
+                <span data-i18n="privacy_policy">{{ t.privacy_policy }}</span>
+            </a>
+
+            <span class="footer-dot">·</span>
+
+            <span><span data-i18n="designed_around_you">{{ t.designed_around_you }}</span></span>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+{{ super() }}
+<script>
+(() => {
+    "use strict";
+    const initial = {{ t | tojson }};
+    const titleKey = {{ title_key | tojson }};
+    const tr = key => window.ZAKI?.translations?.[key] ?? initial[key] ?? "";
+    const form = document.getElementById("authForm");
+    const password = document.getElementById("password");
+    const confirm = document.getElementById("confirmPassword");
+    const strengthText = document.getElementById("strengthText");
+    const matchText = document.getElementById("passwordMatch");
+    const bars = document.querySelectorAll(".strength-track span");
+
+    // A visual estimate only. The backend still validates passwords.
+    function updateStrength() {
+        if (!password || !strengthText) return;
+        const value = password.value;
+        const length = Array.from(value).length;
+        const unique = new Set(value).size;
+        let score = 0;
+        if (length >= 12) {
+            score = 1;
+            if (length >= 16 && unique >= 8) score++;
+            if (length >= 20 && unique >= 10) score++;
+            if (length >= 24 && unique >= 12) score++;
+            if (/(.)\1{5,}/u.test(value) || unique < 5 ||
+                /^(?:password|qwerty|123456|abcdef)/i.test(value)) {
+                score = 1;
+            }
+        }
+        const labels = ["password_min", "password_basic", "password_fair", "password_good", "password_strong"];
+        const colors = ["var(--muted)", "#b65e52", "#c29a50", "#9b9d59", "#5d9670"];
+        strengthText.textContent = tr(labels[score]);
+        bars.forEach((bar, index) => {
+            bar.style.backgroundColor = index < score ? colors[score] : "";
+        });
+    }
+
+    function updateMatch() {
+        if (!password || !confirm || !matchText) return;
+        const entered = confirm.value !== "";
+        const matches = entered && password.value === confirm.value;
+        const error = entered && !matches;
+        matchText.textContent = entered ? tr(matches ? "passwords_match" : "passwords_not_match") : "";
+        matchText.classList.toggle("feedback-success", matches);
+        matchText.classList.toggle("feedback-error", error);
+        confirm.setCustomValidity(error ? tr("passwords_not_match") : "");
+        if (entered) confirm.setAttribute("aria-invalid", String(error));
+        else confirm.removeAttribute("aria-invalid");
+    }
+
+    function refresh() {
+        document.title = `${tr("brand_name")} — ${tr(titleKey)}`;
+        updateStrength();
+        updateMatch();
+    }
+    password?.addEventListener("input", refresh);
+    confirm?.addEventListener("input", updateMatch);
+    form?.addEventListener("submit", event => {
+        updateMatch();
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            form.reportValidity();
+        }
+    });
+    document.addEventListener("zaki:settings", refresh);
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) {
+            if (password) password.value = "";
+            if (confirm) confirm.value = "";
+        }
+        refresh();
+    });
+    refresh();
+})();
+</script>
+{% endblock %}
