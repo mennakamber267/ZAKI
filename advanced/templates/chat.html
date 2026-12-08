@@ -1,0 +1,2244 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t.brand_name }} — {{ t.ai_spaces }}{% endblock %}
+
+{% block body_class %}workspace-body{% endblock %}
+
+{% set chat_local = {"en": {"local_incomplete": "Response incomplete or still processing.", "local_markdown": "Export Markdown", "local_commands": "Quick commands", "local_file_limit": "Up to 3 files, 5 MB each.", "local_title": "Conversation title", "local_delete_chat": "This conversation will be permanently removed from your saved history.", "local_delete_account": "This action is permanent. Enter your password to confirm.", "local_delete_account_info": "Permanently remove your account and associated saved conversations.", "local_enabled": "Enabled", "local_verified": "Verified", "local_not_configured": "Not configured", "local_view": "View", "local_open": "Open"}, "ar": {"local_incomplete": "الرد غير مكتمل أو لا يزال قيد المعالجة.", "local_markdown": "تصدير Markdown", "local_commands": "أوامر سريعة", "local_file_limit": "حتى 3 ملفات، 5 ميغابايت لكل ملف.", "local_title": "عنوان المحادثة", "local_delete_chat": "ستُحذف هذه المحادثة نهائيًا من سجلك المحفوظ.", "local_delete_account": "هذا الإجراء نهائي. أدخل كلمة المرور للتأكيد.", "local_delete_account_info": "حذف حسابك والمحادثات المحفوظة المرتبطة به نهائيًا.", "local_enabled": "مفعّل", "local_verified": "تم التحقق", "local_not_configured": "غير مُعدّ", "local_view": "عرض", "local_open": "فتح"}, "tr": {"local_incomplete": "Yanıt tamamlanmadı veya hâlâ işleniyor.", "local_markdown": "Markdown olarak dışa aktar", "local_commands": "Hızlı komutlar", "local_file_limit": "En fazla 3 dosya, her biri 5 MB.", "local_title": "Sohbet başlığı", "local_delete_chat": "Bu sohbet kayıtlı geçmişinizden kalıcı olarak silinecek.", "local_delete_account": "Bu işlem kalıcıdır. Onaylamak için şifrenizi girin.", "local_delete_account_info": "Hesabınızı ve ilişkili kayıtlı sohbetleri kalıcı olarak silin.", "local_enabled": "Etkin", "local_verified": "Doğrulandı", "local_not_configured": "Yapılandırılmadı", "local_view": "Görüntüle", "local_open": "Aç"}, "de": {"local_incomplete": "Antwort unvollständig oder noch in Bearbeitung.", "local_markdown": "Markdown exportieren", "local_commands": "Schnellbefehle", "local_file_limit": "Bis zu 3 Dateien mit je 5 MB.", "local_title": "Unterhaltungstitel", "local_delete_chat": "Diese Unterhaltung wird dauerhaft aus deinem Verlauf gelöscht.", "local_delete_account": "Diese Aktion ist endgültig. Gib dein Passwort zur Bestätigung ein.", "local_delete_account_info": "Dein Konto und zugehörige gespeicherte Unterhaltungen dauerhaft löschen.", "local_enabled": "Aktiviert", "local_verified": "Bestätigt", "local_not_configured": "Nicht eingerichtet", "local_view": "Ansehen", "local_open": "Öffnen"}, "fr": {"local_incomplete": "Réponse incomplète ou en cours de traitement.", "local_markdown": "Exporter en Markdown", "local_commands": "Commandes rapides", "local_file_limit": "Jusqu’à 3 fichiers de 5 Mo chacun.", "local_title": "Titre de la conversation", "local_delete_chat": "Cette conversation sera définitivement supprimée de votre historique.", "local_delete_account": "Cette action est irréversible. Saisissez votre mot de passe pour confirmer.", "local_delete_account_info": "Supprimer définitivement votre compte et les conversations enregistrées associées.", "local_enabled": "Activé", "local_verified": "Vérifié", "local_not_configured": "Non configuré", "local_view": "Afficher", "local_open": "Ouvrir"}, "es": {"local_incomplete": "Respuesta incompleta o aún en proceso.", "local_markdown": "Exportar Markdown", "local_commands": "Comandos rápidos", "local_file_limit": "Hasta 3 archivos de 5 MB cada uno.", "local_title": "Título de la conversación", "local_delete_chat": "Esta conversación se eliminará permanentemente de tu historial.", "local_delete_account": "Esta acción es permanente. Introduce tu contraseña para confirmar.", "local_delete_account_info": "Elimina permanentemente tu cuenta y las conversaciones guardadas asociadas.", "local_enabled": "Activado", "local_verified": "Verificado", "local_not_configured": "Sin configurar", "local_view": "Ver", "local_open": "Abrir"}, "it": {"local_incomplete": "Risposta incompleta o ancora in elaborazione.", "local_markdown": "Esporta Markdown", "local_commands": "Comandi rapidi", "local_file_limit": "Fino a 3 file da 5 MB ciascuno.", "local_title": "Titolo della conversazione", "local_delete_chat": "Questa conversazione sarà eliminata definitivamente dalla cronologia.", "local_delete_account": "Questa azione è irreversibile. Inserisci la password per confermare.", "local_delete_account_info": "Elimina definitivamente il tuo account e le conversazioni salvate associate.", "local_enabled": "Attivo", "local_verified": "Verificato", "local_not_configured": "Non configurato", "local_view": "Visualizza", "local_open": "Apri"}, "pt": {"local_incomplete": "Resposta incompleta ou ainda em processamento.", "local_markdown": "Exportar Markdown", "local_commands": "Comandos rápidos", "local_file_limit": "Até 3 arquivos de 5 MB cada.", "local_title": "Título da conversa", "local_delete_chat": "Esta conversa será excluída permanentemente do seu histórico.", "local_delete_account": "Esta ação é permanente. Digite sua senha para confirmar.", "local_delete_account_info": "Exclua permanentemente sua conta e as conversas salvas associadas.", "local_enabled": "Ativado", "local_verified": "Verificado", "local_not_configured": "Não configurado", "local_view": "Ver", "local_open": "Abrir"}, "ru": {"local_incomplete": "Ответ не завершён или ещё обрабатывается.", "local_markdown": "Экспорт Markdown", "local_commands": "Быстрые команды", "local_file_limit": "До 3 файлов по 5 МБ каждый.", "local_title": "Название беседы", "local_delete_chat": "Эта беседа будет навсегда удалена из истории.", "local_delete_account": "Это действие необратимо. Введите пароль для подтверждения.", "local_delete_account_info": "Навсегда удалить аккаунт и связанные сохранённые беседы.", "local_enabled": "Включено", "local_verified": "Подтверждено", "local_not_configured": "Не настроено", "local_view": "Просмотр", "local_open": "Открыть"}, "zh": {"local_incomplete": "回复尚未完成或仍在处理中。", "local_markdown": "导出 Markdown", "local_commands": "快捷命令", "local_file_limit": "最多3个文件，每个5 MB。", "local_title": "对话标题", "local_delete_chat": "此对话将从保存的历史记录中永久删除。", "local_delete_account": "此操作不可撤销。请输入密码确认。", "local_delete_account_info": "永久删除账户及关联的已保存对话。", "local_enabled": "已启用", "local_verified": "已验证", "local_not_configured": "未配置", "local_view": "查看", "local_open": "打开"}, "ja": {"local_incomplete": "回答が未完了、または処理中です。", "local_markdown": "Markdownをエクスポート", "local_commands": "クイックコマンド", "local_file_limit": "最大3ファイル、各5 MB。", "local_title": "会話のタイトル", "local_delete_chat": "この会話は保存履歴から完全に削除されます。", "local_delete_account": "この操作は取り消せません。パスワードを入力して確認してください。", "local_delete_account_info": "アカウントと関連する保存済み会話を完全に削除します。", "local_enabled": "有効", "local_verified": "確認済み", "local_not_configured": "未設定", "local_view": "表示", "local_open": "開く"}, "ko": {"local_incomplete": "응답이 완료되지 않았거나 처리 중입니다.", "local_markdown": "Markdown 내보내기", "local_commands": "빠른 명령", "local_file_limit": "최대 3개 파일, 각 5 MB.", "local_title": "대화 제목", "local_delete_chat": "이 대화는 저장된 기록에서 영구 삭제됩니다.", "local_delete_account": "이 작업은 되돌릴 수 없습니다. 비밀번호를 입력해 확인하세요.", "local_delete_account_info": "계정과 관련된 저장 대화를 영구 삭제합니다.", "local_enabled": "활성화됨", "local_verified": "인증됨", "local_not_configured": "미설정", "local_view": "보기", "local_open": "열기"}, "hi": {"local_incomplete": "उत्तर अधूरा है या अभी संसाधित हो रहा है।", "local_markdown": "Markdown निर्यात करें", "local_commands": "त्वरित कमांड", "local_file_limit": "अधिकतम 3 फ़ाइलें, प्रत्येक 5 MB।", "local_title": "बातचीत का शीर्षक", "local_delete_chat": "यह बातचीत आपके सहेजे गए इतिहास से हमेशा के लिए हट जाएगी।", "local_delete_account": "यह कार्रवाई स्थायी है। पुष्टि के लिए पासवर्ड दर्ज करें।", "local_delete_account_info": "अपना खाता और संबंधित सहेजी गई बातचीत हमेशा के लिए हटाएँ।", "local_enabled": "सक्रिय", "local_verified": "सत्यापित", "local_not_configured": "कॉन्फ़िगर नहीं किया गया", "local_view": "देखें", "local_open": "खोलें"}, "ur": {"local_incomplete": "جواب نامکمل ہے یا ابھی زیر عمل ہے۔", "local_markdown": "Markdown برآمد کریں", "local_commands": "فوری کمانڈز", "local_file_limit": "زیادہ سے زیادہ 3 فائلیں، ہر ایک 5 MB۔", "local_title": "گفتگو کا عنوان", "local_delete_chat": "یہ گفتگو آپ کی محفوظ تاریخ سے مستقل طور پر حذف ہو جائے گی۔", "local_delete_account": "یہ عمل مستقل ہے۔ تصدیق کے لیے پاس ورڈ درج کریں۔", "local_delete_account_info": "اپنا اکاؤنٹ اور متعلقہ محفوظ گفتگو مستقل حذف کریں۔", "local_enabled": "فعال", "local_verified": "تصدیق شدہ", "local_not_configured": "ترتیب نہیں دیا گیا", "local_view": "دیکھیں", "local_open": "کھولیں"}, "fa": {"local_incomplete": "پاسخ ناقص است یا هنوز پردازش می‌شود.", "local_markdown": "خروجی Markdown", "local_commands": "فرمان‌های سریع", "local_file_limit": "حداکثر ۳ فایل، هرکدام ۵ مگابایت.", "local_title": "عنوان گفتگو", "local_delete_chat": "این گفتگو برای همیشه از تاریخچه ذخیره‌شده حذف می‌شود.", "local_delete_account": "این اقدام برگشت‌ناپذیر است. برای تأیید گذرواژه را وارد کنید.", "local_delete_account_info": "حساب و گفتگوهای ذخیره‌شده مرتبط را برای همیشه حذف کنید.", "local_enabled": "فعال", "local_verified": "تأییدشده", "local_not_configured": "تنظیم نشده", "local_view": "مشاهده", "local_open": "باز کردن"}} %}
+
+{% block head %}{{ super() }}
+<style>
+.typing-pet{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:#b79b66;pointer-events:none} .typing-pet[hidden],#responseLanguageSelect[hidden]{display:none!important} .typing-pet.is-typing .pet-paw-left{animation:petTap .25s ease-in-out infinite alternate} .typing-pet.is-typing .pet-paw-right{animation:petTap .25s .125s ease-in-out infinite alternate} @keyframes petTap{to{transform:translateY(-3px)}} @media(max-width:420px){.typing-pet svg{width:32px;height:24px}} @media(prefers-reduced-motion:reduce){.typing-pet *{animation:none!important}}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+{% macro mode_button(value, symbol, title, description) %}
+<button type="button"
+        class="mode-option"
+        data-mode="{{ value }}">
+
+    <span class="mode-icon">
+        {{ icon(symbol) }}
+    </span>
+
+    <span class="mode-information">
+        <strong data-i18n="{{ 'language_coach' if value == 'language' else value }}">{{ t['language_coach' if value == 'language' else value] }}</strong>
+        {% set hint_keys = {'general':'how_can_i_help','study':'explain_topic','coding':'help_with_code','writing':'write_something','creative':'brainstorm_ideas','research':'research_topic','language':'practice_language'} %}
+        <small data-i18n="{{ hint_keys[value] }}">{{ t[hint_keys[value]] }}</small>
+    </span>
+
+</button>
+{% endmacro %}
+
+{% macro conversation(item) %}
+
+<div class="conversation-item
+    {% if cid == item.id %}active{% endif %}"
+    data-conversation
+    data-title="{{ item.title }}"
+    data-chat-id="{{ item.id }}">
+
+    <a href="{{ url_for('chat', id=item.id) }}"
+       class="conversation-link">
+
+        {% if item.pinned %}
+            {{ icon('pin') }}
+        {% endif %}
+
+        <span class="conversation-title">
+            {{ item.title }}
+        </span>
+
+    </a>
+
+    <button type="button"
+            class="icon-button conversation-more"
+            data-menu-toggle="chat-menu-{{ item.id }}"
+            aria-label="{{ t['settings'] }}" data-i18n-aria="settings"
+            aria-expanded="false">
+
+        {{ icon('more') }}
+
+    </button>
+
+    <div class="dropdown-menu conversation-menu"
+         id="chat-menu-{{ item.id }}"
+         hidden>
+
+        <button type="button"
+                data-rename-chat="{{ item.id }}"
+                data-current-title="{{ item.title }}">
+
+            {{ icon('edit') }}
+            <span data-i18n="rename">{{ t.rename }}</span>
+
+        </button>
+
+        <form method="POST"
+              action="{{ url_for('manage') }}">
+
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="chat_id" value="{{ item.id }}">
+            <input type="hidden" name="action" value="pin">
+
+            <button type="submit">
+
+                {{ icon('pin') }}
+
+                <span data-i18n="{{ 'unpin' if item.pinned else 'pin' }}">
+                    {{ t.unpin if item.pinned else t.pin }}
+                </span>
+
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('manage') }}">
+
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="chat_id" value="{{ item.id }}">
+            <input type="hidden" name="action" value="archive">
+
+            <button type="submit">
+
+                {{ icon('archive') }}
+
+                <span data-i18n="{{ 'unarchive' if item.archived else 'archive' }}">
+                    {{ t.unarchive if item.archived else t.archive }}
+                </span>
+
+            </button>
+
+        </form>
+
+        <div class="menu-divider"></div>
+
+        <button type="button"
+                class="danger-text"
+                data-delete-chat="{{ item.id }}">
+
+            {{ icon('trash') }}
+
+            <span data-i18n="delete">{{ t.delete }}</span>
+
+        </button>
+
+    </div>
+
+</div>
+
+{% endmacro %}
+
+
+<div id="workspace"
+     class="workspace {% if not messages %}empty-chat{% endif %}"
+     data-chat-id="{{ cid or '' }}"
+     data-mode="{{ selected_mode }}"
+     data-name="{{ name }}">
+
+    <!-- Mobile sidebar overlay -->
+
+    <div id="sidebarOverlay"
+         class="sidebar-overlay"
+         hidden>
+    </div>
+
+
+    <!-- ===================================== -->
+    <!-- SIDEBAR                               -->
+    <!-- ===================================== -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+
+            <a href="{{ url_for('chat') }}"
+               class="brand">
+
+                <img src="{{ url_for('static', filename='logo.svg') }}"
+                     alt="ZAKI AI"
+                     class="brand-logo">
+
+                <span><span data-i18n="brand_name">{{ t["brand_name"] }}</span></span>
+
+            </a>
+
+        </div>
+
+
+        <!-- New conversation -->
+
+        <form method="POST"
+              action="{{ url_for('new_chat') }}"
+              id="newChatForm">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <button type="submit"
+                    class="new-chat-button">
+
+                {{ icon('plus') }}
+
+                <span data-i18n="new_chat">
+                    {{ t.new_chat }}
+                </span>
+
+            </button>
+
+        </form>
+
+
+        <!-- Search conversations -->
+
+        <div class="sidebar-search">
+
+            {{ icon('search') }}
+
+            <input type="search"
+                   id="search"
+                   placeholder="{{ t.search }}"
+                   data-i18n-placeholder="search"
+                   aria-label="{{ t['search'] }}" data-i18n-aria="search"
+                   autocomplete="off">
+
+            <kbd>Ctrl K</kbd>
+
+        </div>
+
+
+        <!-- AI spaces -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-section-heading"><span data-i18n="ai_spaces">{{ t["ai_spaces"] }}</span></div>
+
+            <nav class="sidebar-navigation">
+
+                <button type="button"
+                        data-select-mode="general"
+                        class="navigation-item">
+
+                    {{ icon('sparkles') }}
+                    <span><span data-i18n="general">{{ t["general"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="study"
+                        class="navigation-item">
+
+                    {{ icon('book') }}
+                    <span><span data-i18n="study">{{ t["study"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="coding"
+                        class="navigation-item">
+
+                    {{ icon('code') }}
+                    <span><span data-i18n="coding">{{ t["coding"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="writing"
+                        class="navigation-item">
+
+                    {{ icon('edit') }}
+                    <span><span data-i18n="writing">{{ t["writing"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="creative"
+                        class="navigation-item">
+
+                    {{ icon('image') }}
+                    <span><span data-i18n="creative">{{ t["creative"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="research"
+                        class="navigation-item">
+
+                    {{ icon('globe') }}
+                    <span><span data-i18n="research">{{ t["research"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="language"
+                        class="navigation-item">
+
+                    {{ icon('volume') }}
+                    <span><span data-i18n="language_coach">{{ t["language_coach"] }}</span></span>
+
+                </button>
+
+            </nav>
+
+        </div>
+
+
+        <!-- Conversation history -->
+
+        <div class="conversation-history"
+             id="conversationHistory">
+
+            {% set pinned = chats
+                | selectattr('pinned')
+                | rejectattr('archived')
+                | list %}
+
+            {% set recent = chats
+                | rejectattr('pinned')
+                | rejectattr('archived')
+                | list %}
+
+            {% set archived = chats
+                | selectattr('archived')
+                | list %}
+
+
+            {% if pinned %}
+
+            <section class="history-section">
+
+                <div class="sidebar-section-heading"><span data-i18n="pinned_conversations">{{ t["pinned_conversations"] }}</span></div>
+
+                {% for item in pinned %}
+
+                    {{ conversation(item) }}
+
+                {% endfor %}
+
+            </section>
+
+            {% endif %}
+
+
+            <section class="history-section">
+
+                <div class="sidebar-section-heading"><span data-i18n="recent_conversations">{{ t["recent_conversations"] }}</span></div>
+
+                {% for item in recent %}
+
+                    {{ conversation(item) }}
+
+                {% else %}
+
+                    <p class="history-empty"><span data-i18n="no_conversations">{{ t["no_conversations"] }}</span></p>
+
+                {% endfor %}
+
+            </section>
+
+
+            {% if archived %}
+
+            <details class="archived-section">
+
+                <summary>
+
+                    {{ icon('archive') }}
+
+                    <span><span data-i18n="archived_conversations">{{ t["archived_conversations"] }}</span></span>
+
+                    <span class="archive-count">
+                        {{ archived | length }}
+                    </span>
+
+                </summary>
+
+                {% for item in archived %}
+
+                    {{ conversation(item) }}
+
+                {% endfor %}
+
+            </details>
+
+            {% endif %}
+
+            <p id="noSearchResults"
+               class="history-empty"
+               hidden><span data-i18n="no_results">{{ t["no_results"] }}</span></p>
+
+        </div>
+
+
+        <!-- Account area -->
+
+        <div class="sidebar-footer">
+
+            <div class="account-container">
+
+                <button type="button"
+                        class="account-button"
+                        data-menu-toggle="accountMenu"
+                        aria-expanded="false">
+
+                    <span class="account-avatar">
+
+                        {{ name[:1] | upper if name else 'U' }}
+
+                    </span>
+
+                    <span class="account-information">
+
+                        <strong>{{ name or t.my_account }}</strong>
+
+                        <small data-i18n="my_account">
+                            {{ t.my_account }}
+                        </small>
+
+                    </span>
+
+                    {{ icon('more') }}
+
+                </button>
+
+
+                <div class="dropdown-menu account-menu"
+                     id="accountMenu"
+                     hidden>
+
+                    <button type="button"
+                            data-open-settings="profile">
+
+                        {{ icon('user') }}
+
+                        <span><span data-i18n="my_profile">{{ t["my_profile"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="appearance">
+
+                        {{ icon('sun') }}
+
+                        <span data-i18n="appearance">
+                            {{ t.appearance }}
+                        </span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="language">
+
+                        {{ icon('globe') }}
+
+                        <span data-i18n="language">
+                            {{ t.language }}
+                        </span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="personalization">
+
+                        {{ icon('sparkles') }}
+
+                        <span><span data-i18n="personalization">{{ t["personalization"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="security">
+
+                        {{ icon('shield') }}
+
+                        <span><span data-i18n="security">{{ t["security"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="data">
+
+                        {{ icon('settings') }}
+
+                        <span><span data-i18n="data_controls">{{ t["data_controls"] }}</span></span>
+
+                    </button>
+
+                    <div class="menu-divider"></div>
+
+                    <a href="{{ url_for('privacy') }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        {{ icon('lock') }}
+
+                        <span><span data-i18n="privacy_policy">{{ t["privacy_policy"] }}</span></span>
+
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('logout') }}">
+
+                        <input type="hidden"
+                               name="csrf"
+                               value="{{ csrf }}">
+
+                        <button type="submit"
+                                class="danger-text">
+
+                            {{ icon('logout') }}
+
+                            <span data-i18n="logout">
+                                {{ t.logout }}
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ===================================== -->
+    <!-- MAIN CHAT WORKSPACE                   -->
+    <!-- ===================================== -->
+
+    <main class="chat-main">
+
+        <!-- Top navigation -->
+
+        <header class="chat-header">
+
+            <div class="chat-header-left">
+
+                <button type="button"
+                        class="icon-button sidebar-toggle"
+                        id="toggleSide"
+                        aria-label="{{ t['settings'] }}" data-i18n-aria="settings"
+                        aria-controls="sidebar"
+                        aria-expanded="true">
+
+                    {{ icon('menu') }}
+
+                </button>
+
+                <div class="header-brand">
+
+                    <span><span data-i18n="brand_name">{{ t["brand_name"] }}</span></span>
+
+                    <small class="header-status">
+                        <span class="status-dot"></span><span data-i18n="online">{{ t["online"] }}</span></small>
+
+                </div>
+
+            </div>
+
+
+            <div class="chat-header-right">
+
+                <button type="button"
+                        id="temporaryToggle"
+                        class="header-tool"
+                        aria-pressed="false"
+                        title="{{ t['temporary'] }}" data-i18n-title="temporary">
+
+                    {{ icon('clock') }}
+
+                    <span class="desktop-label"><span data-i18n="temporary">{{ t["temporary"] }}</span></span>
+
+                </button>
+
+                <div class="header-select chat-language">
+
+                    {{ icon('globe') }}
+
+                    <select data-language-select
+                            aria-label="{{ t['language'] }}" data-i18n-aria="language">
+
+                        {% for code, label in languages.items() %}
+
+                        <option value="{{ code }}"
+                            {% if lang == code %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        class="icon-button"
+                        id="openPalette"
+                        title="Commands — Ctrl+K"
+                        aria-label="Open commands">
+
+                    {{ icon('sparkles') }}
+
+                </button>
+
+                <div class="header-menu-container">
+
+                    <button type="button"
+                            class="icon-button"
+                            data-menu-toggle="workspaceMenu"
+                            aria-label="{{ t['settings'] }}" data-i18n-aria="settings"
+                            aria-expanded="false">
+
+                        {{ icon('more') }}
+
+                    </button>
+
+                    <div class="dropdown-menu"
+                         id="workspaceMenu"
+                         hidden>
+
+                        <button type="button"
+                                id="exportText">
+
+                            {{ icon('download') }}
+                            <span><span data-chat-local="local_markdown">{{ chat_local.get(lang, chat_local.en)["local_markdown"] }}</span></span>
+
+                        </button>
+
+                        <button type="button"
+                                id="exportPDF">
+
+                            {{ icon('download') }}
+                            <span><span data-i18n="export_pdf">{{ t["export_pdf"] }}</span></span>
+
+                        </button>
+
+                        <button type="button"
+                                data-open-settings="appearance">
+
+                            {{ icon('sun') }}
+                            <span><span data-i18n="appearance">{{ t["appearance"] }}</span></span>
+
+                        </button>
+
+                        <button type="button"
+                                data-open-settings="profile">
+
+                            {{ icon('settings') }}
+                            <span data-i18n="settings">
+                                {{ t.settings }}
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Temporary chat notice -->
+
+        <div class="temporary-banner"
+             id="temporaryBanner"
+             hidden>
+
+            {{ icon('clock') }}
+
+            <span><span data-i18n="temporary_notice">{{ t["temporary_notice"] }}</span></span>
+
+        </div>
+
+
+        <!-- Conversation area -->
+
+        <div class="chat-scroll"
+             id="chatScroll">
+
+            <div class="chat-content">
+
+
+                <!-- Welcome screen -->
+
+                <section id="welcome"
+                         class="chat-welcome"
+                         {% if messages %}hidden{% endif %}>
+
+                    <div class="chat-welcome-emblem">
+
+                        <div class="emblem-ring ring-one"></div>
+                        <div class="emblem-ring ring-two"></div>
+
+                        <img src="{{ url_for('static', filename='logo.svg') }}"
+                             alt="ZAKI AI"
+                             class="floating-logo">
+
+                    </div>
+
+                    <div class="welcome-date"
+                         id="welcomeDate">
+                    </div>
+
+                    <h1 id="welcomeGreeting">
+
+                        {% if name %}
+
+                            {{ t.hello }}, {{ name }}.
+
+                        {% else %}
+
+                            {{ t.welcome }}
+
+                        {% endif %}
+
+                    </h1>
+
+                    <p id="welcomeSubtitle"><span data-i18n="how_can_i_help">{{ t["how_can_i_help"] }}</span></p>
+
+                </section>
+
+
+                <!-- Saved messages -->
+
+                <section id="messages"
+                         class="messages"
+                         aria-label="{{ t['recent_conversations'] }}" data-i18n-aria="recent_conversations">
+
+                    {% set state = namespace(last_user=none) %}
+
+                    {% for message in messages %}
+
+                        {% if message.role == 'user' %}
+
+                            {% set state.last_user = message.id %}
+
+                        {% endif %}
+
+                        <article class="message {{ message.role }}"
+                                 data-message-id="{{ message.id }}"
+                                 data-role="{{ message.role }}">
+
+                            {% if message.role == 'assistant' %}
+
+                            <div class="message-author">
+
+                                <img src="{{ url_for('static', filename='logo.svg') }}"
+                                     alt="ZAKI"
+                                     class="assistant-avatar">
+
+                                <strong><span data-i18n="brand_name">{{ t["brand_name"] }}</span></strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+                            <div class="message-bubble">
+
+                                {% if message.role == 'assistant' %}
+
+                                    {{ message.content | safe_markdown | safe }}
+
+                                {% else %}
+
+                                    {{ message.content }}
+
+                                {% endif %}
+
+                            </div>
+
+                            <script type="application/json"
+                                    class="raw-message">{{ message.content | tojson }}</script>
+
+
+                            <!-- Failed or incomplete message -->
+
+                            {% if message.response_status in
+                                ['failed', 'pending', 'stopped'] %}
+
+                            <div class="message-status">
+
+                                {% if message.response_status == 'failed' %}
+
+                                    <span data-i18n="error">{{ t["error"] }}</span>
+
+                                {% elif message.response_status == 'stopped' %}
+
+                                    <span data-i18n="response_stopped">{{ t["response_stopped"] }}</span>
+
+                                {% else %}
+
+                                    <span data-chat-local="local_incomplete">{{ chat_local.get(lang, chat_local.en)["local_incomplete"] }}</span>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% endif %}
+
+
+                            <!-- Message actions -->
+
+                            <div class="message-actions">
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-copy-message
+                                        title="{{ t['copy'] }}" data-i18n-title="copy"
+                                        aria-label="{{ t['copy'] }}" data-i18n-aria="copy">
+
+                                    {{ icon('copy') }}
+
+                                </button>
+
+                                {% if message.role == 'user' %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-edit-message="{{ message.id }}"
+                                        title="{{ t['edit'] }}" data-i18n-title="edit"
+                                        aria-label="{{ t['edit'] }}" data-i18n-aria="edit">
+
+                                    {{ icon('edit') }}
+
+                                </button>
+
+                                {% if message.response_status in
+                                    ['failed', 'pending', 'stopped'] %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-regenerate="{{ message.id }}"
+                                        title="{{ t['try_again'] }}" data-i18n-title="try_again"
+                                        aria-label="{{ t['try_again'] }}" data-i18n-aria="try_again">
+
+                                    {{ icon('refresh') }}
+
+                                </button>
+
+                                {% endif %}
+
+                                {% else %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-read-message
+                                        title="{{ t['read_aloud'] }}" data-i18n-title="read_aloud"
+                                        aria-label="{{ t['read_aloud'] }}" data-i18n-aria="read_aloud">
+
+                                    {{ icon('volume') }}
+
+                                </button>
+
+                                {% if state.last_user %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-regenerate="{{ state.last_user }}"
+                                        title="{{ t['regenerate'] }}" data-i18n-title="regenerate"
+                                        aria-label="{{ t['regenerate'] }}" data-i18n-aria="regenerate">
+
+                                    {{ icon('refresh') }}
+
+                                </button>
+
+                                {% endif %}
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </section>
+
+
+                <!-- Smart follow-up suggestions -->
+
+                <div class="follow-up-suggestions"
+                     id="followUpSuggestions"
+                     hidden>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- MESSAGE COMPOSER                  -->
+        <!-- ================================= -->
+
+        <section class="composer-area"
+                 id="composerArea">
+
+            <form id="composer"
+                  class="composer"
+                  method="POST"
+                  action="{{ url_for('answer') }}"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="chat_id"
+                       id="chatId"
+                       value="{{ cid or '' }}">
+
+                <input type="hidden"
+                       name="mode"
+                       id="mode"
+                       value="{{ selected_mode }}">
+
+                <input type="hidden"
+                       name="temporary"
+                       id="temporary"
+                       value="0">
+
+                <input type="hidden"
+                       name="web"
+                       id="web"
+                       value="0">
+
+                <input type="hidden"
+                       name="generate_image"
+                       id="generateImage"
+                       value="0">
+
+                <input type="hidden"
+                       name="action"
+                       id="messageAction"
+                       value="send">
+
+                <input type="hidden"
+                       name="message_id"
+                       id="messageId"
+                       value="">
+
+
+                <!-- Editing indicator -->
+
+                <div id="editingBanner"
+                     class="editing-banner"
+                     hidden>
+
+                    {{ icon('edit') }}
+
+                    <span><span data-i18n="edit_message">{{ t["edit_message"] }}</span></span>
+
+                    <button type="button"
+                            id="cancelEdit"
+                            class="icon-button"
+                            aria-label="{{ t['cancel'] }}" data-i18n-aria="cancel">
+
+                        {{ icon('close') }}
+
+                    </button>
+
+                </div>
+
+
+                <!-- Attachment previews -->
+
+                <div id="attachmentNames"
+                     class="attachment-previews"
+                     hidden>
+
+                </div>
+
+
+                <!-- Active tools -->
+
+                <div id="activeTools"
+                     class="active-tools"
+                     hidden>
+
+                </div>
+
+
+                <!-- Text input -->
+
+                <textarea id="message"
+                          name="message"
+                          rows="2"
+                          maxlength="12000"
+                          placeholder="{{ t.placeholder }}"
+                          data-i18n-placeholder="placeholder"
+                          aria-label="{{ t['placeholder'] }}" data-i18n-aria="placeholder"
+                          autocomplete="off"></textarea>
+
+
+                <!-- Composer controls -->
+
+                <div class="composer-toolbar">
+
+                    <div class="composer-left">
+
+                        <!-- Attachment menu -->
+
+                        <div class="composer-menu-container">
+
+                            <button type="button"
+                                    class="icon-button attachment-button"
+                                    data-menu-toggle="attachmentMenu"
+                                    title="{{ t['attach_file'] }}" data-i18n-title="attach_file"
+                                    aria-label="{{ t['attach_file'] }}" data-i18n-aria="attach_file"
+                                    aria-expanded="false">
+
+                                {{ icon('plus') }}
+
+                            </button>
+
+                            <div class="dropdown-menu composer-dropdown"
+                                 id="attachmentMenu"
+                                 hidden>
+
+                                <button type="button"
+                                        data-upload-type="all">
+
+                                    {{ icon('attachment') }}
+
+                                    <span><span data-i18n="attach_file">{{ t["attach_file"] }}</span></span>
+
+                                </button>
+
+                                <button type="button"
+                                        data-upload-type="image">
+
+                                    {{ icon('image') }}
+
+                                    <span><span data-i18n="upload_image">{{ t["upload_image"] }}</span></span>
+
+                                </button>
+
+                                <button type="button"
+                                        data-upload-type="pdf">
+
+                                    {{ icon('book') }}
+
+                                    <span><span data-i18n="upload_pdf">{{ t["upload_pdf"] }}</span></span>
+
+                                </button>
+
+                                <div class="menu-divider"></div>
+
+                                <small class="menu-note"><span data-chat-local="local_file_limit">{{ chat_local.get(lang, chat_local.en)["local_file_limit"] }}</span></small>
+
+                            </div>
+
+                            <input type="file"
+                                   name="attachments"
+                                   id="attachments"
+                                   accept=".pdf,.png,.jpg,.jpeg"
+                                   multiple
+                                   hidden>
+
+                        </div>
+
+
+                        <!-- Mode selector -->
+
+                        <div class="composer-menu-container">
+
+                            <button type="button"
+                                    class="composer-mode-button"
+                                    data-menu-toggle="modeMenu"
+                                    aria-expanded="false">
+
+                                {{ icon('sparkles') }}
+
+                                <span id="selectedModeLabel"><span data-i18n="general">{{ t["general"] }}</span></span>
+
+                                {{ icon('chevron-down') }}
+
+                            </button>
+
+                            <div class="dropdown-menu mode-menu composer-dropdown"
+                                 id="modeMenu"
+                                 hidden>
+
+                                <div class="menu-heading"><span data-i18n="ai_spaces">{{ t["ai_spaces"] }}</span></div>
+
+                                {{ mode_button(
+                                    'general', 'sparkles',
+                                    'General',
+                                    'Ask anything'
+                                ) }}
+
+                                {{ mode_button(
+                                    'study', 'book',
+                                    'Study Studio',
+                                    'Learn and practice'
+                                ) }}
+
+                                {{ mode_button(
+                                    'coding', 'code',
+                                    'Coding',
+                                    'Build and understand code'
+                                ) }}
+
+                                {{ mode_button(
+                                    'writing', 'edit',
+                                    'Writing',
+                                    'Write, revise and improve'
+                                ) }}
+
+                                {{ mode_button(
+                                    'creative', 'image',
+                                    'Creative Studio',
+                                    'Explore creative ideas'
+                                ) }}
+
+                                {{ mode_button(
+                                    'research', 'globe',
+                                    'Deep Research',
+                                    'Explore information and sources'
+                                ) }}
+
+                                {{ mode_button(
+                                    'language', 'volume',
+                                    'Language Coach',
+                                    'Learn a new language'
+                                ) }}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- AI tools menu -->
+
+                        <div class="composer-menu-container">
+
+                            <button type="button"
+                                    class="composer-tools-button"
+                                    data-menu-toggle="toolsMenu"
+                                    aria-expanded="false">
+
+                                {{ icon('settings') }}
+
+                                <span><span data-i18n="tools">{{ t["tools"] }}</span></span>
+
+                            </button>
+
+                            <div class="dropdown-menu composer-dropdown"
+                                 id="toolsMenu"
+                                 hidden>
+
+                                <button type="button"
+                                        data-tool="web"
+                                        aria-pressed="false">
+
+                                    {{ icon('globe') }}
+
+                                    <span><span data-i18n="web_search">{{ t["web_search"] }}</span></span>
+
+                                </button>
+
+                                <button type="button"
+                                        data-tool="image"
+                                        aria-pressed="false">
+
+                                    {{ icon('image') }}
+
+                                    <span><span data-i18n="generate_image">{{ t["generate_image"] }}</span></span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="composer-right">
+                        <span id="typingPet" class="typing-pet" aria-hidden="true" hidden>
+                            <svg viewBox="0 0 52 38" width="46" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 20 9 5 20 13 Q26 11 32 13 L43 5 44 22 Q44 31 26 31 Q8 31 8 20Z" fill="var(--surface, transparent)"/>
+                                <path d="M18 20h2 M32 20h2 M24 24l2 2 2-2 M3 34h46"/>
+                                <path class="pet-paw-left" d="M15 28q-6 4 1 5h7"/>
+                                <path class="pet-paw-right" d="M37 28q6 4-1 5h-7"/>
+                            </svg>
+                        </span>
+
+                        <button type="button"
+                                id="mic"
+                                class="icon-button voice-button"
+                                aria-label="Voice input"
+                                title="Voice input">
+
+                            {{ icon('mic') }}
+
+                        </button>
+
+                        <button type="submit"
+                                id="send"
+                                class="send-button"
+                                aria-label="{{ t['send'] }}" data-i18n-aria="send"
+                                title="{{ t['send'] }}" data-i18n-title="send">
+
+                            {{ icon('arrow-up') }}
+
+                        </button>
+
+                        <button type="button"
+                                id="stop"
+                                class="stop-button"
+                                aria-label="{{ t['stop'] }}" data-i18n-aria="stop"
+                                title="{{ t['stop'] }}" data-i18n-title="stop"
+                                hidden>
+
+                            {{ icon('stop') }}
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            <!-- Suggested prompts -->
+
+            <div id="starters"
+                 class="prompt-starters"
+                 {% if messages %}hidden{% endif %}>
+
+                <button type="button"
+                        data-prompt="Help me understand a difficult topic.">
+
+                    {{ icon('book') }}
+
+                    <span><span data-i18n="explain_topic">{{ t["explain_topic"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-prompt="Help me brainstorm creative ideas.">
+
+                    {{ icon('sparkles') }}
+
+                    <span><span data-i18n="brainstorm_ideas">{{ t["brainstorm_ideas"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-prompt="Help me write and improve a piece of text.">
+
+                    {{ icon('edit') }}
+
+                    <span><span data-i18n="write_something">{{ t["write_something"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-prompt="Help me solve a programming problem.">
+
+                    {{ icon('code') }}
+
+                    <span><span data-i18n="help_with_code">{{ t["help_with_code"] }}</span></span>
+
+                </button>
+
+            </div>
+
+
+            <!-- Disclaimer -->
+
+            <div class="composer-disclaimer"><span data-i18n="disclaimer">{{ t["disclaimer"] }}</span><a href="{{ url_for('privacy') }}"
+                   target="_blank"
+                   rel="noopener noreferrer"><span data-i18n="privacy">{{ t["privacy"] }}</span></a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ========================================= -->
+<!-- COMMAND PALETTE                           -->
+<!-- ========================================= -->
+
+<dialog id="palette"
+        class="command-dialog">
+
+    <div class="dialog-header">
+
+        <div>
+
+            <h2><span data-chat-local="local_commands">{{ chat_local.get(lang, chat_local.en)["local_commands"] }}</span></h2>
+
+            <p>Find a tool or switch your AI space.</p>
+
+        </div>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="palette"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <div class="command-search">
+
+        {{ icon('search') }}
+
+        <input type="search"
+               id="commandSearch"
+               placeholder="{{ t['search'] }}" data-i18n-placeholder="search"
+               autocomplete="off">
+
+    </div>
+
+    <div class="command-list"
+         id="paletteModes">
+
+        {{ mode_button(
+            'general', 'sparkles',
+            'General',
+            'Everyday assistance'
+        ) }}
+
+        {{ mode_button(
+            'study', 'book',
+            'Study Studio',
+            'Study and learn'
+        ) }}
+
+        {{ mode_button(
+            'coding', 'code',
+            'Coding',
+            'Programming assistance'
+        ) }}
+
+        {{ mode_button(
+            'writing', 'edit',
+            'Writing',
+            'Improve your writing'
+        ) }}
+
+        {{ mode_button(
+            'creative', 'image',
+            'Creative Studio',
+            'Creative exploration'
+        ) }}
+
+        {{ mode_button(
+            'research', 'globe',
+            'Deep Research',
+            'Research with sources'
+        ) }}
+
+        {{ mode_button(
+            'language', 'volume',
+            'Language Coach',
+            'Practice languages'
+        ) }}
+
+    </div>
+
+    <div class="command-footer">
+
+        <span><kbd>Esc</kbd><span data-i18n="close">{{ t["close"] }}</span></span>
+
+        <span><kbd>Ctrl</kbd> + <kbd>K</kbd><span data-chat-local="local_open">{{ chat_local.get(lang, chat_local.en)["local_open"] }}</span></span>
+
+    </div>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- MY ACCOUNT SETTINGS                       -->
+<!-- ========================================= -->
+
+<dialog id="settingsDialog"
+        class="settings-dialog">
+
+    <div class="settings-layout">
+
+        <aside class="settings-navigation">
+
+            <div class="settings-navigation-title">
+
+                <h2 data-i18n="settings">
+                    {{ t.settings }}
+                </h2>
+
+            </div>
+
+            <button type="button"
+                    data-settings-tab="profile"
+                    class="settings-tab active">
+
+                {{ icon('user') }}
+                <span><span data-i18n="my_profile">{{ t["my_profile"] }}</span></span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="appearance"
+                    class="settings-tab">
+
+                {{ icon('sun') }}
+
+                <span data-i18n="appearance">
+                    {{ t.appearance }}
+                </span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="language"
+                    class="settings-tab">
+
+                {{ icon('globe') }}
+
+                <span data-i18n="language">
+                    {{ t.language }}
+                </span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="personalization"
+                    class="settings-tab">
+
+                {{ icon('sparkles') }}
+                <span><span data-i18n="personalization">{{ t["personalization"] }}</span></span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="security"
+                    class="settings-tab">
+
+                {{ icon('shield') }}
+                <span><span data-i18n="security">{{ t["security"] }}</span></span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="data"
+                    class="settings-tab">
+
+                {{ icon('settings') }}
+                <span><span data-i18n="data_controls">{{ t["data_controls"] }}</span></span>
+
+            </button>
+
+        </aside>
+
+
+        <div class="settings-main">
+
+            <button type="button"
+                    id="closeSettings"
+                    class="icon-button settings-close"
+                    data-close-dialog="settingsDialog"
+                    aria-label="Close settings">
+
+                {{ icon('close') }}
+
+            </button>
+
+
+            <!-- Profile settings -->
+
+            <section data-settings-panel="profile"
+                     class="settings-panel">
+
+                <h2><span data-i18n="my_profile">{{ t["my_profile"] }}</span></h2>
+
+                <p>Manage how ZAKI knows you.</p>
+
+                <div class="profile-summary">
+
+                    <div class="profile-avatar">
+
+                        {{ name[:1] | upper if name else 'U' }}
+
+                    </div>
+
+                    <div>
+
+                        <strong>{{ name or t.my_account }}</strong>
+
+                        <small><span data-i18n="my_account">{{ t["my_account"] }}</span></small>
+
+                    </div>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('profile') }}"
+                      class="settings-form">
+
+                    <input type="hidden"
+                           name="csrf"
+                           value="{{ csrf }}">
+
+                    <input type="hidden"
+                           name="preferences"
+                           value="{{ preferences }}">
+
+                    {% if memory_enabled %}
+
+                    <input type="hidden"
+                           name="memory"
+                           value="on">
+
+                    {% endif %}
+
+                    <div class="form-field">
+
+                        <label for="displayName"><span data-i18n="display_name">{{ t["display_name"] }}</span></label>
+
+                        <input type="text"
+                               id="displayName"
+                               name="name"
+                               value="{{ name }}"
+                               maxlength="80"
+                               required>
+
+                        <small>
+                            This is how ZAKI will address you.
+                        </small>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button"
+                            data-i18n="save">
+
+                        {{ t.save }}
+
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- Appearance settings -->
+
+            <section data-settings-panel="appearance"
+                     class="settings-panel"
+                     hidden>
+
+                <h2 data-i18n="appearance">
+                    {{ t.appearance }}
+                </h2>
+
+                <p>Choose how your workspace looks.</p>
+
+                <div class="appearance-options">
+
+                    <button type="button"
+                            class="appearance-card"
+                            data-set-theme="light">
+
+                        <div class="theme-preview light-preview">
+
+                            <div class="preview-sidebar"></div>
+
+                            <div class="preview-main">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        {{ icon('sun') }}
+
+                        <span><span data-i18n="light">{{ t["light"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            class="appearance-card"
+                            data-set-theme="dark">
+
+                        <div class="theme-preview dark-preview">
+
+                            <div class="preview-sidebar"></div>
+
+                            <div class="preview-main">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        {{ icon('moon') }}
+
+                        <span><span data-i18n="dark">{{ t["dark"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            class="appearance-card"
+                            data-set-theme="auto">
+
+                        <div class="theme-preview system-preview">
+
+                            <div class="preview-sidebar"></div>
+
+                            <div class="preview-main">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        {{ icon('monitor') }}
+
+                        <span><span data-i18n="auto">{{ t["auto"] }}</span></span>
+
+                    </button>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="appearance">{{ t["appearance"] }}</span></strong>
+
+                        <small>
+                            Saved to your account.
+                        </small>
+
+                    </div>
+
+                    <select data-theme-select
+                            aria-label="{{ t['appearance'] }}" data-i18n-aria="appearance">
+
+                        <option value="auto"
+                            {% if theme == 'auto' %}selected{% endif %}>{{ t["auto"] }}</option>
+
+                        <option value="light"
+                            {% if theme == 'light' %}selected{% endif %}>{{ t["light"] }}</option>
+
+                        <option value="dark"
+                            {% if theme == 'dark' %}selected{% endif %}>{{ t["dark"] }}</option>
+
+                    </select>
+
+                </div>
+
+            <div class="settings-row">
+                    <strong data-i18n="animated_pets">{{ t.animated_pets }}</strong>
+                    <label class="switch">
+                        <input type="checkbox" id="typingPetToggle" aria-label="{{ t.animated_pets }}" data-i18n-aria="animated_pets">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </section>
+
+
+            <!-- Language settings -->
+
+            <section data-settings-panel="language"
+                     class="settings-panel"
+                     hidden>
+
+                <h2 data-i18n="language">
+                    {{ t.language }}
+                </h2>
+
+                <p>Make ZAKI feel more familiar.</p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="website_language">{{ t["website_language"] }}</span></strong>
+
+                        <small>
+                            Choose your preferred interface language.
+                        </small>
+
+                    </div>
+
+                    <select data-language-select
+                            aria-label="{{ t['website_language'] }}" data-i18n-aria="website_language">
+
+                        {% for code, label in languages.items() %}
+
+                        <option value="{{ code }}"
+                            {% if lang == code %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="response_language">{{ t["response_language"] }}</span></strong>
+
+                        <small>
+                            ZAKI follows your message language
+                            or your requested language.
+                        </small>
+
+                    </div>
+
+                    <span id="responseLanguageFallback" class="setting-value" data-i18n="automatic">{{ t.automatic }}</span>
+                    <select id="responseLanguageSelect" name="response_language" form="composer" aria-label="{{ t.response_language }}" data-i18n-aria="response_language" hidden disabled>
+                        <option value="auto" data-i18n="automatic">{{ t.automatic }}</option>
+                        {% for code, label in languages.items() %}<option value="{{ code }}" lang="{{ code }}">{{ label }}</option>{% endfor %}
+                    </select>
+
+                </div>
+
+                <div class="settings-information">
+
+                    {{ icon('info') }}
+
+                    <p>
+                        Changing the website language does
+                        not translate or delete existing
+                        conversations.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- Personalization settings -->
+
+            <section data-settings-panel="personalization"
+                     class="settings-panel"
+                     hidden>
+
+                <h2><span data-i18n="personalization">{{ t["personalization"] }}</span></h2>
+
+                <p>Tell ZAKI how you prefer to work.</p>
+
+                <form method="POST"
+                      action="{{ url_for('profile') }}"
+                      class="settings-form">
+
+                    <input type="hidden"
+                           name="csrf"
+                           value="{{ csrf }}">
+
+                    <input type="hidden"
+                           name="name"
+                           value="{{ name }}">
+
+                    <div class="settings-row">
+
+                        <div>
+
+                            <strong><span data-i18n="memory_enabled">{{ t["memory_enabled"] }}</span></strong>
+
+                            <small>
+                                Allow ZAKI to use your saved preferences.
+                            </small>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input type="checkbox"
+                                   name="memory"
+                                   aria-label="{{ t['memory_enabled'] }}" data-i18n-aria="memory_enabled"
+                                   {% if memory_enabled %}checked{% endif %}>
+
+                            <span class="switch-slider"></span>
+
+                        </label>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="personalPreferences">
+
+                            What should ZAKI know about you?
+
+                        </label>
+
+                        <textarea id="personalPreferences"
+                                  name="preferences"
+                                  rows="6"
+                                  maxlength="1000"
+                                  placeholder="For example: Explain things simply, use examples, and keep answers organized.">{{ preferences }}</textarea>
+
+                        <small>
+                            Avoid entering passwords or sensitive information.
+                        </small>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button"><span data-i18n="save">{{ t["save"] }}</span></button>
+
+                </form>
+
+            </section>
+
+
+            <!-- Security settings -->
+
+            <section data-settings-panel="security"
+                     class="settings-panel"
+                     hidden>
+
+                <h2><span data-i18n="security">{{ t["security"] }}</span></h2>
+
+                <p>Manage your account protection.</p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="verify_email">{{ t["verify_email"] }}</span></strong>
+
+                        <small>
+                            A verification code is required at login.
+                        </small>
+
+                    </div>
+
+                    <span class="security-status">
+
+                        {{ icon('check') }}
+
+                        Enabled
+
+                    </span>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="password">{{ t["password"] }}</span></strong>
+
+                        <small>
+                            Change your password using email verification.
+                        </small>
+
+                    </div>
+
+                    <a href="{{ url_for('login', mode='reset') }}"
+                       class="secondary-button small-button"><span data-i18n="reset_password">{{ t["reset_password"] }}</span></a>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="backup_email">{{ t["backup_email"] }}</span></strong>
+
+                        <small>
+                            Recover your registered email securely.
+                        </small>
+
+                    </div>
+
+                    {% if backup_email_verified %}
+
+                    <span class="security-status"><span data-chat-local="local_verified">{{ chat_local.get(lang, chat_local.en)["local_verified"] }}</span></span>
+
+                    {% else %}
+
+                    <span class="setting-value"><span data-chat-local="local_not_configured">{{ chat_local.get(lang, chat_local.en)["local_not_configured"] }}</span></span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="settings-information">
+
+                    {{ icon('info') }}
+
+                    <p><span data-i18n="recovery_unavailable">{{ t["recovery_unavailable"] }}</span></p>
+
+                </div>
+
+            </section>
+
+
+            <!-- Data controls -->
+
+            <section data-settings-panel="data"
+                     class="settings-panel"
+                     hidden>
+
+                <h2><span data-i18n="data_controls">{{ t["data_controls"] }}</span></h2>
+
+                <p>Manage your conversations and account data.</p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="export">{{ t["export"] }}</span></strong>
+
+                        <small>
+                            Download your saved conversations as JSON.
+                        </small>
+
+                    </div>
+
+                    <a href="{{ url_for('export') }}"
+                       class="secondary-button small-button">
+
+                        {{ icon('download') }}
+
+                        Export
+
+                    </a>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="temporary">{{ t["temporary"] }}</span></strong>
+
+                        <small>
+                            Start a chat without saving it to history.
+                        </small>
+
+                    </div>
+
+                    <button type="button"
+                            class="secondary-button small-button"
+                            id="startTemporaryChat"><span data-i18n="get_started">{{ t["get_started"] }}</span></button>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="privacy_policy">{{ t["privacy_policy"] }}</span></strong>
+
+                        <small>
+                            Learn how ZAKI handles your data.
+                        </small>
+
+                    </div>
+
+                    <a href="{{ url_for('privacy') }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="secondary-button small-button"><span data-chat-local="local_view">{{ chat_local.get(lang, chat_local.en)["local_view"] }}</span></a>
+
+                </div>
+
+                <div class="danger-zone">
+
+                    <h3><span data-i18n="delete_account">{{ t["delete_account"] }}</span></h3>
+
+                    <p><span data-chat-local="local_delete_account_info">{{ chat_local.get(lang, chat_local.en)["local_delete_account_info"] }}</span></p>
+
+                    <button type="button"
+                            class="danger-button"
+                            id="openDeleteAccount"><span data-i18n="delete_account">{{ t["delete_account"] }}</span></button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- RENAME CONVERSATION                       -->
+<!-- ========================================= -->
+
+<dialog id="renameDialog"
+        class="small-dialog">
+
+    <div class="dialog-header">
+
+        <h2><span data-i18n="rename">{{ t["rename"] }}</span></h2>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="renameDialog"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('manage') }}"
+          class="settings-form">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <input type="hidden" name="action" value="rename">
+
+        <input type="hidden"
+               name="chat_id"
+               id="renameChatId">
+
+        <div class="form-field">
+
+            <label for="renameTitle"><span data-chat-local="local_title">{{ chat_local.get(lang, chat_local.en)["local_title"] }}</span></label>
+
+            <input type="text"
+                   id="renameTitle"
+                   name="title"
+                   maxlength="80"
+                   required>
+
+        </div>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    data-close-dialog="renameDialog"><span data-i18n="cancel">{{ t["cancel"] }}</span></button>
+
+            <button type="submit"
+                    class="primary-button"><span data-i18n="save">{{ t["save"] }}</span></button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- DELETE CONVERSATION                       -->
+<!-- ========================================= -->
+
+<dialog id="deleteChatDialog"
+        class="small-dialog">
+
+    <div class="dialog-header">
+
+        <h2><span data-i18n="delete_confirmation">{{ t["delete_confirmation"] }}</span></h2>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="deleteChatDialog"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <p><span data-chat-local="local_delete_chat">{{ chat_local.get(lang, chat_local.en)["local_delete_chat"] }}</span></p>
+
+    <form method="POST"
+          action="{{ url_for('manage') }}">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <input type="hidden" name="action" value="delete">
+
+        <input type="hidden"
+               name="chat_id"
+               id="deleteChatId">
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    data-close-dialog="deleteChatDialog"><span data-i18n="cancel">{{ t["cancel"] }}</span></button>
+
+            <button type="submit"
+                    class="danger-button"><span data-i18n="delete">{{ t["delete"] }}</span></button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- DELETE ACCOUNT                            -->
+<!-- ========================================= -->
+
+<dialog id="deleteAccountDialog"
+        class="small-dialog">
+
+    <div class="dialog-header">
+
+        <h2><span data-i18n="account_delete_confirmation">{{ t["account_delete_confirmation"] }}</span></h2>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="deleteAccountDialog"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <p><span data-chat-local="local_delete_account">{{ chat_local.get(lang, chat_local.en)["local_delete_account"] }}</span></p>
+
+    <form method="POST"
+          action="{{ url_for('delete_account') }}"
+          class="settings-form"
+          data-single-submit>
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <div class="form-field">
+
+            <label for="deletePassword"><span data-i18n="password">{{ t["password"] }}</span></label>
+
+            <input type="password"
+                   name="password"
+                   id="deletePassword"
+                   autocomplete="current-password"
+                   maxlength="128"
+                   required>
+
+        </div>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    data-close-dialog="deleteAccountDialog"><span data-i18n="cancel">{{ t["cancel"] }}</span></button>
+
+            <button type="submit"
+                    class="danger-button"><span data-i18n="delete_account">{{ t["delete_account"] }}</span></button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- Configuration for chat.js -->
+
+<script type="application/json"
+        id="chatConfiguration">
+
+    {{
+        {
+            "chatId": cid,
+            "name": name,
+            "mode": selected_mode,
+            "answerUrl": url_for('answer'),
+            "formatUrl": url_for('format_message'),
+            "chatUrl": url_for('chat'),
+            "manageUrl": url_for('manage'),
+            "logoUrl": url_for('static', filename='logo.svg'),
+            "csrf": csrf
+        } | tojson
+    }}
+
+</script>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+
+<script src="{{ url_for('static', filename='chat.js') }}?v=14" defer></script>
+<script>
+(() => {
+    const local = {{ chat_local | tojson }};
+    const pet = document.getElementById('typingPet');
+    const toggle = document.getElementById('typingPetToggle');
+    const input = document.getElementById('message');
+    let timer;
+    function updateLocal() {
+        const lang = window.ZAKI?.language || document.documentElement.lang || 'en';
+        const labels = local[lang] || local.en;
+        document.querySelectorAll('[data-chat-local]').forEach(el => {
+            const value = labels[el.dataset.chatLocal];
+            if (value) el.textContent = value;
+        });
+    }
+    document.addEventListener('zaki:settings', updateLocal);
+    updateLocal();
+    if (!pet || !toggle || !input) return;
+    function setPet(enabled) {
+        toggle.checked = enabled;
+        pet.hidden = !enabled;
+        if (!enabled) pet.classList.remove('is-typing');
+    }
+    let enabled = false;
+    try { enabled = localStorage.getItem('zaki.typingPet') === '1'; } catch (_) {}
+    setPet(enabled);
+    toggle.addEventListener('change', () => {
+        setPet(toggle.checked);
+        try { localStorage.setItem('zaki.typingPet', toggle.checked ? '1' : '0'); } catch (_) {}
+    });
+    input.addEventListener('input', () => {
+        if (!toggle.checked) return;
+        pet.classList.add('is-typing');
+        clearTimeout(timer);
+        timer = setTimeout(() => pet.classList.remove('is-typing'), 350);
+    });
+})();
+</script>
+
+{% endblock %}
