@@ -2239,3 +2239,732 @@
 /* ==================================================
    END OF ZAKI AI WORKSPACE
    ================================================== */
+
+/* ==================================================
+   ZAKI AI — FUNCTIONALITY CORRECTIONS V11
+   Preserves the existing visual design.
+   ================================================== */
+
+(() => {
+    "use strict";
+
+    function initialize() {
+
+        const $ = (selector, root = document) =>
+            root.querySelector(selector);
+
+        const $$ = (selector, root = document) =>
+            Array.from(root.querySelectorAll(selector));
+
+        const workspace = $("#workspace");
+        const composer = $("#composer");
+
+        if (!workspace || !composer) return;
+
+        const csrf = window.ZAKI?.csrf ||
+            $('meta[name="csrf-token"]')?.content ||
+            composer.elements.csrf?.value;
+
+        const mode = $("#mode");
+        const message = $("#message");
+
+        function notify(text) {
+            if (typeof window.showToast === "function") {
+                window.showToast(text);
+            } else {
+                alert(text);
+            }
+        }
+
+        function busy() {
+            return composer.classList.contains("generating");
+        }
+
+        function closeMenus() {
+            $$(".dropdown-menu").forEach(menu => {
+                menu.hidden = true;
+            });
+
+            $$("[data-menu-toggle]").forEach(button => {
+                button.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            });
+        }
+
+        /* ==========================================
+           1. REFRESH OPENS A NEW CHAT
+           ========================================== */
+
+        const navigation =
+            performance.getEntriesByType("navigation")[0];
+
+        if (
+            navigation?.type === "reload" &&
+            new URLSearchParams(location.search).has("id")
+        ) {
+            location.replace("/chat");
+            return;
+        }
+
+        /* ==========================================
+           2. AI SPACES
+           ========================================== */
+
+        const modeNames = {
+            general: "General",
+            study: "Study Studio",
+            coding: "Coding",
+            writing: "Writing",
+            creative: "Creative Studio",
+            research: "Deep Research",
+            language: "Language Coach"
+        };
+
+        function selectMode(value) {
+
+            if (!modeNames[value] || !mode || busy()) {
+                return;
+            }
+
+            mode.value = value;
+
+            mode.dispatchEvent(
+                new Event("change", {
+                    bubbles: true
+                })
+            );
+
+            $$("[data-select-mode], [data-mode]")
+                .forEach(button => {
+
+                    const selected =
+                        button.dataset.selectMode ||
+                        button.dataset.mode;
+
+                    const active = selected === value;
+
+                    button.classList.toggle(
+                        "active",
+                        active
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(active)
+                    );
+                });
+
+            const label = $("#selectedModeLabel");
+
+            if (label) {
+                label.textContent = modeNames[value];
+            }
+
+            closeMenus();
+
+            if (matchMedia("(max-width: 768px)").matches) {
+                workspace.classList.remove("sidebar-open");
+
+                const overlay = $("#sidebarOverlay");
+
+                if (overlay) overlay.hidden = true;
+            }
+
+            message?.focus();
+        }
+
+        /* ==========================================
+           3. SETTINGS PANELS
+           ========================================== */
+
+        function selectSettingsPanel(value) {
+
+            const dialog = $("#settingsDialog");
+
+            if (!dialog) return;
+
+            const panels = $$(
+                "[data-settings-panel]",
+                dialog
+            );
+
+            if (!panels.some(panel =>
+                panel.dataset.settingsPanel === value
+            )) {
+                value = "profile";
+            }
+
+            panels.forEach(panel => {
+                panel.hidden =
+                    panel.dataset.settingsPanel !== value;
+            });
+
+            $$("[data-settings-tab]", dialog)
+                .forEach(tab => {
+
+                    const active =
+                        tab.dataset.settingsTab === value;
+
+                    tab.classList.toggle("active", active);
+
+                    tab.setAttribute(
+                        "aria-selected",
+                        String(active)
+                    );
+                });
+
+            closeMenus();
+
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        }
+
+        /* ==========================================
+           4. THEME SELECTION
+           ========================================== */
+
+        function updateThemeCards() {
+
+            const current =
+                window.ZAKI?.theme ||
+                document.documentElement.dataset.theme;
+
+            $$("[data-set-theme]").forEach(button => {
+
+                const active =
+                    button.dataset.setTheme === current;
+
+                button.classList.toggle("active", active);
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+            });
+        }
+
+        async function setTheme(value) {
+
+            if (!["light", "dark", "auto"].includes(value)) {
+                return;
+            }
+
+            try {
+
+                if (
+                    typeof window.updateZAKISettings
+                    !== "function"
+                ) {
+                    throw new Error(
+                        "Settings service is unavailable."
+                    );
+                }
+
+                await window.updateZAKISettings({
+                    theme: value
+                });
+
+                updateThemeCards();
+
+            } catch (error) {
+                notify(error.message);
+            }
+        }
+
+        /* ==========================================
+           5. SAVED CONVERSATION DIALOGS
+           ========================================== */
+
+        function renameChat(button) {
+
+            const dialog = $("#renameDialog");
+            const id = $("#renameChatId");
+            const title = $("#renameTitle");
+
+            if (!dialog || !id || !title) return;
+
+            id.value = button.dataset.renameChat ||
+                button.closest("[data-chat-id]")
+                    ?.dataset.chatId || "";
+
+            title.value =
+                button.dataset.currentTitle ||
+                button.closest(".conversation-item")
+                    ?.querySelector(".conversation-title")
+                    ?.textContent.trim() || "";
+
+            if (!id.value) {
+                notify("Conversation could not be identified.");
+                return;
+            }
+
+            closeMenus();
+
+            if (!dialog.open) dialog.showModal();
+
+            title.focus();
+            title.select();
+        }
+
+        function deleteChat(button) {
+
+            const dialog = $("#deleteChatDialog");
+            const id = $("#deleteChatId");
+
+            if (!dialog || !id) return;
+
+            id.value = button.dataset.deleteChat ||
+                button.closest("[data-chat-id]")
+                    ?.dataset.chatId || "";
+
+            if (!id.value) {
+                notify("Conversation could not be identified.");
+                return;
+            }
+
+            closeMenus();
+
+            if (!dialog.open) dialog.showModal();
+        }
+
+        /* ==========================================
+           6. ATTACHMENT MENU
+           ========================================== */
+
+        function upload(type) {
+
+            if (busy()) return;
+
+            const input = $("#attachments");
+
+            if (!input) {
+                notify("Attachment input is unavailable.");
+                return;
+            }
+
+            const accepted = {
+                all: ".pdf,.png,.jpg,.jpeg",
+                image: ".png,.jpg,.jpeg",
+                pdf: ".pdf"
+            };
+
+            input.accept = accepted[type] || accepted.all;
+
+            closeMenus();
+
+            input.click();
+        }
+
+        /* ==========================================
+           7. TEMPORARY CHAT
+           ========================================== */
+
+        function toggleTemporary() {
+
+            if (busy()) return;
+
+            const field =
+                composer.elements.namedItem("temporary");
+
+            if (!field) return;
+
+            const desired = field.value !== "1";
+
+            // Reuse the existing temporary-chat handler.
+            // This preserves its conversation isolation.
+            const bridge = document.createElement("button");
+
+            bridge.type = "button";
+            bridge.hidden = true;
+            bridge.dataset.tool = "temporary";
+
+            document.body.append(bridge);
+
+            bridge.click();
+            bridge.remove();
+
+            const active = field.value === "1";
+
+            $("#temporaryToggle")?.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+
+            if (active === desired) {
+                $("#settingsDialog")?.close();
+            }
+        }
+
+        /* ==========================================
+           8. WEB AND IMAGE TOOLS
+           ========================================== */
+
+        function selectImageTool(button) {
+
+            // The HTML uses "image", while the API
+            // expects "generate_image".
+
+            button.dataset.tool = "generate_image";
+
+            button.click();
+        }
+
+        /* ==========================================
+           9. ACCOUNT DELETION
+           ========================================== */
+
+        function openDeleteAccount() {
+
+            const settings = $("#settingsDialog");
+            const dialog = $("#deleteAccountDialog");
+
+            if (!dialog) return;
+
+            if (settings?.open) settings.close();
+
+            if (!dialog.open) dialog.showModal();
+        }
+
+        /* ==========================================
+           10. CONNECT EXISTING BUTTONS
+           ========================================== */
+
+        document.addEventListener("click", event => {
+
+            const target = event.target;
+
+            if (!(target instanceof Element)) return;
+
+            const modeButton =
+                target.closest("[data-select-mode]");
+
+            if (modeButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                selectMode(
+                    modeButton.dataset.selectMode
+                );
+
+                return;
+            }
+
+            const settingsButton =
+                target.closest("[data-open-settings]");
+
+            if (settingsButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                selectSettingsPanel(
+                    settingsButton.dataset.openSettings ||
+                    "profile"
+                );
+
+                return;
+            }
+
+            const closeButton =
+                target.closest("[data-close-dialog]");
+
+            if (closeButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                const dialog = document.getElementById(
+                    closeButton.dataset.closeDialog
+                );
+
+                if (dialog?.open) dialog.close();
+
+                return;
+            }
+
+            const themeButton =
+                target.closest("[data-set-theme]");
+
+            if (themeButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                setTheme(themeButton.dataset.setTheme);
+
+                return;
+            }
+
+            const renameButton =
+                target.closest("[data-rename-chat]");
+
+            if (renameButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                if (!busy()) renameChat(renameButton);
+
+                return;
+            }
+
+            const deleteButton =
+                target.closest("[data-delete-chat]");
+
+            if (deleteButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                if (!busy()) deleteChat(deleteButton);
+
+                return;
+            }
+
+            const uploadButton =
+                target.closest("[data-upload-type]");
+
+            if (uploadButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                upload(uploadButton.dataset.uploadType);
+
+                return;
+            }
+
+            if (
+                target.closest("#temporaryToggle") ||
+                target.closest("#startTemporaryChat")
+            ) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                toggleTemporary();
+
+                return;
+            }
+
+            const imageButton =
+                target.closest('[data-tool="image"]');
+
+            if (imageButton) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                selectImageTool(imageButton);
+
+                return;
+            }
+
+            if (target.closest("#openDeleteAccount")) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                openDeleteAccount();
+
+                return;
+            }
+
+            /* Open saved conversations normally. */
+
+            const conversation =
+                target.closest("a.conversation-link");
+
+            if (
+                conversation &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                !event.altKey &&
+                event.button === 0
+            ) {
+
+                const destination = new URL(
+                    conversation.href,
+                    location.origin
+                );
+
+                if (
+                    destination.origin !== location.origin ||
+                    destination.pathname !== "/chat"
+                ) return;
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                if (busy()) {
+                    notify(
+                        "Stop the current response first."
+                    );
+                    return;
+                }
+
+                location.assign(destination.href);
+            }
+
+        }, true);
+
+        /* ==========================================
+           11. LOGOUT
+           ========================================== */
+
+        const accountMenu = $("#accountMenu");
+
+        if (
+            accountMenu &&
+            csrf &&
+            !accountMenu.querySelector(
+                'form[action$="/logout"]'
+            )
+        ) {
+
+            const logoutForm =
+                document.createElement("form");
+
+            logoutForm.method = "POST";
+            logoutForm.action = "/logout";
+
+            const token =
+                document.createElement("input");
+
+            token.type = "hidden";
+            token.name = "csrf";
+            token.value = csrf;
+
+            const button =
+                document.createElement("button");
+
+            button.type = "submit";
+
+            button.textContent =
+                window.ZAKI?.translations?.logout ||
+                "Log out";
+
+            button.dataset.i18n = "logout";
+
+            logoutForm.append(token, button);
+            accountMenu.append(logoutForm);
+        }
+
+        /* ==========================================
+           12. SEARCH RESULTS
+           ========================================== */
+
+        $("#search")?.addEventListener("input", event => {
+
+            const query =
+                event.target.value.trim().toLowerCase();
+
+            let matches = 0;
+
+            $$(".conversation-item").forEach(item => {
+
+                const title =
+                    item.querySelector(".conversation-title")
+                        ?.textContent ||
+                    item.dataset.title ||
+                    "";
+
+                const visible =
+                    title.toLowerCase().includes(query);
+
+                item.hidden = !visible;
+
+                if (visible) matches++;
+            });
+
+            const empty = $("#noSearchResults");
+
+            if (empty) {
+                empty.hidden = !query || matches > 0;
+            }
+        });
+
+        /* ==========================================
+           13. KEYBOARD SHORTCUT FOR SEARCH
+           ========================================== */
+
+        document.addEventListener("keydown", event => {
+
+            if (
+                (event.ctrlKey || event.metaKey) &&
+                event.key.toLowerCase() === "k"
+            ) {
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                workspace.classList.remove(
+                    "sidebar-collapsed"
+                );
+
+                if (
+                    matchMedia("(max-width: 768px)").matches
+                ) {
+                    workspace.classList.add("sidebar-open");
+
+                    const overlay = $("#sidebarOverlay");
+
+                    if (overlay) overlay.hidden = false;
+                }
+
+                $("#search")?.focus();
+            }
+
+        }, true);
+
+        /* ==========================================
+           14. INITIALIZATION
+           ========================================== */
+
+        document.addEventListener(
+            "zaki:settings",
+            updateThemeCards
+        );
+
+        updateThemeCards();
+
+        const currentMode = mode?.value || "general";
+
+        $$("[data-select-mode]").forEach(button => {
+
+            const active =
+                button.dataset.selectMode === currentMode;
+
+            button.classList.toggle("active", active);
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+        });
+
+        console.info(
+            "ZAKI AI: functionality corrections V11 loaded."
+        );
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialize,
+            { once: true }
+        );
+
+    } else {
+
+        initialize();
+    }
+
+})();
+
