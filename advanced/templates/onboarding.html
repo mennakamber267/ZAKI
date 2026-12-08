@@ -1,0 +1,645 @@
+{% extends "base.html" %}
+
+{% set onboarding_copy = {
+    "en": {
+        "title": "Make it yours",
+        "account": "Account",
+        "verification": "Verification",
+        "personalize": "Personalize",
+        "eyebrow": "Let’s get to know you",
+        "heading_first": "Every great conversation",
+        "heading_accent": "starts with hello.",
+        "preferred_name": "Your preferred name",
+        "nickname_hint": "A nickname is perfectly fine.",
+        "privacy_text": "Your name is stored securely. You can change it anytime in My Account.",
+        "greeting_empty": "Hello! It’s lovely to meet you.",
+        "greeting_named": "Hello, {name}! It’s lovely to meet you."
+    },
+    "ar": {
+        "title": "اجعل تجربتك خاصة بك",
+        "account": "الحساب",
+        "verification": "التحقق",
+        "personalize": "التخصيص",
+        "eyebrow": "دعنا نتعرف عليك",
+        "heading_first": "كل محادثة جميلة",
+        "heading_accent": "تبدأ بتحية.",
+        "preferred_name": "الاسم الذي تفضله",
+        "nickname_hint": "يمكنك استخدام اسم مستعار.",
+        "privacy_text": "يُحفظ اسمك بشكل آمن. يمكنك تغييره في أي وقت من حسابي.",
+        "greeting_empty": "مرحباً! يسعدني التعرف عليك.",
+        "greeting_named": "مرحباً {name}! يسعدني التعرف عليك."
+    },
+    "tr": {
+        "title": "Kendine özel hale getir",
+        "account": "Hesap",
+        "verification": "Doğrulama",
+        "personalize": "Kişiselleştir",
+        "eyebrow": "Seni tanıyalım",
+        "heading_first": "Her güzel sohbet",
+        "heading_accent": "bir merhabayla başlar.",
+        "preferred_name": "Tercih ettiğin isim",
+        "nickname_hint": "Takma ad da kullanabilirsin.",
+        "privacy_text": "İsmin güvenli şekilde saklanır. Hesabım bölümünden istediğin zaman değiştirebilirsin.",
+        "greeting_empty": "Merhaba! Tanıştığımıza memnun oldum.",
+        "greeting_named": "Merhaba {name}! Tanıştığımıza memnun oldum."
+    },
+    "de": {
+        "title": "Gestalte dein Erlebnis",
+        "account": "Konto",
+        "verification": "Bestätigung",
+        "personalize": "Personalisieren",
+        "eyebrow": "Lernen wir uns kennen",
+        "heading_first": "Jedes gute Gespräch",
+        "heading_accent": "beginnt mit einem Hallo.",
+        "preferred_name": "Dein bevorzugter Name",
+        "nickname_hint": "Ein Spitzname ist völlig in Ordnung.",
+        "privacy_text": "Dein Name wird sicher gespeichert. Du kannst ihn jederzeit unter Mein Konto ändern.",
+        "greeting_empty": "Hallo! Schön, dich kennenzulernen.",
+        "greeting_named": "Hallo, {name}! Schön, dich kennenzulernen."
+    },
+    "fr": {
+        "title": "Personnalisez votre expérience",
+        "account": "Compte",
+        "verification": "Vérification",
+        "personalize": "Personnaliser",
+        "eyebrow": "Faisons connaissance",
+        "heading_first": "Toute belle conversation",
+        "heading_accent": "commence par un bonjour.",
+        "preferred_name": "Votre prénom ou nom préféré",
+        "nickname_hint": "Un surnom convient parfaitement.",
+        "privacy_text": "Votre nom est enregistré de façon sécurisée. Vous pouvez le modifier à tout moment dans Mon compte.",
+        "greeting_empty": "Bonjour ! Quel plaisir de faire votre connaissance.",
+        "greeting_named": "Bonjour, {name} ! Quel plaisir de faire votre connaissance."
+    },
+    "es": {
+        "title": "Hazlo tuyo",
+        "account": "Cuenta",
+        "verification": "Verificación",
+        "personalize": "Personalizar",
+        "eyebrow": "Vamos a conocernos",
+        "heading_first": "Toda buena conversación",
+        "heading_accent": "empieza con un hola.",
+        "preferred_name": "Tu nombre preferido",
+        "nickname_hint": "Puedes usar un apodo.",
+        "privacy_text": "Tu nombre se guarda de forma segura. Puedes cambiarlo cuando quieras en Mi cuenta.",
+        "greeting_empty": "¡Hola! Qué gusto conocerte.",
+        "greeting_named": "¡Hola, {name}! Qué gusto conocerte."
+    },
+    "it": {
+        "title": "Rendi unica la tua esperienza",
+        "account": "Account",
+        "verification": "Verifica",
+        "personalize": "Personalizza",
+        "eyebrow": "Conosciamoci",
+        "heading_first": "Ogni bella conversazione",
+        "heading_accent": "inizia con un ciao.",
+        "preferred_name": "Il nome che preferisci",
+        "nickname_hint": "Va benissimo anche un soprannome.",
+        "privacy_text": "Il tuo nome è conservato in modo sicuro. Puoi cambiarlo quando vuoi in Il mio account.",
+        "greeting_empty": "Ciao! Che piacere conoscerti.",
+        "greeting_named": "Ciao, {name}! Che piacere conoscerti."
+    },
+    "pt": {
+        "title": "Deixe tudo com a sua cara",
+        "account": "Conta",
+        "verification": "Verificação",
+        "personalize": "Personalizar",
+        "eyebrow": "Vamos nos conhecer",
+        "heading_first": "Toda boa conversa",
+        "heading_accent": "começa com um olá.",
+        "preferred_name": "Seu nome preferido",
+        "nickname_hint": "Um apelido também serve.",
+        "privacy_text": "Seu nome é armazenado com segurança. Você pode alterá-lo a qualquer momento em Minha conta.",
+        "greeting_empty": "Olá! Que prazer conhecer você.",
+        "greeting_named": "Olá, {name}! Que prazer conhecer você."
+    },
+    "ru": {
+        "title": "Настройте всё под себя",
+        "account": "Аккаунт",
+        "verification": "Подтверждение",
+        "personalize": "Персонализация",
+        "eyebrow": "Давайте познакомимся",
+        "heading_first": "Каждый хороший разговор",
+        "heading_accent": "начинается с приветствия.",
+        "preferred_name": "Как к вам обращаться",
+        "nickname_hint": "Можно использовать псевдоним.",
+        "privacy_text": "Ваше имя хранится в защищённом виде. Его можно изменить в любое время в личном кабинете.",
+        "greeting_empty": "Здравствуйте! Очень приятно познакомиться.",
+        "greeting_named": "Здравствуйте, {name}! Очень приятно познакомиться."
+    },
+    "zh": {
+        "title": "打造专属体验",
+        "account": "账户",
+        "verification": "验证",
+        "personalize": "个性化",
+        "eyebrow": "让我们认识一下",
+        "heading_first": "每一次美好的对话",
+        "heading_accent": "都从一句你好开始。",
+        "preferred_name": "你喜欢的称呼",
+        "nickname_hint": "使用昵称也完全可以。",
+        "privacy_text": "你的称呼将被安全保存，你可以随时在我的账户中修改。",
+        "greeting_empty": "你好！很高兴认识你。",
+        "greeting_named": "你好，{name}！很高兴认识你。"
+    },
+    "ja": {
+        "title": "自分らしい体験に",
+        "account": "アカウント",
+        "verification": "認証",
+        "personalize": "カスタマイズ",
+        "eyebrow": "あなたのことを教えてください",
+        "heading_first": "素敵な会話はいつも",
+        "heading_accent": "こんにちは、から始まります。",
+        "preferred_name": "希望する呼び名",
+        "nickname_hint": "ニックネームでも大丈夫です。",
+        "privacy_text": "お名前は安全に保存されます。マイアカウントからいつでも変更できます。",
+        "greeting_empty": "こんにちは！お会いできてうれしいです。",
+        "greeting_named": "こんにちは、{name}さん！お会いできてうれしいです。"
+    },
+    "ko": {
+        "title": "나만의 공간 만들기",
+        "account": "계정",
+        "verification": "인증",
+        "personalize": "개인화",
+        "eyebrow": "서로 알아가요",
+        "heading_first": "모든 멋진 대화는",
+        "heading_accent": "인사에서 시작됩니다.",
+        "preferred_name": "원하는 이름",
+        "nickname_hint": "별명도 괜찮아요.",
+        "privacy_text": "이름은 안전하게 저장됩니다. 내 계정에서 언제든 변경할 수 있어요.",
+        "greeting_empty": "안녕하세요! 만나서 반가워요.",
+        "greeting_named": "안녕하세요, {name}님! 만나서 반가워요."
+    },
+    "hi": {
+        "title": "इसे अपना बनाएँ",
+        "account": "खाता",
+        "verification": "सत्यापन",
+        "personalize": "वैयक्तिकरण",
+        "eyebrow": "आइए एक-दूसरे को जानें",
+        "heading_first": "हर अच्छी बातचीत",
+        "heading_accent": "एक नमस्ते से शुरू होती है।",
+        "preferred_name": "आपका पसंदीदा नाम",
+        "nickname_hint": "उपनाम भी बिल्कुल ठीक है।",
+        "privacy_text": "आपका नाम सुरक्षित रूप से संग्रहीत होता है। आप इसे मेरे खाते में कभी भी बदल सकते हैं।",
+        "greeting_empty": "नमस्ते! आपसे मिलकर खुशी हुई।",
+        "greeting_named": "नमस्ते, {name}! आपसे मिलकर खुशी हुई।"
+    },
+    "ur": {
+        "title": "اپنا ذاتی تجربہ بنائیں",
+        "account": "اکاؤنٹ",
+        "verification": "تصدیق",
+        "personalize": "ذاتی تخصیص",
+        "eyebrow": "آئیے آپ کو جانیں",
+        "heading_first": "ہر اچھی گفتگو",
+        "heading_accent": "سلام سے شروع ہوتی ہے۔",
+        "preferred_name": "آپ کا پسندیدہ نام",
+        "nickname_hint": "عرفی نام بھی بالکل ٹھیک ہے۔",
+        "privacy_text": "آپ کا نام محفوظ طریقے سے رکھا جاتا ہے۔ آپ اسے میرے اکاؤنٹ میں کسی بھی وقت بدل سکتے ہیں۔",
+        "greeting_empty": "سلام! آپ سے مل کر خوشی ہوئی۔",
+        "greeting_named": "سلام، {name}! آپ سے مل کر خوشی ہوئی۔"
+    },
+    "fa": {
+        "title": "تجربه را شخصی کنید",
+        "account": "حساب",
+        "verification": "تأیید",
+        "personalize": "شخصی‌سازی",
+        "eyebrow": "بیایید با هم آشنا شویم",
+        "heading_first": "هر گفت‌وگوی خوبی",
+        "heading_accent": "با یک سلام آغاز می‌شود.",
+        "preferred_name": "نام دلخواه شما",
+        "nickname_hint": "استفاده از نام مستعار هم کاملاً مناسب است.",
+        "privacy_text": "نام شما به‌صورت امن ذخیره می‌شود. هر زمان بخواهید می‌توانید آن را در حساب من تغییر دهید.",
+        "greeting_empty": "سلام! از آشنایی با شما خوشحالم.",
+        "greeting_named": "سلام، {name}! از آشنایی با شما خوشحالم."
+    }
+} %}
+{% set page = onboarding_copy.get(lang, onboarding_copy.en) %}
+
+{% block title %}{{ page.title }} — {{ t.brand_name }}{% endblock %}
+
+{% block body_class %}auth-body onboarding-body{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .onboarding-section, .onboarding-form, .onboarding-step, .preview-content { min-width: 0; }
+    .onboarding-title, .onboarding-description, .onboarding-step, .security-note { overflow-wrap: anywhere; }
+    .onboarding-progress .step-line { flex-shrink: 1; min-width: 8px; }
+    .onboarding-progress .onboarding-step { max-width: 36%; }
+    .onboarding-layout .name-input:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .onboarding-layout .name-input input { text-align: start; }
+    .onboarding-layout :is(button,a,select):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .onboarding-layout #nameCounter { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .onboarding-layout #continueButton[aria-busy="true"] { cursor: wait; }
+    .onboarding-spinner { width: 17px; height: 17px; flex-shrink: 0; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: onboardingSpin .8s linear infinite; }
+    @keyframes onboardingSpin { to { transform: rotate(360deg); } }
+    .onboarding-layout [hidden] { display: none !important; }
+    [dir="rtl"] .onboarding-layout .onboarding-arrow { transform: scaleX(-1); }
+    [dir="rtl"] .onboarding-title { letter-spacing: normal; }
+    @media(max-width:600px) { .onboarding-layout .name-input input { font-size: 16px; } .onboarding-layout .auth-header-actions { flex-wrap: wrap; } .onboarding-layout .auth-footer { flex-wrap: wrap; } }
+    @media(prefers-reduced-motion:reduce) { .onboarding-layout *, .onboarding-layout *::before, .onboarding-layout *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+<div class="auth-layout onboarding-layout">
+
+    <!-- Animated background -->
+
+    <div class="auth-background" aria-hidden="true">
+        <div class="ambient-orb orb-one"></div>
+        <div class="ambient-orb orb-two"></div>
+        <div class="ambient-orb orb-three"></div>
+        <div class="background-grid"></div>
+    </div>
+
+
+    <!-- Header -->
+
+    <header class="auth-header">
+
+        <div class="brand">
+
+            <img
+                src="{{ url_for('static', filename='logo.svg') }}"
+                alt=""
+                class="brand-logo">
+
+            <span data-i18n="brand_name">{{ t.brand_name }}</span>
+
+        </div>
+
+        <div class="auth-header-actions">
+
+            <div class="header-select">
+
+                {{ icon('globe') }}
+
+                <select data-language-select
+                        aria-label="{{ t.language }}" data-i18n-aria="language">
+
+                    {% for code, label in languages.items() %}
+
+                    <option value="{{ code }}"
+                        {% if lang == code %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="header-select">
+
+                {{ icon('sun') }}
+
+                <select data-theme-select
+                        aria-label="{{ t.appearance }}" data-i18n-aria="appearance">
+
+                    <option value="auto" data-i18n="auto"
+                        {% if theme == 'auto' %}selected{% endif %}>
+                        {{ t.auto }}
+                    </option>
+
+                    <option value="light" data-i18n="light"
+                        {% if theme == 'light' %}selected{% endif %}>
+                        {{ t.light }}
+                    </option>
+
+                    <option value="dark" data-i18n="dark"
+                        {% if theme == 'dark' %}selected{% endif %}>
+                        {{ t.dark }}
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main onboarding content -->
+
+    <main class="auth-main onboarding-main">
+
+        <section class="onboarding-section">
+
+            <!-- Progress indicator -->
+
+            <div class="onboarding-progress">
+
+                <div class="onboarding-step completed">
+
+                    <span class="step-circle">
+                        {{ icon('check') }}
+                    </span>
+
+                    <span data-onboarding-text="account">{{ page.account }}</span>
+
+                </div>
+
+                <span class="step-line completed"></span>
+
+                <div class="onboarding-step completed">
+
+                    <span class="step-circle">
+                        {{ icon('check') }}
+                    </span>
+
+                    <span data-onboarding-text="verification">{{ page.verification }}</span>
+
+                </div>
+
+                <span class="step-line completed"></span>
+
+                <div class="onboarding-step active" aria-current="step">
+
+                    <span class="step-circle">3</span>
+
+                    <span data-onboarding-text="personalize">{{ page.personalize }}</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Floating emblem -->
+
+            <div class="onboarding-emblem">
+
+                <div class="emblem-ring ring-one"></div>
+
+                <div class="emblem-ring ring-two"></div>
+
+                <div class="emblem-ring ring-three"></div>
+
+                <img
+                    src="{{ url_for('static', filename='logo.svg') }}"
+                    alt=""
+                    class="floating-logo">
+
+                <span class="orbit-star star-one">✦</span>
+
+                <span class="orbit-star star-two">✧</span>
+
+                <span class="orbit-star star-three">✦</span>
+
+            </div>
+
+
+            <!-- Heading -->
+
+            <div class="onboarding-eyebrow">
+
+                <span class="status-dot"></span>
+
+                <span data-onboarding-text="eyebrow">{{ page.eyebrow }}</span>
+
+            </div>
+
+            <h1 class="onboarding-title">
+
+                <span data-onboarding-text="heading_first">{{ page.heading_first }}</span>
+
+                <span class="gold-text" data-onboarding-text="heading_accent">
+                    {{ page.heading_accent }}
+                </span>
+
+            </h1>
+
+            <p class="onboarding-description">
+
+                <span data-i18n="onboarding_subtitle">{{ t.onboarding_subtitle }}</span>
+
+            </p>
+
+
+            <!-- Personalization form -->
+
+            <form method="POST"
+                  action="{{ url_for('onboarding') }}"
+                  class="onboarding-form"
+                  id="onboardingForm"
+                  >
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <div class="onboarding-name-field">
+
+                    <label for="preferredName">
+
+                        <span data-i18n="onboarding_title">{{ t.onboarding_title }}</span>
+
+                    </label>
+
+                    <div class="input-wrapper name-input">
+
+                        {{ icon('user') }}
+
+                        <input type="text"
+                               name="name"
+                               id="preferredName"
+                               placeholder="{{ page.preferred_name }}"
+                               dir="auto"
+                               aria-describedby="nameHint"
+                               autocomplete="nickname"
+                               maxlength="80"
+                               required>
+
+                    </div>
+
+                    <div class="name-field-footer">
+
+                        <small id="nameHint" data-onboarding-text="nickname_hint">
+                            {{ page.nickname_hint }}
+                        </small>
+
+                        <small id="nameCounter" dir="ltr" aria-hidden="true">
+                            0 / 80
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Personalized greeting preview -->
+
+                <div class="personalization-preview"
+                     >
+
+                    <div class="preview-avatar">
+
+                        <img
+                            src="{{ url_for('static', filename='logo.svg') }}"
+                            alt="">
+
+                    </div>
+
+                    <div class="preview-content">
+
+                        <span class="preview-label">
+                            <span data-i18n="brand_name">{{ t.brand_name }}</span>
+                        </span>
+
+                        <p id="greetingPreview">
+
+                            {{ page.greeting_empty }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Continue button -->
+
+                <button type="submit"
+                        class="primary-button full-width"
+                        id="continueButton">
+
+                    <span data-i18n="get_started">{{ t.get_started }}</span>
+
+                    <span class="onboarding-arrow" id="onboardingArrow">{{ icon('arrow-right') }}</span>
+                    <span class="onboarding-spinner" id="onboardingSpinner" hidden aria-hidden="true"></span>
+
+                </button>
+
+
+                <!-- Privacy information -->
+
+                <div class="security-note">
+
+                    {{ icon('shield') }}
+
+                    <span data-onboarding-text="privacy_text">
+                        {{ page.privacy_text }}
+
+                    </span>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="auth-footer">
+
+        <div class="footer-brand" data-i18n="brand_name">
+            {{ t.brand_name }}
+        </div>
+
+        <div class="footer-links">
+
+            <a href="{{ url_for('privacy') }}">
+                <span data-i18n="privacy_policy">{{ t.privacy_policy }}</span>
+            </a>
+
+            <span class="footer-dot">·</span>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <button type="submit"
+                        class="text-button"
+                        data-i18n="logout">
+
+                    {{ t.logout }}
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+(() => {
+    "use strict";
+    const copy = {{ onboarding_copy | tojson }};
+    const form = document.getElementById("onboardingForm");
+    const input = document.getElementById("preferredName");
+    const counter = document.getElementById("nameCounter");
+    const preview = document.getElementById("greetingPreview");
+    const button = document.getElementById("continueButton");
+    const spinner = document.getElementById("onboardingSpinner");
+    const arrow = document.getElementById("onboardingArrow");
+    let submitting = false;
+    function pageCopy() {
+        return copy[document.documentElement.lang] || copy.en;
+    }
+    function updatePreview() {
+        const name = input.value.trim();
+        const valid = Boolean(name) && Array.from(name).length <= 80;
+        counter.textContent = `${input.value.length} / 80`;
+        button.disabled = submitting || !valid;
+        // Use textContent, never interpret a user's name as HTML.
+        preview.textContent = name
+            ? pageCopy().greeting_named.replace("{name}", () => "\u2068" + name + "\u2069")
+            : pageCopy().greeting_empty;
+        return valid;
+    }
+    function refreshLanguage() {
+        const page = pageCopy();
+        document.querySelectorAll("[data-onboarding-text]").forEach(el => {
+            el.textContent = page[el.dataset.onboardingText];
+        });
+        input.placeholder = page.preferred_name;
+        const brand = window.ZAKI?.translations?.brand_name || "ZAKI AI";
+        document.title = `${page.title} — ${brand}`;
+        updatePreview();
+    }
+    function setBusy(value) {
+        submitting = value;
+        button.setAttribute("aria-busy", String(value));
+        spinner.hidden = !value;
+        arrow.hidden = value;
+        updatePreview();
+    }
+    input.addEventListener("input", updatePreview);
+    document.addEventListener("zaki:settings", refreshLanguage);
+    form.addEventListener("submit", event => {
+        if (submitting || !updatePreview()) {
+            event.preventDefault();
+            if (!submitting) input.focus();
+            return;
+        }
+        input.value = input.value.trim();
+        setBusy(true);
+    });
+    window.addEventListener("pageshow", () => setBusy(false));
+    refreshLanguage();
+})();
+</script>
+{% endblock %}
