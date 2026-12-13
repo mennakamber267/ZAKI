@@ -1,88 +1,48 @@
-ZAKI AI — CONSOLIDATED STUDIO / 15-LANGUAGE RELEASE CANDIDATE
-===========================================================
-This is a single cumulative replacement/addition package for the existing advanced/
-project running Patch 6 and the corrected chat-display template. It includes all
-Studio features implemented so far, not every planned feature of the full ecosystem.
-Use a local or staging copy first. Do not combine files from earlier Studio ZIPs.
+ZAKI redesign patches 01–16 (including games expansion and chess) — staging release candidate
+Baseline: ZAKI_STUDIO_CONSOLIDATED_PROFILE, prior Patch6 chat.js, existing style.css, original assets and database. This is NOT a whole repository. Do not delete existing files. If only 15 Languages edition is installed, apply the Profile delta first (see below).
 
-1. Back up the existing repository and database. Keep your current working deployment.
-2. Extract this ZIP. Copy the files into advanced/, preserving relative paths.
-   REPLACE (or add if missing):
-     app.py
-     recovery.py
-     translations.py
-     templates/chat.html
-     templates/recovery.html
-   ADD (or replace if already present):
-     studio_exports.py
-     static/studio.js
-     static/studio.css
-     static/studio-locale.js
-     static/studio-lab.js
-     static/studio-workspace.js
-     static/studio-extra.js
-     static/studio-appearance.js
-   Documentation files are optional; they are not used by the running app.
-3. Merge the four dependency entries in STUDIO_EXPORT_DEPENDENCIES.txt into your
-   existing advanced/requirements.txt once. Do not overwrite other dependencies.
-4. KEEP your existing Patch 6 static/chat.js, style.css, database.py, telegram_bot.py,
-   templates/base.html, other templates, Render configuration, environment variables,
-   and database migrations. Preserve SECRET_KEY and DATA_ENCRYPTION_KEY. This version
-   assumes the compatible Patch 6 SQL migration has already been run; no additional
-   SQL or paid API keys are required by this package. Do not rerun migrations or drop
-   tables solely to install Studio. The replacement translations.py is based on the
-   latest recovered 15-language source (translations(3).py) with expanded keys; if
-   you made independent edits later, reconcile those changes before copying.
-5. Run locally or on staging, and use TEST_REPORT.txt for the validation checklist.
-   Verify login, signup, Google auth if configured, existing saved chats, attachments,
-   streaming, Telegram if enabled, account recovery, and the new Studio tools. Test
-   language switching, refresh and re-login, dark/light themes and mobile layouts.
-   Hard-refresh (Ctrl+F5) to eliminate cached old scripts after deployment.
-6. When these checks pass, commit the entire set of updated files together in GitHub
-   and deploy once. Roll back that single commit if a regression occurs. Do not delete
-   database data or change encryption keys to troubleshoot a code regression.
+REPLACE (latest versions only):
+static/studio-appearance.js
+static/studio.css
+templates/base.html
+templates/chat.html
+templates/recovery.html
 
-INCLUDED IN THIS CANDIDATE
--------------------------
-Compact optional Studio dialog with calculator; 15 touch-keyboard layouts plus math
-symbols; 18 specialist prompt helpers; educational mathematics, electronics, logic,
-engineering, accounting, finance, statistics, physics and DNA calculators; sports
-fixtures and standings; document export (Word, PDF, Excel, PowerPoint); two editable
-Word CV templates; CV review/comparison and fitness/sports prompt helpers; basic study
-and quiz tools; page-local spreadsheet, double-entry ledger, notebook, planner, workout
-log, team roster, match results, expense tracker and flashcards; explicit export/import
-for local records; pet reactions and basic optional accessories; appearance presets,
-text size, bubble roundness, and reduced-motion preference; redesigned recovery screens.
+ADD (or replace if already installed from an intermediate patch):
+static/zaki-academy.css
+static/zaki-academy.js
+static/zaki-career.css
+static/zaki-career.js
+static/zaki-companion.css
+static/zaki-companion.js
+static/zaki-finance.js
+static/zaki-fitness.js
+static/zaki-games.css
+static/zaki-games.js
+static/zaki-home.css
+static/zaki-home.js
+static/zaki-labspace.css
+static/zaki-labspace.js
+static/zaki-map-data.js
+static/zaki-maps.css
+static/zaki-maps.js
+static/zaki-notes.css
+static/zaki-notes.js
+static/zaki-room.css
+static/zaki-room.js
+static/zaki-settings.css
+static/zaki-settings.js
+static/zaki-sidebar.css
+static/zaki-sidebar.js
+static/zaki-theme.css
 
-LANGUAGE CHANGES
-----------------
-Main translation catalog: 319 keys per language; chat-local catalog: 81; Studio catalog:
-137; recovery catalog: 29. Each contains all 15 locales, including Turkish and Arabic.
-The initial page and AJAX language changes now use the same main translation catalog.
-Hardcoded Settings descriptions, help, recovery link, theme names, Studio tabs, specialist
-names/descriptions and many Studio controls are localized. New label bindings update
-when the settings event fires, preserving user-entered text. Arabic, Urdu and Persian
-use right-to-left direction through the existing interface logic. The recovered Turkish
-catalog contains no Arabic-script characters. Existing chat contents, user drafts, and
-names of languages are intentionally not automatically translated.
+No new backend, SQL or dependencies for redesign patches 01–16 (including games expansion and chess). Retain app.py, profile_photo.py, recovery.py, translations.py, studio_exports.py, database.py, chat.js, style.css, existing assets and the previously installed Studio scripts not listed above.
+If still on 15 Languages edition: from Consolidated Profile ZIP replace app.py, translations.py, templates/privacy.html; add profile_photo.py and STUDIO_PROFILE.sql. The redesign already contains latest chat.html and studio.css. Add Pillow>=11,<13 and execute STUDIO_PROFILE.sql before deploying; retain previous document export dependencies.
 
-LIMITATIONS — READ BEFORE PRODUCTION
-------------------------------------
-The full agreed ZAKI ecosystem is not finished. This is a staging candidate, not a
-production guarantee. Some remaining advanced tool instructions, calculation outputs,
-error messages, generated prompt forms, document headings, and older templates still
-have English text. Recovery screen/status text is translated, but sent emails remain
-English. No full native-speaker review or complete live interface language audit was
-performed. The precise cause of the reported live mixed-language issue cannot be
-confirmed without testing the actual deployment. Existing base.html and style.css
-were not replaced. Appearance preferences stay on the device; palette overrides apply
-in explicit light mode. Records are page-local, not cloud-synced; export before leaving.
-CV helpers use prompts and cannot guarantee hiring outcomes. The PDF exporter currently
-supports Latin-1 only; use Word for other scripts. Spreadsheet export stores evaluated
-literal text, not executable formulas. The native device IME is required for complete
-Chinese/Japanese/Korean composition. The current scientific calculators and financial
-ledger are educational, not certified professional tools. Full business accounting,
-permanent cloud workspaces and memory, durable automations, full administration and
-advanced pet worlds, new live web/image/voice integrations, secure code execution and
-complete circuit/engineering simulation are outside the implemented scope of this ZIP.
-Existing configured Patch 6 features should be retained, but require live testing.
+TESTS THIS ROUND: 45 simulated template renders; desktop and RTL pointer resizing; keyboard Home; collapse/reopen; local storage width write; mobile grip hidden; JS syntax and Jinja parse; ZIP integrity. Prior patch tests documented in prior replies, not all rerun here. Live authenticated Render/Supabase flows not tested.
+
+OUTSTANDING: detailed pixel artwork, richer pet animation, free furniture placement, multiple companion games and cloud sync; more games including Solitaire, Checkers, crosswords and geography games; full symbolic math and circuit simulation; complete accounting, inventory and invoice reports; more CV templates and design tools; fitness illustrations and nutrition; full coding environment; live maps routing, weather and satellite tiles; individual note dragging and reminder notifications; encrypted account-level persistence and all-language internal controls; icon-only collapsed sidebar (current collapse hides sidebar). Map uses customized Palestine display names over original geographic data; not an authoritative political map. No full native-speaker or live integration review. Local data is not encrypted. Do not treat this as final full feature completion.
+
+Deploy on staging first, test existing account/login/chat/delete/profile flows and each workspace, then promote if satisfied.
+
+CHESS UPDATE: Contains all 14 redesign patches, Patch 15 games expansion and Patch 16 chess. If already on redesign 01–14, replace only static/zaki-games.js, static/zaki-games.css and templates/chat.html (cache version). No SQL, API or package dependency changes. Chess supports legal moves, castling, en passant, promotion, checkmate, stalemate, common insufficient-material draws, repetition and move-count draws, undo, local two-player and three local computer levels, three board palettes, and coordinate move history. Tests: initial position perft depths 1–4 (20, 400, 8902, 197281), special-rule fixtures, mate/stalemate, computer legal move, rendered browser interaction, 45 template renders. Not an exhaustive chess engine certification; internal chess labels English/Turkish/Arabic with English fallback. Live deployment not tested.
