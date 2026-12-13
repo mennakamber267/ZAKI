@@ -1,0 +1,52 @@
+/* Patch 03: account settings; all colors inherit the shared theme. */
+#settingsDialog{width:min(1040px,calc(100vw - 40px));max-width:calc(100vw - 40px);max-height:calc(100dvh - 48px);padding:0;border:1px solid var(--border);border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:0 28px 100px #0003}
+#settingsDialog .settings-layout{display:grid;grid-template-columns:242px minmax(0,1fr);height:min(760px,calc(100dvh - 50px));min-height:0;overflow:hidden}
+#settingsDialog .settings-navigation{display:flex;flex-direction:column;gap:7px;padding:26px 16px;background:var(--sidebar);overflow:auto;min-height:0}
+#settingsDialog .settings-navigation-title{padding:4px 12px 24px;display:grid;gap:26px}
+.zp-brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--text)}
+.zp-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--gold-dark);color:var(--surface);font:italic 700 24px Georgia,serif}
+#settingsDialog .settings-navigation-title h2{font:500 25px Georgia,serif;color:var(--text)}
+#settingsDialog .settings-tab{padding:13px 12px;border-radius:12px;font-size:13px;min-height:48px;position:relative;transition:background .18s,transform .18s;flex-shrink:0}
+#settingsDialog .settings-tab .icon{width:20px;height:20px;flex:none}
+#settingsDialog .settings-tab.active{background:var(--surface);box-shadow:0 2px 10px #0000000a;color:var(--gold-dark);font-weight:650}
+#settingsDialog .settings-tab.active:before{content:'';position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;background:var(--gold-dark);border-radius:3px}
+#settingsDialog .settings-main{padding:40px clamp(24px,4vw,52px);overflow:auto;min-height:0;overscroll-behavior:contain;background:var(--surface)}
+#settingsDialog .settings-close{position:sticky;top:0;float:inline-end;z-index:3;border:1px solid var(--border);background:var(--surface);border-radius:12px;inset:auto;margin-inline-start:12px}
+#settingsDialog .settings-panel{padding:0;min-width:0;writing-mode:horizontal-tb}
+#settingsDialog .settings-panel[hidden]{display:none!important}
+#settingsDialog .settings-panel>h2{font:500 clamp(25px,3vw,34px)/1.2 Georgia,serif;letter-spacing:-.025em;margin:0 0 10px;padding:0;color:var(--text)}
+#settingsDialog .settings-panel>p{font-size:14px;line-height:1.65;margin:0 0 26px;max-width:60ch}
+#settingsDialog .zp-profile-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--border);border-radius:20px;padding:26px;margin:0 0 24px;min-height:146px;background:linear-gradient(120deg,var(--surface-soft),var(--surface));gap:22px}
+.zp-profile-hero:after{content:'';position:absolute;z-index:-1;width:230px;height:230px;border:1px solid var(--border);border-radius:50%;inset-inline-end:-65px;top:-95px;box-shadow:0 0 0 18px color-mix(in srgb,var(--gold) 7%,transparent),0 0 0 36px color-mix(in srgb,var(--gold) 5%,transparent)}
+#settingsDialog .zp-profile-hero .profile-avatar{width:86px;height:86px;flex:0 0 86px;overflow:hidden;border:4px solid var(--surface);box-shadow:0 4px 18px #0002;font-size:34px;background:var(--gold-soft);color:var(--gold-dark)}
+#settingsDialog .zp-profile-hero strong{font:500 24px Georgia,serif;overflow-wrap:anywhere}
+#settingsDialog .zaki-photo-settings{display:grid;gap:15px;padding:0;border:0;margin:0 0 28px}
+#settingsDialog .zaki-photo-settings h3{font-size:17px;margin:0}
+#settingsDialog .zaki-photo-settings>small{font-size:12px;color:var(--muted);margin-top:-8px}
+#settingsDialog .zaki-photo-form{border:1px solid var(--border);border-radius:16px;padding:16px;gap:12px;align-items:center;background:var(--surface)}
+#settingsDialog .zaki-photo-form:empty{display:none}
+#settingsDialog .zaki-photo-file{position:relative;display:flex;flex:1 1 140px;flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:55px;cursor:pointer;text-align:center;border-radius:12px;background:var(--surface-soft);overflow:hidden}
+#settingsDialog .zaki-photo-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#settingsDialog .zaki-photo-file:focus-within{outline:2px solid var(--gold-dark);outline-offset:2px}
+#settingsDialog .zaki-photo-file .icon{width:19px;height:19px;flex:none}
+#settingsDialog .zp-photo-save{min-height:42px;flex:0 1 auto}
+#settingsDialog .zp-photo-save:disabled{opacity:.45;cursor:not-allowed}
+.zp-file-name{flex-basis:100%;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.zp-file-name:empty{display:none}
+#settingsDialog .zaki-photo-form>strong{flex-basis:100%;font-size:13px}
+#settingsDialog .zaki-avatar-choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;width:100%}
+#settingsDialog .zaki-avatar-choice{width:100%;height:auto;aspect-ratio:1;border-radius:14px;padding:5px;border:1px solid var(--border);background:var(--surface-soft);transition:transform .2s,border-color .2s}
+#settingsDialog .zaki-avatar-choice img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+#settingsDialog .zaki-avatar-choice:hover{transform:translateY(-3px);border-color:var(--gold-dark)}
+#settingsDialog .settings-form{padding:20px;border:1px solid var(--border);border-radius:17px;background:var(--surface);gap:18px}
+#settingsDialog .settings-row{padding:18px 16px;border:1px solid var(--border);border-radius:14px;margin:0 0 12px;gap:16px;background:var(--surface)}
+#settingsDialog .settings-row strong{font-size:14px}#settingsDialog .settings-row small{font-size:12px;line-height:1.65}
+#settingsDialog .settings-row select{max-width:50%}
+#settingsDialog .settings-panel .primary-button,#settingsDialog .settings-panel .secondary-button{border-radius:11px}
+#settingsDialog .zs-help ol{display:grid;gap:12px;list-style:none;padding:0;counter-reset:help}
+#settingsDialog .zs-help li{counter-increment:help;display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:14px;border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--surface-soft)}
+#settingsDialog .zs-help li:before{content:counter(help,decimal-leading-zero);display:grid;place-items:center;background:var(--surface);color:var(--gold-dark);width:36px;height:36px;border-radius:10px;font-weight:700}
+#settingsDialog .danger-zone{border-radius:16px;padding:20px}
+@media(max-width:720px){#settingsDialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:18px}#settingsDialog .settings-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 18px)}#settingsDialog .settings-navigation{flex-direction:row;gap:6px;padding:12px;overflow-x:auto;overflow-y:hidden;border:0;border-bottom:1px solid var(--border)}#settingsDialog .settings-navigation-title{display:none}#settingsDialog .settings-tab{width:auto;max-width:180px;min-width:max-content;padding:10px;min-height:42px}#settingsDialog .settings-tab.active:before{top:auto;bottom:0;inset-inline:12px;width:auto;height:3px}#settingsDialog .settings-main{padding:22px 17px}#settingsDialog .zp-profile-hero{padding:19px;gap:14px}#settingsDialog .zp-profile-hero .profile-avatar{width:68px;height:68px;flex-basis:68px}#settingsDialog .zaki-avatar-choices{grid-template-columns:repeat(3,minmax(0,1fr))}#settingsDialog .settings-row{flex-wrap:wrap}#settingsDialog .settings-row select{max-width:100%}#settingsDialog .settings-form{padding:15px}}
+@media(prefers-reduced-motion:reduce){#settingsDialog *{animation:none!important;transition:none!important}}.zs-appearance-reduced #settingsDialog *{animation:none!important;transition:none!important}
+@media(max-width:720px){#settingsDialog .settings-navigation{flex-wrap:nowrap;align-items:center;max-height:68px;scrollbar-width:thin}#settingsDialog .settings-tab{flex:0 0 auto;white-space:nowrap}#settingsDialog .settings-tab>span{white-space:nowrap}#settingsDialog .settings-navigation-title{display:none}}
