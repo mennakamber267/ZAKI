@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAKI AI — Email recovery</title></head><body>
+<main style="max-width:32rem;margin:3rem auto;padding:1.5rem;font-family:system-ui;line-height:1.6">
+<h1>{{ 'Backup email settings' if purpose == 'setup' else 'Recover your registered email' }}</h1>
+{% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+{% if purpose == 'setup' %}<p>{{ 'A verified backup email is configured.' if configured else 'No verified backup email yet.' }} To add or replace it, verify both your registered and new backup inboxes.</p>{% else %}<p>Enter your previously verified backup email. Your registered address will only be sent to that inbox after verification.</p>{% endif %}
+<form method="post" action="{{ url_for(endpoint) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="start"><label for="backup">Backup email</label><br><input id="backup" type="email" name="backup_email" maxlength="254" required autocomplete="email"><button>Send verification code(s)</button></form>
+{% if pending %}<hr><form method="post" action="{{ url_for(endpoint) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if purpose == 'setup' %}<p><label>Registered inbox code <input name="primary_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label></p>{% endif %}
+<p><label>Backup inbox code <input name="backup_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label></p><button name="action" value="verify">Verify</button>{% if purpose == 'setup' and configured %} <button name="action" value="remove">Verify and remove current backup</button>{% endif %}</form>{% endif %}
+<p><a href="{{ url_for('chat') if purpose == 'setup' else url_for('login',mode='login') }}">Go back</a></p></main></body></html>
