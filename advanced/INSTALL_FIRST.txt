@@ -1,0 +1,88 @@
+ZAKI AI — CONSOLIDATED STUDIO / 15-LANGUAGE RELEASE CANDIDATE
+===========================================================
+This is a single cumulative replacement/addition package for the existing advanced/
+project running Patch 6 and the corrected chat-display template. It includes all
+Studio features implemented so far, not every planned feature of the full ecosystem.
+Use a local or staging copy first. Do not combine files from earlier Studio ZIPs.
+
+1. Back up the existing repository and database. Keep your current working deployment.
+2. Extract this ZIP. Copy the files into advanced/, preserving relative paths.
+   REPLACE (or add if missing):
+     app.py
+     recovery.py
+     translations.py
+     templates/chat.html
+     templates/recovery.html
+   ADD (or replace if already present):
+     studio_exports.py
+     static/studio.js
+     static/studio.css
+     static/studio-locale.js
+     static/studio-lab.js
+     static/studio-workspace.js
+     static/studio-extra.js
+     static/studio-appearance.js
+   Documentation files are optional; they are not used by the running app.
+3. Merge the four dependency entries in STUDIO_EXPORT_DEPENDENCIES.txt into your
+   existing advanced/requirements.txt once. Do not overwrite other dependencies.
+4. KEEP your existing Patch 6 static/chat.js, style.css, database.py, telegram_bot.py,
+   templates/base.html, other templates, Render configuration, environment variables,
+   and database migrations. Preserve SECRET_KEY and DATA_ENCRYPTION_KEY. This version
+   assumes the compatible Patch 6 SQL migration has already been run; no additional
+   SQL or paid API keys are required by this package. Do not rerun migrations or drop
+   tables solely to install Studio. The replacement translations.py is based on the
+   latest recovered 15-language source (translations(3).py) with expanded keys; if
+   you made independent edits later, reconcile those changes before copying.
+5. Run locally or on staging, and use TEST_REPORT.txt for the validation checklist.
+   Verify login, signup, Google auth if configured, existing saved chats, attachments,
+   streaming, Telegram if enabled, account recovery, and the new Studio tools. Test
+   language switching, refresh and re-login, dark/light themes and mobile layouts.
+   Hard-refresh (Ctrl+F5) to eliminate cached old scripts after deployment.
+6. When these checks pass, commit the entire set of updated files together in GitHub
+   and deploy once. Roll back that single commit if a regression occurs. Do not delete
+   database data or change encryption keys to troubleshoot a code regression.
+
+INCLUDED IN THIS CANDIDATE
+-------------------------
+Compact optional Studio dialog with calculator; 15 touch-keyboard layouts plus math
+symbols; 18 specialist prompt helpers; educational mathematics, electronics, logic,
+engineering, accounting, finance, statistics, physics and DNA calculators; sports
+fixtures and standings; document export (Word, PDF, Excel, PowerPoint); two editable
+Word CV templates; CV review/comparison and fitness/sports prompt helpers; basic study
+and quiz tools; page-local spreadsheet, double-entry ledger, notebook, planner, workout
+log, team roster, match results, expense tracker and flashcards; explicit export/import
+for local records; pet reactions and basic optional accessories; appearance presets,
+text size, bubble roundness, and reduced-motion preference; redesigned recovery screens.
+
+LANGUAGE CHANGES
+----------------
+Main translation catalog: 319 keys per language; chat-local catalog: 81; Studio catalog:
+137; recovery catalog: 29. Each contains all 15 locales, including Turkish and Arabic.
+The initial page and AJAX language changes now use the same main translation catalog.
+Hardcoded Settings descriptions, help, recovery link, theme names, Studio tabs, specialist
+names/descriptions and many Studio controls are localized. New label bindings update
+when the settings event fires, preserving user-entered text. Arabic, Urdu and Persian
+use right-to-left direction through the existing interface logic. The recovered Turkish
+catalog contains no Arabic-script characters. Existing chat contents, user drafts, and
+names of languages are intentionally not automatically translated.
+
+LIMITATIONS — READ BEFORE PRODUCTION
+------------------------------------
+The full agreed ZAKI ecosystem is not finished. This is a staging candidate, not a
+production guarantee. Some remaining advanced tool instructions, calculation outputs,
+error messages, generated prompt forms, document headings, and older templates still
+have English text. Recovery screen/status text is translated, but sent emails remain
+English. No full native-speaker review or complete live interface language audit was
+performed. The precise cause of the reported live mixed-language issue cannot be
+confirmed without testing the actual deployment. Existing base.html and style.css
+were not replaced. Appearance preferences stay on the device; palette overrides apply
+in explicit light mode. Records are page-local, not cloud-synced; export before leaving.
+CV helpers use prompts and cannot guarantee hiring outcomes. The PDF exporter currently
+supports Latin-1 only; use Word for other scripts. Spreadsheet export stores evaluated
+literal text, not executable formulas. The native device IME is required for complete
+Chinese/Japanese/Korean composition. The current scientific calculators and financial
+ledger are educational, not certified professional tools. Full business accounting,
+permanent cloud workspaces and memory, durable automations, full administration and
+advanced pet worlds, new live web/image/voice integrations, secure code execution and
+complete circuit/engineering simulation are outside the implemented scope of this ZIP.
+Existing configured Patch 6 features should be retained, but require live testing.

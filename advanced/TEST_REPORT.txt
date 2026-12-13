@@ -1,0 +1,36 @@
+LOCAL VALIDATION — CONSOLIDATED 15-LANGUAGE CANDIDATE
+==================================================
+PASS: Python source compilation for all four Python files.
+PASS: Node syntax check of all Studio JavaScript files.
+PASS: Jinja parsing of chat and recovery templates.
+PASS: Main catalog (319), chat-local (81), Studio (137), recovery (29) keys each
+      present for all 15 locales, with nonempty translations; Turkish script check
+      found no Arabic-script characters in those four catalogs.
+PASS: Static data-i18n/data-chat-local keys resolve in the included catalogs.
+PASS: 60 Jinja recovery screen renders (four UI states x 15 languages).
+PASS: Isolated Chromium fixture using actual Studio JS and the actual chat-local
+      settings listener: all 15 locale transitions, unchanged multilingual user draft,
+      translated specialist names, calculator 25*4=100, Turkish CV labels, Turkish
+      keyboard defaults/space button, and unmodified user-written quiz choices.
+PASS: Six file-generation smoke checks (DOCX, XLSX literal-cell protection, PPTX,
+      PDF, classic CV DOCX, modern CV DOCX).
+PASS: Compared recovery source with Patch 6; business logic is unchanged apart from
+      language normalization and expanded translation catalog.
+
+These are local syntax, rendering, isolated-browser, and smoke checks. They do not
+replace full Flask/application or production database/API testing. Flask, Anthropic,
+Authlib and PostgreSQL client dependencies were unavailable in this environment.
+The complete live website, base CSS, auth sessions, email delivery and all professional
+features have not been verified here. Earlier calculation engines were retained; this
+release's tests are not exhaustive numerical correctness or financial audits.
+
+REQUIRED STAGING CHECKS
+[ ] All existing routes load with no Python or template errors.
+[ ] Login/signup, Google OAuth if enabled, reset, recovery, logout and old chats work.
+[ ] Studio opens and closes correctly; keyboard, tools and companion remain optional.
+[ ] Turkish -> Arabic -> English and all other languages, refresh and re-login; verify
+    labels and placeholders, RTL layout, settings/help, and no unintended content edits.
+[ ] Desktop/mobile sizing, beige default, all appearance presets, dark/light theme.
+[ ] Calculator, labs, CV, spreadsheet, ledger, exports and personal tools operate.
+[ ] Streaming, attachments, Telegram if configured, quota and privacy behavior.
+[ ] Run Render logs review and verify existing accounts and saved conversations.

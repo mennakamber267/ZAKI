@@ -1,0 +1,5 @@
+# Add these to the existing requirements.txt (do not replace it).
+python-docx>=1.1,<2
+openpyxl>=3.1,<4
+python-pptx>=1.0,<2
+reportlab>=4,<5
