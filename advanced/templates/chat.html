@@ -1,0 +1,2285 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t.brand_name }} — {{ t.ai_spaces }}{% endblock %}
+
+{% block body_class %}workspace-body{% endblock %}
+
+{% set chat_local = {"en": {"local_incomplete": "Response incomplete or still processing.", "local_markdown": "Export Markdown", "local_commands": "Quick commands", "local_file_limit": "Up to 3 files, 5 MB each.", "local_title": "Conversation title", "local_delete_chat": "This conversation will be permanently removed from your saved history.", "local_delete_account": "This action is permanent. Enter your password to confirm.", "local_delete_account_info": "Permanently remove your account and associated saved conversations.", "local_enabled": "Enabled", "local_verified": "Verified", "local_not_configured": "Not configured", "local_view": "View", "local_open": "Open", "pet_character": "Pet character", "pet_cat": "Cat", "pet_rabbit": "Rabbit", "pet_bear": "Bear", "zs_help": "How to use ZAKI", "zs_intro": "A quick guide to your workspace.", "zs_h1": "Type a question and press Send.", "zs_h2": "Open Tools to choose an assistant and add a prompt.", "zs_h3": "Use the optional calculator or touch keyboard.", "zs_h4": "Create documents in Studio and download them.", "zs_h5": "Enable your companion in Appearance.", "zs_h6": "Manage your account and privacy in Settings.", "zs_data": "Manage your conversations and account data.", "zs_export": "Download your saved conversations as JSON.", "zs_temporary": "Start a chat without saving it to history.", "zs_privacy": "Learn how ZAKI handles your data.", "zs_appearance": "Choose how your workspace looks.", "zs_palette": "Color theme", "zs_size": "Text size", "zs_round": "Bubble roundness", "zs_motion": "Reduce motion", "zs_reset": "Reset appearance", "zs_studio": "Studio & tools", "zs_tools_hint": "Find a tool or switch your AI space.", "zs_profile_intro": "Manage how ZAKI knows you.", "zs_profile_name": "This is how ZAKI will address you.", "zs_saved_account": "Saved to your account.", "zs_familiar": "Make ZAKI feel more familiar.", "zs_interface_lang": "Choose your preferred interface language.", "zs_response_lang": "ZAKI follows your message language or your requested language.", "zs_language_notice": "Changing the website language does not translate or delete existing conversations.", "zs_personalize": "Tell ZAKI how you prefer to work.", "zs_memory_note": "Allow ZAKI to use your saved preferences.", "zs_preference_question": "What should ZAKI know about you?", "zs_preference_warning": "Avoid entering passwords or sensitive information.", "zs_security_intro": "Manage your account protection.", "zs_login_code": "A verification code is required at login.", "zs_password_note": "Change your password using email verification.", "zs_backup_note": "Recover your registered email securely.", "zs_backup_manage": "Manage verified backup email", "zs_preference_placeholder": "For example: Explain things simply, use examples, and keep answers organized.", "zs_assistants": "Assistants", "zs_calculator": "Calculator", "zs_keyboard": "Keyboard", "zs_lab": "Lab", "zs_advanced": "More lab tools", "zs_focus": "Focus", "zs_cv": "CV", "zs_fitness": "Fitness & sports", "zs_documents": "Documents", "zs_study": "Study", "zs_accounting": "Accounting", "zs_spreadsheet": "Spreadsheet", "zs_cv_templates": "CV templates", "zs_personal_tools": "Personal tools", "zs_quiz": "Quiz", "zs_preferences": "Preferences", "zs_palette0": "Classic Beige", "zs_palette1": "Burgundy", "zs_palette2": "Midnight", "zs_palette3": "Sage Green", "zs_palette4": "Lavender", "zs_palette5": "Rose", "zs_palette6": "Ocean Blue", "zs_palette7": "Mocha", "zs_palette8": "Monochrome", "zs_close": "Close", "zs_tool_categories": "Tool categories", "home_explore": "Explore your workspace", "home_description": "Everything you need, in one place.", "home_all": "All tools", "home_quick": "Quick access", "home_solve": "Solve and calculate", "home_learn": "Learn and practice", "home_create": "Create and export", "home_organize": "Organize your day"}, "ar": {"local_incomplete": "الرد غير مكتمل أو لا يزال قيد المعالجة.", "local_markdown": "تصدير Markdown", "local_commands": "أوامر سريعة", "local_file_limit": "حتى 3 ملفات، 5 ميغابايت لكل ملف.", "local_title": "عنوان المحادثة", "local_delete_chat": "ستُحذف هذه المحادثة نهائيًا من سجلك المحفوظ.", "local_delete_account": "هذا الإجراء نهائي. أدخل كلمة المرور للتأكيد.", "local_delete_account_info": "حذف حسابك والمحادثات المحفوظة المرتبطة به نهائيًا.", "local_enabled": "مفعّل", "local_verified": "تم التحقق", "local_not_configured": "غير مُعدّ", "local_view": "عرض", "local_open": "فتح", "pet_character": "شخصية الحيوان", "pet_cat": "قطة", "pet_rabbit": "أرنب", "pet_bear": "دب", "zs_help": "كيفية استخدام زكي", "zs_intro": "دليل سريع لمساحة العمل.", "zs_h1": "اكتب سؤالك واضغط على إرسال.", "zs_h2": "افتح الأدوات لاختيار مساعد وإضافة طلب.", "zs_h3": "استخدم الآلة الحاسبة أو لوحة المفاتيح الاختيارية.", "zs_h4": "أنشئ المستندات في الاستوديو وحمّلها.", "zs_h5": "فعّل رفيقك من إعدادات المظهر.", "zs_h6": "أدر حسابك وخصوصيتك من الإعدادات.", "zs_data": "إدارة محادثاتك وبيانات حسابك.", "zs_export": "حمّل محادثاتك المحفوظة بصيغة JSON.", "zs_temporary": "ابدأ محادثة دون حفظها في السجل.", "zs_privacy": "تعرّف على كيفية تعامل زكي مع بياناتك.", "zs_appearance": "اختر مظهر مساحة عملك.", "zs_palette": "ألوان المظهر", "zs_size": "حجم النص", "zs_round": "استدارة الفقاعات", "zs_motion": "تقليل الحركة", "zs_reset": "إعادة ضبط المظهر", "zs_studio": "الاستوديو والأدوات", "zs_tools_hint": "ابحث عن أداة أو غيّر مساحة الذكاء الاصطناعي.", "zs_profile_intro": "تحكّم في كيفية تعرّف زكي عليك.", "zs_profile_name": "هذه هي الطريقة التي سيناديك بها زكي.", "zs_saved_account": "محفوظ في حسابك.", "zs_familiar": "اجعل زكي أقرب إليك.", "zs_interface_lang": "اختر لغة الواجهة المفضلة لديك.", "zs_response_lang": "يتبع زكي لغة رسالتك أو اللغة التي تطلبها.", "zs_language_notice": "تغيير لغة الموقع لا يترجم المحادثات السابقة ولا يحذفها.", "zs_personalize": "أخبر زكي بطريقة العمل التي تفضلها.", "zs_memory_note": "اسمح لزكي باستخدام تفضيلاتك المحفوظة.", "zs_preference_question": "ماذا تريد أن يعرف زكي عنك؟", "zs_preference_warning": "تجنب إدخال كلمات المرور أو المعلومات الحساسة.", "zs_security_intro": "أدر حماية حسابك.", "zs_login_code": "يلزم رمز تحقق عند تسجيل الدخول.", "zs_password_note": "غيّر كلمة المرور من خلال التحقق بالبريد الإلكتروني.", "zs_backup_note": "استعد بريدك المسجل بأمان.", "zs_backup_manage": "إدارة البريد الاحتياطي الموثّق", "zs_preference_placeholder": "مثلاً: اشرح ببساطة، واستخدم أمثلة، ونظّم الإجابات.", "zs_assistants": "المساعدون", "zs_calculator": "الآلة الحاسبة", "zs_keyboard": "لوحة المفاتيح", "zs_lab": "المختبر", "zs_advanced": "أدوات مختبر إضافية", "zs_focus": "التركيز", "zs_cv": "السيرة الذاتية", "zs_fitness": "اللياقة والرياضة", "zs_documents": "المستندات", "zs_study": "الدراسة", "zs_accounting": "المحاسبة", "zs_spreadsheet": "جدول البيانات", "zs_cv_templates": "قوالب السيرة الذاتية", "zs_personal_tools": "الأدوات الشخصية", "zs_quiz": "اختبار", "zs_preferences": "التفضيلات", "zs_palette0": "بيج كلاسيكي", "zs_palette1": "عنابي", "zs_palette2": "منتصف الليل", "zs_palette3": "أخضر مريمي", "zs_palette4": "لافندر", "zs_palette5": "وردي", "zs_palette6": "أزرق المحيط", "zs_palette7": "موكا", "zs_palette8": "أحادي اللون", "zs_close": "إغلاق", "zs_tool_categories": "فئات الأدوات", "home_explore": "استكشف مساحة عملك", "home_description": "كل ما تحتاجه في مكان واحد.", "home_all": "كل الأدوات", "home_quick": "وصول سريع", "home_solve": "حل واحسب", "home_learn": "تعلّم وتدرّب", "home_create": "أنشئ وصدّر", "home_organize": "نظّم يومك"}, "tr": {"local_incomplete": "Yanıt tamamlanmadı veya hâlâ işleniyor.", "local_markdown": "Markdown olarak dışa aktar", "local_commands": "Hızlı komutlar", "local_file_limit": "En fazla 3 dosya, her biri 5 MB.", "local_title": "Sohbet başlığı", "local_delete_chat": "Bu sohbet kayıtlı geçmişinizden kalıcı olarak silinecek.", "local_delete_account": "Bu işlem kalıcıdır. Onaylamak için şifrenizi girin.", "local_delete_account_info": "Hesabınızı ve ilişkili kayıtlı sohbetleri kalıcı olarak silin.", "local_enabled": "Etkin", "local_verified": "Doğrulandı", "local_not_configured": "Yapılandırılmadı", "local_view": "Görüntüle", "local_open": "Aç", "pet_character": "Evcil hayvan karakteri", "pet_cat": "Kedi", "pet_rabbit": "Tavşan", "pet_bear": "Ayı", "zs_help": "ZAKI nasıl kullanılır?", "zs_intro": "Çalışma alanınız için kısa rehber.", "zs_h1": "Sorunuzu yazın ve Gönder’e basın.", "zs_h2": "Araçlardan asistan seçip istem ekleyin.", "zs_h3": "İsteğe bağlı hesap makinesini veya klavyeyi kullanın.", "zs_h4": "Stüdyoda belge oluşturup indirin.", "zs_h5": "Görünüm ayarlarından dostunuzu etkinleştirin.", "zs_h6": "Hesap ve gizliliği Ayarlar’dan yönetin.", "zs_data": "Sohbetlerinizi ve hesap verilerinizi yönetin.", "zs_export": "Kayıtlı sohbetleri JSON olarak indirin.", "zs_temporary": "Geçmişe kaydetmeden sohbet başlatın.", "zs_privacy": "ZAKI’nin verilerinizi nasıl işlediğini öğrenin.", "zs_appearance": "Çalışma alanınızın görünümünü seçin.", "zs_palette": "Renk teması", "zs_size": "Yazı boyutu", "zs_round": "Balon yuvarlaklığı", "zs_motion": "Hareketi azalt", "zs_reset": "Görünümü sıfırla", "zs_studio": "Stüdyo ve araçlar", "zs_tools_hint": "Bir araç bulun veya yapay zekâ alanınızı değiştirin.", "zs_profile_intro": "ZAKI’nin sizi nasıl tanıyacağını yönetin.", "zs_profile_name": "ZAKI size bu şekilde hitap edecek.", "zs_saved_account": "Hesabınıza kaydedildi.", "zs_familiar": "ZAKI’yi kendinize daha yakın hâle getirin.", "zs_interface_lang": "Tercih ettiğiniz arayüz dilini seçin.", "zs_response_lang": "ZAKI mesajınızın dilini veya istediğiniz dili kullanır.", "zs_language_notice": "Site dilini değiştirmek mevcut sohbetleri çevirmez veya silmez.", "zs_personalize": "Nasıl çalışmayı tercih ettiğinizi ZAKI’ye anlatın.", "zs_memory_note": "ZAKI’nin kayıtlı tercihlerinizi kullanmasına izin verin.", "zs_preference_question": "ZAKI sizin hakkınızda ne bilmeli?", "zs_preference_warning": "Şifre veya hassas bilgi girmeyin.", "zs_security_intro": "Hesabınızın güvenliğini yönetin.", "zs_login_code": "Girişte doğrulama kodu gerekir.", "zs_password_note": "E-posta doğrulamasıyla şifrenizi değiştirin.", "zs_backup_note": "Kayıtlı e-postanızı güvenle kurtarın.", "zs_backup_manage": "Doğrulanmış yedek e-postayı yönet", "zs_preference_placeholder": "Örneğin: Basitçe açıkla, örnek kullan ve yanıtları düzenli tut.", "zs_assistants": "Asistanlar", "zs_calculator": "Hesap makinesi", "zs_keyboard": "Klavye", "zs_lab": "Laboratuvar", "zs_advanced": "Diğer laboratuvar araçları", "zs_focus": "Odaklanma", "zs_cv": "Özgeçmiş", "zs_fitness": "Fitness ve spor", "zs_documents": "Belgeler", "zs_study": "Ders çalışma", "zs_accounting": "Muhasebe", "zs_spreadsheet": "Elektronik tablo", "zs_cv_templates": "Özgeçmiş şablonları", "zs_personal_tools": "Kişisel araçlar", "zs_quiz": "Test", "zs_preferences": "Tercihler", "zs_palette0": "Klasik bej", "zs_palette1": "Bordo", "zs_palette2": "Gece yarısı", "zs_palette3": "Adaçayı yeşili", "zs_palette4": "Lavanta", "zs_palette5": "Gül pembesi", "zs_palette6": "Okyanus mavisi", "zs_palette7": "Moka", "zs_palette8": "Tek renk", "zs_close": "Kapat", "zs_tool_categories": "Araç kategorileri", "home_explore": "Çalışma alanını keşfet", "home_description": "İhtiyacın olan her şey tek yerde.", "home_all": "Tüm araçlar", "home_quick": "Hızlı erişim", "home_solve": "Çöz ve hesapla", "home_learn": "Öğren ve pratik yap", "home_create": "Oluştur ve dışa aktar", "home_organize": "Gününü düzenle"}, "de": {"local_incomplete": "Antwort unvollständig oder noch in Bearbeitung.", "local_markdown": "Markdown exportieren", "local_commands": "Schnellbefehle", "local_file_limit": "Bis zu 3 Dateien mit je 5 MB.", "local_title": "Unterhaltungstitel", "local_delete_chat": "Diese Unterhaltung wird dauerhaft aus deinem Verlauf gelöscht.", "local_delete_account": "Diese Aktion ist endgültig. Gib dein Passwort zur Bestätigung ein.", "local_delete_account_info": "Dein Konto und zugehörige gespeicherte Unterhaltungen dauerhaft löschen.", "local_enabled": "Aktiviert", "local_verified": "Bestätigt", "local_not_configured": "Nicht eingerichtet", "local_view": "Ansehen", "local_open": "Öffnen", "pet_character": "Tierfigur", "pet_cat": "Katze", "pet_rabbit": "Kaninchen", "pet_bear": "Bär", "zs_help": "ZAKI verwenden", "zs_intro": "Kurzanleitung für deinen Arbeitsbereich.", "zs_h1": "Frage eingeben und auf Senden drücken.", "zs_h2": "Werkzeuge öffnen, Assistent wählen und Anfrage hinzufügen.", "zs_h3": "Optionalen Rechner oder Tastatur verwenden.", "zs_h4": "Dokumente im Studio erstellen und herunterladen.", "zs_h5": "Begleiter unter Darstellung aktivieren.", "zs_h6": "Konto und Datenschutz in Einstellungen verwalten.", "zs_data": "Unterhaltungen und Kontodaten verwalten.", "zs_export": "Gespeicherte Unterhaltungen als JSON herunterladen.", "zs_temporary": "Chat ohne Speicherung im Verlauf starten.", "zs_privacy": "Erfahren, wie ZAKI Daten verarbeitet.", "zs_appearance": "Darstellung des Arbeitsbereichs wählen.", "zs_palette": "Farbschema", "zs_size": "Textgröße", "zs_round": "Blasenrundung", "zs_motion": "Bewegung reduzieren", "zs_reset": "Darstellung zurücksetzen", "zs_studio": "Studio und Werkzeuge", "zs_tools_hint": "Finde ein Werkzeug oder wechsle deinen KI-Bereich.", "zs_profile_intro": "Verwalte, wie ZAKI dich kennt.", "zs_profile_name": "So wird dich ZAKI ansprechen.", "zs_saved_account": "In deinem Konto gespeichert.", "zs_familiar": "Passe ZAKI an dich an.", "zs_interface_lang": "Wähle deine bevorzugte Oberflächensprache.", "zs_response_lang": "ZAKI folgt der Sprache deiner Nachricht oder deiner Sprachwahl.", "zs_language_notice": "Ein Sprachwechsel übersetzt oder löscht keine vorhandenen Unterhaltungen.", "zs_personalize": "Teile ZAKI mit, wie du arbeiten möchtest.", "zs_memory_note": "Erlaube ZAKI, deine gespeicherten Einstellungen zu verwenden.", "zs_preference_question": "Was soll ZAKI über dich wissen?", "zs_preference_warning": "Gib keine Passwörter oder sensiblen Daten ein.", "zs_security_intro": "Verwalte deinen Kontoschutz.", "zs_login_code": "Bei der Anmeldung ist ein Bestätigungscode erforderlich.", "zs_password_note": "Ändere dein Passwort per E-Mail-Bestätigung.", "zs_backup_note": "Stelle deine registrierte E-Mail sicher wieder her.", "zs_backup_manage": "Bestätigte Ersatz-E-Mail verwalten", "zs_preference_placeholder": "Zum Beispiel: Einfach erklären, Beispiele nutzen und Antworten gliedern.", "zs_assistants": "Assistenten", "zs_calculator": "Taschenrechner", "zs_keyboard": "Tastatur", "zs_lab": "Labor", "zs_advanced": "Weitere Laborwerkzeuge", "zs_focus": "Fokus", "zs_cv": "Lebenslauf", "zs_fitness": "Fitness und Sport", "zs_documents": "Dokumente", "zs_study": "Lernen", "zs_accounting": "Buchhaltung", "zs_spreadsheet": "Tabelle", "zs_cv_templates": "Lebenslaufvorlagen", "zs_personal_tools": "Persönliche Werkzeuge", "zs_quiz": "Quiz", "zs_preferences": "Einstellungen", "zs_palette0": "Klassisches Beige", "zs_palette1": "Bordeaux", "zs_palette2": "Mitternacht", "zs_palette3": "Salbeigrün", "zs_palette4": "Lavendel", "zs_palette5": "Rosé", "zs_palette6": "Ozeanblau", "zs_palette7": "Mokka", "zs_palette8": "Monochrom", "zs_close": "Schließen", "zs_tool_categories": "Werkzeugkategorien", "home_explore": "Entdecke deinen Arbeitsbereich", "home_description": "Alles, was du brauchst, an einem Ort.", "home_all": "Alle Werkzeuge", "home_quick": "Schnellzugriff", "home_solve": "Lösen und berechnen", "home_learn": "Lernen und üben", "home_create": "Erstellen und exportieren", "home_organize": "Organisiere deinen Tag"}, "fr": {"local_incomplete": "Réponse incomplète ou en cours de traitement.", "local_markdown": "Exporter en Markdown", "local_commands": "Commandes rapides", "local_file_limit": "Jusqu’à 3 fichiers de 5 Mo chacun.", "local_title": "Titre de la conversation", "local_delete_chat": "Cette conversation sera définitivement supprimée de votre historique.", "local_delete_account": "Cette action est irréversible. Saisissez votre mot de passe pour confirmer.", "local_delete_account_info": "Supprimer définitivement votre compte et les conversations enregistrées associées.", "local_enabled": "Activé", "local_verified": "Vérifié", "local_not_configured": "Non configuré", "local_view": "Afficher", "local_open": "Ouvrir", "pet_character": "Animal animé", "pet_cat": "Chat", "pet_rabbit": "Lapin", "pet_bear": "Ours", "zs_help": "Comment utiliser ZAKI", "zs_intro": "Guide rapide de votre espace.", "zs_h1": "Saisissez une question et appuyez sur Envoyer.", "zs_h2": "Ouvrez les outils pour choisir un assistant et ajouter une demande.", "zs_h3": "Utilisez la calculatrice ou le clavier facultatif.", "zs_h4": "Créez et téléchargez des documents dans Studio.", "zs_h5": "Activez votre compagnon dans Apparence.", "zs_h6": "Gérez votre compte et votre confidentialité dans les paramètres.", "zs_data": "Gérez vos conversations et données de compte.", "zs_export": "Téléchargez vos conversations enregistrées en JSON.", "zs_temporary": "Démarrez une conversation sans historique.", "zs_privacy": "Découvrez comment ZAKI traite vos données.", "zs_appearance": "Choisissez l’apparence de votre espace.", "zs_palette": "Thème de couleurs", "zs_size": "Taille du texte", "zs_round": "Arrondi des bulles", "zs_motion": "Réduire les animations", "zs_reset": "Réinitialiser l’apparence", "zs_studio": "Studio et outils", "zs_tools_hint": "Trouvez un outil ou changez d’espace IA.", "zs_profile_intro": "Gérez la façon dont ZAKI vous connaît.", "zs_profile_name": "ZAKI vous appellera ainsi.", "zs_saved_account": "Enregistré dans votre compte.", "zs_familiar": "Adaptez ZAKI à vos préférences.", "zs_interface_lang": "Choisissez la langue de l’interface.", "zs_response_lang": "ZAKI suit la langue de votre message ou celle que vous demandez.", "zs_language_notice": "Changer la langue du site ne traduit ni ne supprime vos conversations existantes.", "zs_personalize": "Indiquez à ZAKI votre méthode de travail préférée.", "zs_memory_note": "Autorisez ZAKI à utiliser vos préférences enregistrées.", "zs_preference_question": "Que doit savoir ZAKI sur vous ?", "zs_preference_warning": "Évitez de saisir des mots de passe ou des informations sensibles.", "zs_security_intro": "Gérez la protection de votre compte.", "zs_login_code": "Un code de vérification est requis à la connexion.", "zs_password_note": "Modifiez votre mot de passe par vérification électronique.", "zs_backup_note": "Récupérez votre adresse inscrite en toute sécurité.", "zs_backup_manage": "Gérer l’adresse de secours vérifiée", "zs_preference_placeholder": "Par exemple : expliquez simplement, donnez des exemples et structurez les réponses.", "zs_assistants": "Assistants", "zs_calculator": "Calculatrice", "zs_keyboard": "Clavier", "zs_lab": "Laboratoire", "zs_advanced": "Autres outils de laboratoire", "zs_focus": "Concentration", "zs_cv": "CV", "zs_fitness": "Fitness et sport", "zs_documents": "Documents", "zs_study": "Études", "zs_accounting": "Comptabilité", "zs_spreadsheet": "Tableur", "zs_cv_templates": "Modèles de CV", "zs_personal_tools": "Outils personnels", "zs_quiz": "Quiz", "zs_preferences": "Préférences", "zs_palette0": "Beige classique", "zs_palette1": "Bordeaux", "zs_palette2": "Minuit", "zs_palette3": "Vert sauge", "zs_palette4": "Lavande", "zs_palette5": "Rose", "zs_palette6": "Bleu océan", "zs_palette7": "Moka", "zs_palette8": "Monochrome", "zs_close": "Fermer", "zs_tool_categories": "Catégories d’outils", "home_explore": "Explore ton espace de travail", "home_description": "Tout ce dont tu as besoin au même endroit.", "home_all": "Tous les outils", "home_quick": "Accès rapide", "home_solve": "Résoudre et calculer", "home_learn": "Apprendre et pratiquer", "home_create": "Créer et exporter", "home_organize": "Organiser ta journée"}, "es": {"local_incomplete": "Respuesta incompleta o aún en proceso.", "local_markdown": "Exportar Markdown", "local_commands": "Comandos rápidos", "local_file_limit": "Hasta 3 archivos de 5 MB cada uno.", "local_title": "Título de la conversación", "local_delete_chat": "Esta conversación se eliminará permanentemente de tu historial.", "local_delete_account": "Esta acción es permanente. Introduce tu contraseña para confirmar.", "local_delete_account_info": "Elimina permanentemente tu cuenta y las conversaciones guardadas asociadas.", "local_enabled": "Activado", "local_verified": "Verificado", "local_not_configured": "Sin configurar", "local_view": "Ver", "local_open": "Abrir", "pet_character": "Mascota animada", "pet_cat": "Gato", "pet_rabbit": "Conejo", "pet_bear": "Oso", "zs_help": "Cómo usar ZAKI", "zs_intro": "Guía rápida de tu espacio.", "zs_h1": "Escribe una pregunta y pulsa Enviar.", "zs_h2": "Abre Herramientas para elegir un asistente y añadir una solicitud.", "zs_h3": "Usa la calculadora o el teclado opcional.", "zs_h4": "Crea y descarga documentos en Studio.", "zs_h5": "Activa tu compañero en Apariencia.", "zs_h6": "Gestiona tu cuenta y privacidad en Ajustes.", "zs_data": "Gestiona tus conversaciones y datos de cuenta.", "zs_export": "Descarga tus conversaciones guardadas en JSON.", "zs_temporary": "Inicia un chat sin guardarlo en el historial.", "zs_privacy": "Descubre cómo ZAKI trata tus datos.", "zs_appearance": "Elige el aspecto de tu espacio.", "zs_palette": "Tema de colores", "zs_size": "Tamaño del texto", "zs_round": "Redondeo de burbujas", "zs_motion": "Reducir movimiento", "zs_reset": "Restablecer apariencia", "zs_studio": "Estudio y herramientas", "zs_tools_hint": "Busca una herramienta o cambia tu espacio de IA.", "zs_profile_intro": "Gestiona cómo te conoce ZAKI.", "zs_profile_name": "Así se dirigirá ZAKI a ti.", "zs_saved_account": "Guardado en tu cuenta.", "zs_familiar": "Adapta ZAKI a ti.", "zs_interface_lang": "Elige el idioma de la interfaz.", "zs_response_lang": "ZAKI sigue el idioma de tu mensaje o el que solicites.", "zs_language_notice": "Cambiar el idioma del sitio no traduce ni elimina conversaciones existentes.", "zs_personalize": "Indica a ZAKI cómo prefieres trabajar.", "zs_memory_note": "Permite a ZAKI usar tus preferencias guardadas.", "zs_preference_question": "¿Qué debería saber ZAKI sobre ti?", "zs_preference_warning": "Evita introducir contraseñas o datos sensibles.", "zs_security_intro": "Gestiona la protección de tu cuenta.", "zs_login_code": "Se requiere un código de verificación al iniciar sesión.", "zs_password_note": "Cambia tu contraseña mediante verificación por correo.", "zs_backup_note": "Recupera tu correo registrado de forma segura.", "zs_backup_manage": "Gestionar correo de respaldo verificado", "zs_preference_placeholder": "Por ejemplo: explica de forma sencilla, usa ejemplos y organiza las respuestas.", "zs_assistants": "Asistentes", "zs_calculator": "Calculadora", "zs_keyboard": "Teclado", "zs_lab": "Laboratorio", "zs_advanced": "Más herramientas de laboratorio", "zs_focus": "Concentración", "zs_cv": "CV", "zs_fitness": "Fitness y deportes", "zs_documents": "Documentos", "zs_study": "Estudio", "zs_accounting": "Contabilidad", "zs_spreadsheet": "Hoja de cálculo", "zs_cv_templates": "Plantillas de CV", "zs_personal_tools": "Herramientas personales", "zs_quiz": "Cuestionario", "zs_preferences": "Preferencias", "zs_palette0": "Beige clásico", "zs_palette1": "Burdeos", "zs_palette2": "Medianoche", "zs_palette3": "Verde salvia", "zs_palette4": "Lavanda", "zs_palette5": "Rosa", "zs_palette6": "Azul océano", "zs_palette7": "Moca", "zs_palette8": "Monocromo", "zs_close": "Cerrar", "zs_tool_categories": "Categorías de herramientas", "home_explore": "Explora tu espacio de trabajo", "home_description": "Todo lo que necesitas en un solo lugar.", "home_all": "Todas las herramientas", "home_quick": "Acceso rápido", "home_solve": "Resolver y calcular", "home_learn": "Aprender y practicar", "home_create": "Crear y exportar", "home_organize": "Organizar tu día"}, "it": {"local_incomplete": "Risposta incompleta o ancora in elaborazione.", "local_markdown": "Esporta Markdown", "local_commands": "Comandi rapidi", "local_file_limit": "Fino a 3 file da 5 MB ciascuno.", "local_title": "Titolo della conversazione", "local_delete_chat": "Questa conversazione sarà eliminata definitivamente dalla cronologia.", "local_delete_account": "Questa azione è irreversibile. Inserisci la password per confermare.", "local_delete_account_info": "Elimina definitivamente il tuo account e le conversazioni salvate associate.", "local_enabled": "Attivo", "local_verified": "Verificato", "local_not_configured": "Non configurato", "local_view": "Visualizza", "local_open": "Apri", "pet_character": "Personaggio animale", "pet_cat": "Gatto", "pet_rabbit": "Coniglio", "pet_bear": "Orso", "zs_help": "Come usare ZAKI", "zs_intro": "Guida rapida al tuo spazio.", "zs_h1": "Scrivi una domanda e premi Invia.", "zs_h2": "Apri gli strumenti per scegliere un assistente e aggiungere una richiesta.", "zs_h3": "Usa la calcolatrice o la tastiera opzionale.", "zs_h4": "Crea e scarica documenti in Studio.", "zs_h5": "Attiva il compagno in Aspetto.", "zs_h6": "Gestisci account e privacy nelle impostazioni.", "zs_data": "Gestisci conversazioni e dati dell’account.", "zs_export": "Scarica le conversazioni salvate in JSON.", "zs_temporary": "Avvia una chat senza salvarla nella cronologia.", "zs_privacy": "Scopri come ZAKI gestisce i dati.", "zs_appearance": "Scegli l’aspetto del tuo spazio.", "zs_palette": "Tema colori", "zs_size": "Dimensione testo", "zs_round": "Arrotondamento bolle", "zs_motion": "Riduci movimento", "zs_reset": "Ripristina aspetto", "zs_studio": "Studio e strumenti", "zs_tools_hint": "Trova uno strumento o cambia spazio IA.", "zs_profile_intro": "Gestisci come ZAKI ti conosce.", "zs_profile_name": "ZAKI si rivolgerà a te così.", "zs_saved_account": "Salvato nel tuo account.", "zs_familiar": "Adatta ZAKI alle tue esigenze.", "zs_interface_lang": "Scegli la lingua dell’interfaccia.", "zs_response_lang": "ZAKI segue la lingua del messaggio o quella richiesta.", "zs_language_notice": "Cambiare lingua del sito non traduce né elimina le conversazioni esistenti.", "zs_personalize": "Indica a ZAKI come preferisci lavorare.", "zs_memory_note": "Consenti a ZAKI di usare le preferenze salvate.", "zs_preference_question": "Cosa dovrebbe sapere ZAKI di te?", "zs_preference_warning": "Evita di inserire password o informazioni sensibili.", "zs_security_intro": "Gestisci la protezione del tuo account.", "zs_login_code": "Per accedere serve un codice di verifica.", "zs_password_note": "Cambia la password tramite verifica via e-mail.", "zs_backup_note": "Recupera in sicurezza la tua e-mail registrata.", "zs_backup_manage": "Gestisci l’e-mail di riserva verificata", "zs_preference_placeholder": "Ad esempio: spiega in modo semplice, usa esempi e organizza le risposte.", "zs_assistants": "Assistenti", "zs_calculator": "Calcolatrice", "zs_keyboard": "Tastiera", "zs_lab": "Laboratorio", "zs_advanced": "Altri strumenti di laboratorio", "zs_focus": "Concentrazione", "zs_cv": "CV", "zs_fitness": "Fitness e sport", "zs_documents": "Documenti", "zs_study": "Studio", "zs_accounting": "Contabilità", "zs_spreadsheet": "Foglio di calcolo", "zs_cv_templates": "Modelli CV", "zs_personal_tools": "Strumenti personali", "zs_quiz": "Quiz", "zs_preferences": "Preferenze", "zs_palette0": "Beige classico", "zs_palette1": "Bordeaux", "zs_palette2": "Mezzanotte", "zs_palette3": "Verde salvia", "zs_palette4": "Lavanda", "zs_palette5": "Rosa", "zs_palette6": "Blu oceano", "zs_palette7": "Moka", "zs_palette8": "Monocromatico", "zs_close": "Chiudi", "zs_tool_categories": "Categorie di strumenti", "home_explore": "Esplora il tuo spazio di lavoro", "home_description": "Tutto ciò che ti serve in un unico posto.", "home_all": "Tutti gli strumenti", "home_quick": "Accesso rapido", "home_solve": "Risolvi e calcola", "home_learn": "Impara e fai pratica", "home_create": "Crea ed esporta", "home_organize": "Organizza la giornata"}, "pt": {"local_incomplete": "Resposta incompleta ou ainda em processamento.", "local_markdown": "Exportar Markdown", "local_commands": "Comandos rápidos", "local_file_limit": "Até 3 arquivos de 5 MB cada.", "local_title": "Título da conversa", "local_delete_chat": "Esta conversa será excluída permanentemente do seu histórico.", "local_delete_account": "Esta ação é permanente. Digite sua senha para confirmar.", "local_delete_account_info": "Exclua permanentemente sua conta e as conversas salvas associadas.", "local_enabled": "Ativado", "local_verified": "Verificado", "local_not_configured": "Não configurado", "local_view": "Ver", "local_open": "Abrir", "pet_character": "Animal animado", "pet_cat": "Gato", "pet_rabbit": "Coelho", "pet_bear": "Urso", "zs_help": "Como usar ZAKI", "zs_intro": "Guia rápido do seu espaço.", "zs_h1": "Digite uma pergunta e pressione Enviar.", "zs_h2": "Abra Ferramentas para escolher um assistente e adicionar um pedido.", "zs_h3": "Use a calculadora ou o teclado opcional.", "zs_h4": "Crie e baixe documentos no Studio.", "zs_h5": "Ative seu companheiro em Aparência.", "zs_h6": "Gerencie conta e privacidade nas configurações.", "zs_data": "Gerencie conversas e dados da conta.", "zs_export": "Baixe conversas salvas em JSON.", "zs_temporary": "Inicie um chat sem salvar no histórico.", "zs_privacy": "Saiba como ZAKI trata seus dados.", "zs_appearance": "Escolha a aparência do seu espaço.", "zs_palette": "Tema de cores", "zs_size": "Tamanho do texto", "zs_round": "Arredondamento dos balões", "zs_motion": "Reduzir movimento", "zs_reset": "Restaurar aparência", "zs_studio": "Estúdio e ferramentas", "zs_tools_hint": "Encontre uma ferramenta ou altere seu espaço de IA.", "zs_profile_intro": "Gerencie como ZAKI conhece você.", "zs_profile_name": "É assim que ZAKI vai chamar você.", "zs_saved_account": "Salvo na sua conta.", "zs_familiar": "Adapte ZAKI às suas preferências.", "zs_interface_lang": "Escolha o idioma da interface.", "zs_response_lang": "ZAKI segue o idioma da mensagem ou o idioma solicitado.", "zs_language_notice": "Alterar o idioma do site não traduz nem exclui conversas existentes.", "zs_personalize": "Diga ao ZAKI como prefere trabalhar.", "zs_memory_note": "Permita que ZAKI use suas preferências salvas.", "zs_preference_question": "O que ZAKI deve saber sobre você?", "zs_preference_warning": "Evite inserir senhas ou informações sensíveis.", "zs_security_intro": "Gerencie a proteção da sua conta.", "zs_login_code": "É necessário um código de verificação ao entrar.", "zs_password_note": "Altere sua senha por verificação de e-mail.", "zs_backup_note": "Recupere seu e-mail cadastrado com segurança.", "zs_backup_manage": "Gerenciar e-mail alternativo verificado", "zs_preference_placeholder": "Por exemplo: explique de forma simples, use exemplos e organize as respostas.", "zs_assistants": "Assistentes", "zs_calculator": "Calculadora", "zs_keyboard": "Teclado", "zs_lab": "Laboratório", "zs_advanced": "Mais ferramentas de laboratório", "zs_focus": "Foco", "zs_cv": "Currículo", "zs_fitness": "Fitness e esportes", "zs_documents": "Documentos", "zs_study": "Estudo", "zs_accounting": "Contabilidade", "zs_spreadsheet": "Planilha", "zs_cv_templates": "Modelos de currículo", "zs_personal_tools": "Ferramentas pessoais", "zs_quiz": "Questionário", "zs_preferences": "Preferências", "zs_palette0": "Bege clássico", "zs_palette1": "Bordô", "zs_palette2": "Meia-noite", "zs_palette3": "Verde sálvia", "zs_palette4": "Lavanda", "zs_palette5": "Rosa", "zs_palette6": "Azul oceano", "zs_palette7": "Mocha", "zs_palette8": "Monocromático", "zs_close": "Fechar", "zs_tool_categories": "Categorias de ferramentas", "home_explore": "Explora o teu espaço de trabalho", "home_description": "Tudo de que precisas num só lugar.", "home_all": "Todas as ferramentas", "home_quick": "Acesso rápido", "home_solve": "Resolver e calcular", "home_learn": "Aprender e praticar", "home_create": "Criar e exportar", "home_organize": "Organizar o dia"}, "ru": {"local_incomplete": "Ответ не завершён или ещё обрабатывается.", "local_markdown": "Экспорт Markdown", "local_commands": "Быстрые команды", "local_file_limit": "До 3 файлов по 5 МБ каждый.", "local_title": "Название беседы", "local_delete_chat": "Эта беседа будет навсегда удалена из истории.", "local_delete_account": "Это действие необратимо. Введите пароль для подтверждения.", "local_delete_account_info": "Навсегда удалить аккаунт и связанные сохранённые беседы.", "local_enabled": "Включено", "local_verified": "Подтверждено", "local_not_configured": "Не настроено", "local_view": "Просмотр", "local_open": "Открыть", "pet_character": "Персонаж", "pet_cat": "Кошка", "pet_rabbit": "Кролик", "pet_bear": "Медведь", "zs_help": "Как пользоваться ZAKI", "zs_intro": "Краткое руководство по рабочему пространству.", "zs_h1": "Введите вопрос и нажмите «Отправить».", "zs_h2": "Откройте инструменты, выберите помощника и добавьте запрос.", "zs_h3": "Используйте калькулятор или экранную клавиатуру.", "zs_h4": "Создавайте и скачивайте документы в студии.", "zs_h5": "Включите питомца в настройках внешнего вида.", "zs_h6": "Управляйте аккаунтом и конфиденциальностью в настройках.", "zs_data": "Управляйте беседами и данными аккаунта.", "zs_export": "Скачайте сохранённые беседы в JSON.", "zs_temporary": "Начните чат без сохранения в истории.", "zs_privacy": "Узнайте, как ZAKI обрабатывает данные.", "zs_appearance": "Выберите внешний вид рабочего пространства.", "zs_palette": "Цветовая тема", "zs_size": "Размер текста", "zs_round": "Скругление сообщений", "zs_motion": "Уменьшить анимацию", "zs_reset": "Сбросить оформление", "zs_studio": "Студия и инструменты", "zs_tools_hint": "Найдите инструмент или смените пространство ИИ.", "zs_profile_intro": "Управляйте тем, что ZAKI знает о вас.", "zs_profile_name": "Так ZAKI будет к вам обращаться.", "zs_saved_account": "Сохранено в вашем аккаунте.", "zs_familiar": "Настройте ZAKI под себя.", "zs_interface_lang": "Выберите язык интерфейса.", "zs_response_lang": "ZAKI отвечает на языке сообщения или на выбранном вами языке.", "zs_language_notice": "Смена языка сайта не переводит и не удаляет существующие чаты.", "zs_personalize": "Расскажите ZAKI, как вам удобно работать.", "zs_memory_note": "Разрешите ZAKI использовать сохранённые предпочтения.", "zs_preference_question": "Что ZAKI должен знать о вас?", "zs_preference_warning": "Не вводите пароли и конфиденциальные данные.", "zs_security_intro": "Управляйте защитой аккаунта.", "zs_login_code": "Для входа требуется код подтверждения.", "zs_password_note": "Смените пароль с подтверждением по почте.", "zs_backup_note": "Безопасно восстановите зарегистрированный адрес.", "zs_backup_manage": "Управление подтверждённой резервной почтой", "zs_preference_placeholder": "Например: объясняй просто, приводи примеры и структурируй ответы.", "zs_assistants": "Помощники", "zs_calculator": "Калькулятор", "zs_keyboard": "Клавиатура", "zs_lab": "Лаборатория", "zs_advanced": "Другие инструменты лаборатории", "zs_focus": "Фокус", "zs_cv": "Резюме", "zs_fitness": "Фитнес и спорт", "zs_documents": "Документы", "zs_study": "Учёба", "zs_accounting": "Бухгалтерия", "zs_spreadsheet": "Электронная таблица", "zs_cv_templates": "Шаблоны резюме", "zs_personal_tools": "Личные инструменты", "zs_quiz": "Тест", "zs_preferences": "Предпочтения", "zs_palette0": "Классический бежевый", "zs_palette1": "Бордовый", "zs_palette2": "Полночь", "zs_palette3": "Шалфейный", "zs_palette4": "Лавандовый", "zs_palette5": "Розовый", "zs_palette6": "Океанский синий", "zs_palette7": "Мокко", "zs_palette8": "Монохром", "zs_close": "Закрыть", "zs_tool_categories": "Категории инструментов", "home_explore": "Исследуй своё рабочее пространство", "home_description": "Всё необходимое в одном месте.", "home_all": "Все инструменты", "home_quick": "Быстрый доступ", "home_solve": "Решай и вычисляй", "home_learn": "Учись и практикуйся", "home_create": "Создавай и экспортируй", "home_organize": "Организуй свой день"}, "zh": {"local_incomplete": "回复尚未完成或仍在处理中。", "local_markdown": "导出 Markdown", "local_commands": "快捷命令", "local_file_limit": "最多3个文件，每个5 MB。", "local_title": "对话标题", "local_delete_chat": "此对话将从保存的历史记录中永久删除。", "local_delete_account": "此操作不可撤销。请输入密码确认。", "local_delete_account_info": "永久删除账户及关联的已保存对话。", "local_enabled": "已启用", "local_verified": "已验证", "local_not_configured": "未配置", "local_view": "查看", "local_open": "打开", "pet_character": "宠物角色", "pet_cat": "猫", "pet_rabbit": "兔子", "pet_bear": "熊", "zs_help": "如何使用 ZAKI", "zs_intro": "工作区快速指南。", "zs_h1": "输入问题并点击发送。", "zs_h2": "打开工具，选择助手并添加提示。", "zs_h3": "使用可选计算器或触屏键盘。", "zs_h4": "在工作室创建并下载文档。", "zs_h5": "在外观设置中启用伙伴。", "zs_h6": "在设置中管理账户和隐私。", "zs_data": "管理对话和账户数据。", "zs_export": "以 JSON 格式下载已保存的对话。", "zs_temporary": "开始不保存历史记录的对话。", "zs_privacy": "了解 ZAKI 如何处理数据。", "zs_appearance": "选择工作区外观。", "zs_palette": "配色主题", "zs_size": "文字大小", "zs_round": "气泡圆角", "zs_motion": "减少动画", "zs_reset": "重置外观", "zs_studio": "工作室与工具", "zs_tools_hint": "查找工具或切换 AI 空间。", "zs_profile_intro": "管理 ZAKI 对您的了解方式。", "zs_profile_name": "ZAKI 将以此称呼您。", "zs_saved_account": "已保存到您的账户。", "zs_familiar": "让 ZAKI 更符合您的习惯。", "zs_interface_lang": "选择您偏好的界面语言。", "zs_response_lang": "ZAKI 使用消息的语言或您指定的语言。", "zs_language_notice": "更改网站语言不会翻译或删除已有对话。", "zs_personalize": "告诉 ZAKI 您偏好的工作方式。", "zs_memory_note": "允许 ZAKI 使用您保存的偏好。", "zs_preference_question": "您希望 ZAKI 了解您哪些信息？", "zs_preference_warning": "请勿输入密码或敏感信息。", "zs_security_intro": "管理账户保护。", "zs_login_code": "登录需要验证码。", "zs_password_note": "通过电子邮件验证更改密码。", "zs_backup_note": "安全找回注册邮箱。", "zs_backup_manage": "管理已验证的备用邮箱", "zs_preference_placeholder": "例如：简单解释，提供示例，并保持答案条理清晰。", "zs_assistants": "助手", "zs_calculator": "计算器", "zs_keyboard": "键盘", "zs_lab": "实验室", "zs_advanced": "更多实验工具", "zs_focus": "专注", "zs_cv": "简历", "zs_fitness": "健身与运动", "zs_documents": "文档", "zs_study": "学习", "zs_accounting": "会计", "zs_spreadsheet": "电子表格", "zs_cv_templates": "简历模板", "zs_personal_tools": "个人工具", "zs_quiz": "测验", "zs_preferences": "偏好设置", "zs_palette0": "经典米色", "zs_palette1": "酒红色", "zs_palette2": "午夜色", "zs_palette3": "鼠尾草绿", "zs_palette4": "薰衣草紫", "zs_palette5": "玫瑰粉", "zs_palette6": "海洋蓝", "zs_palette7": "摩卡色", "zs_palette8": "单色", "zs_close": "关闭", "zs_tool_categories": "工具类别", "home_explore": "探索你的工作空间", "home_description": "所需工具，尽在一处。", "home_all": "全部工具", "home_quick": "快捷访问", "home_solve": "求解与计算", "home_learn": "学习与练习", "home_create": "创建与导出", "home_organize": "安排你的一天"}, "ja": {"local_incomplete": "回答が未完了、または処理中です。", "local_markdown": "Markdownをエクスポート", "local_commands": "クイックコマンド", "local_file_limit": "最大3ファイル、各5 MB。", "local_title": "会話のタイトル", "local_delete_chat": "この会話は保存履歴から完全に削除されます。", "local_delete_account": "この操作は取り消せません。パスワードを入力して確認してください。", "local_delete_account_info": "アカウントと関連する保存済み会話を完全に削除します。", "local_enabled": "有効", "local_verified": "確認済み", "local_not_configured": "未設定", "local_view": "表示", "local_open": "開く", "pet_character": "ペットの種類", "pet_cat": "猫", "pet_rabbit": "うさぎ", "pet_bear": "くま", "zs_help": "ZAKIの使い方", "zs_intro": "ワークスペースの簡単なガイド。", "zs_h1": "質問を入力して送信を押します。", "zs_h2": "ツールを開き、アシスタントを選んで指示を追加します。", "zs_h3": "電卓やタッチキーボードを使います。", "zs_h4": "スタジオで文書を作成してダウンロードします。", "zs_h5": "外観設定でペットを有効にします。", "zs_h6": "設定でアカウントとプライバシーを管理します。", "zs_data": "会話とアカウントデータを管理します。", "zs_export": "保存済みの会話をJSONでダウンロードします。", "zs_temporary": "履歴に保存しないチャットを開始します。", "zs_privacy": "ZAKIのデータ処理方法を確認します。", "zs_appearance": "ワークスペースの外観を選択します。", "zs_palette": "配色テーマ", "zs_size": "文字サイズ", "zs_round": "吹き出しの丸み", "zs_motion": "動きを減らす", "zs_reset": "外観をリセット", "zs_studio": "スタジオとツール", "zs_tools_hint": "ツールを探すか、AI スペースを切り替えます。", "zs_profile_intro": "ZAKI があなたを理解する方法を管理します。", "zs_profile_name": "ZAKI はこの名前であなたを呼びます。", "zs_saved_account": "アカウントに保存されました。", "zs_familiar": "ZAKI を自分好みに設定します。", "zs_interface_lang": "表示言語を選択してください。", "zs_response_lang": "ZAKI はメッセージの言語または指定された言語に従います。", "zs_language_notice": "サイトの言語を変更しても既存の会話は翻訳・削除されません。", "zs_personalize": "好みの作業方法を ZAKI に伝えます。", "zs_memory_note": "保存した設定を ZAKI が使用することを許可します。", "zs_preference_question": "ZAKI に何を知っておいてほしいですか？", "zs_preference_warning": "パスワードや機密情報は入力しないでください。", "zs_security_intro": "アカウントの保護を管理します。", "zs_login_code": "ログイン時に確認コードが必要です。", "zs_password_note": "メール認証でパスワードを変更します。", "zs_backup_note": "登録メールアドレスを安全に復元します。", "zs_backup_manage": "認証済みの予備メールを管理", "zs_preference_placeholder": "例：簡潔に説明し、例を使い、回答を整理してください。", "zs_assistants": "アシスタント", "zs_calculator": "電卓", "zs_keyboard": "キーボード", "zs_lab": "実験室", "zs_advanced": "その他の実験ツール", "zs_focus": "集中", "zs_cv": "履歴書", "zs_fitness": "フィットネスとスポーツ", "zs_documents": "文書", "zs_study": "学習", "zs_accounting": "会計", "zs_spreadsheet": "表計算", "zs_cv_templates": "履歴書テンプレート", "zs_personal_tools": "個人ツール", "zs_quiz": "クイズ", "zs_preferences": "設定", "zs_palette0": "クラシックベージュ", "zs_palette1": "バーガンディ", "zs_palette2": "ミッドナイト", "zs_palette3": "セージグリーン", "zs_palette4": "ラベンダー", "zs_palette5": "ローズ", "zs_palette6": "オーシャンブルー", "zs_palette7": "モカ", "zs_palette8": "モノクロ", "zs_close": "閉じる", "zs_tool_categories": "ツールの分類", "home_explore": "ワークスペースを探索", "home_description": "必要なものが一か所に。", "home_all": "すべてのツール", "home_quick": "クイックアクセス", "home_solve": "解く・計算する", "home_learn": "学ぶ・練習する", "home_create": "作成・エクスポート", "home_organize": "一日の計画"}, "ko": {"local_incomplete": "응답이 완료되지 않았거나 처리 중입니다.", "local_markdown": "Markdown 내보내기", "local_commands": "빠른 명령", "local_file_limit": "최대 3개 파일, 각 5 MB.", "local_title": "대화 제목", "local_delete_chat": "이 대화는 저장된 기록에서 영구 삭제됩니다.", "local_delete_account": "이 작업은 되돌릴 수 없습니다. 비밀번호를 입력해 확인하세요.", "local_delete_account_info": "계정과 관련된 저장 대화를 영구 삭제합니다.", "local_enabled": "활성화됨", "local_verified": "인증됨", "local_not_configured": "미설정", "local_view": "보기", "local_open": "열기", "pet_character": "반려동물 캐릭터", "pet_cat": "고양이", "pet_rabbit": "토끼", "pet_bear": "곰", "zs_help": "ZAKI 사용 방법", "zs_intro": "작업 공간 빠른 안내.", "zs_h1": "질문을 입력하고 보내기를 누르세요.", "zs_h2": "도구를 열어 도우미를 선택하고 요청을 추가하세요.", "zs_h3": "선택형 계산기 또는 터치 키보드를 사용하세요.", "zs_h4": "스튜디오에서 문서를 만들고 다운로드하세요.", "zs_h5": "외관 설정에서 반려 캐릭터를 활성화하세요.", "zs_h6": "설정에서 계정과 개인정보를 관리하세요.", "zs_data": "대화와 계정 데이터를 관리하세요.", "zs_export": "저장된 대화를 JSON으로 다운로드하세요.", "zs_temporary": "기록을 저장하지 않는 채팅을 시작하세요.", "zs_privacy": "ZAKI의 데이터 처리 방식을 확인하세요.", "zs_appearance": "작업 공간의 외관을 선택하세요.", "zs_palette": "색상 테마", "zs_size": "텍스트 크기", "zs_round": "말풍선 둥글기", "zs_motion": "동작 줄이기", "zs_reset": "외관 초기화", "zs_studio": "스튜디오 및 도구", "zs_tools_hint": "도구를 찾거나 AI 공간을 바꾸세요.", "zs_profile_intro": "ZAKI가 나를 이해하는 방식을 관리합니다.", "zs_profile_name": "ZAKI가 이렇게 부릅니다.", "zs_saved_account": "계정에 저장되었습니다.", "zs_familiar": "ZAKI를 취향에 맞게 설정하세요.", "zs_interface_lang": "원하는 인터페이스 언어를 선택하세요.", "zs_response_lang": "ZAKI는 메시지의 언어 또는 지정한 언어를 따릅니다.", "zs_language_notice": "사이트 언어를 바꿔도 기존 대화는 번역되거나 삭제되지 않습니다.", "zs_personalize": "선호하는 작업 방식을 ZAKI에게 알려 주세요.", "zs_memory_note": "ZAKI가 저장된 환경설정을 사용하도록 허용합니다.", "zs_preference_question": "ZAKI가 무엇을 알아야 하나요?", "zs_preference_warning": "비밀번호나 민감한 정보는 입력하지 마세요.", "zs_security_intro": "계정 보호를 관리합니다.", "zs_login_code": "로그인 시 인증 코드가 필요합니다.", "zs_password_note": "이메일 인증으로 비밀번호를 변경합니다.", "zs_backup_note": "등록 이메일을 안전하게 복구합니다.", "zs_backup_manage": "인증된 백업 이메일 관리", "zs_preference_placeholder": "예: 쉽게 설명하고 예시를 사용하며 답변을 정리해 주세요.", "zs_assistants": "어시스턴트", "zs_calculator": "계산기", "zs_keyboard": "키보드", "zs_lab": "실험실", "zs_advanced": "추가 실험 도구", "zs_focus": "집중", "zs_cv": "이력서", "zs_fitness": "피트니스 및 스포츠", "zs_documents": "문서", "zs_study": "학습", "zs_accounting": "회계", "zs_spreadsheet": "스프레드시트", "zs_cv_templates": "이력서 양식", "zs_personal_tools": "개인 도구", "zs_quiz": "퀴즈", "zs_preferences": "환경설정", "zs_palette0": "클래식 베이지", "zs_palette1": "버건디", "zs_palette2": "미드나이트", "zs_palette3": "세이지 그린", "zs_palette4": "라벤더", "zs_palette5": "로즈", "zs_palette6": "오션 블루", "zs_palette7": "모카", "zs_palette8": "단색", "zs_close": "닫기", "zs_tool_categories": "도구 카테고리", "home_explore": "작업 공간 둘러보기", "home_description": "필요한 모든 것을 한곳에서.", "home_all": "모든 도구", "home_quick": "빠른 실행", "home_solve": "문제 풀이와 계산", "home_learn": "학습과 연습", "home_create": "만들기 및 내보내기", "home_organize": "하루 계획"}, "hi": {"local_incomplete": "उत्तर अधूरा है या अभी संसाधित हो रहा है।", "local_markdown": "Markdown निर्यात करें", "local_commands": "त्वरित कमांड", "local_file_limit": "अधिकतम 3 फ़ाइलें, प्रत्येक 5 MB।", "local_title": "बातचीत का शीर्षक", "local_delete_chat": "यह बातचीत आपके सहेजे गए इतिहास से हमेशा के लिए हट जाएगी।", "local_delete_account": "यह कार्रवाई स्थायी है। पुष्टि के लिए पासवर्ड दर्ज करें।", "local_delete_account_info": "अपना खाता और संबंधित सहेजी गई बातचीत हमेशा के लिए हटाएँ।", "local_enabled": "सक्रिय", "local_verified": "सत्यापित", "local_not_configured": "कॉन्फ़िगर नहीं किया गया", "local_view": "देखें", "local_open": "खोलें", "pet_character": "पालतू पात्र", "pet_cat": "बिल्ली", "pet_rabbit": "खरगोश", "pet_bear": "भालू", "zs_help": "ZAKI का उपयोग कैसे करें", "zs_intro": "कार्यस्थल की संक्षिप्त मार्गदर्शिका।", "zs_h1": "प्रश्न लिखें और भेजें दबाएँ।", "zs_h2": "सहायक चुनने और अनुरोध जोड़ने के लिए उपकरण खोलें।", "zs_h3": "वैकल्पिक कैलकुलेटर या टच कीबोर्ड उपयोग करें।", "zs_h4": "स्टूडियो में दस्तावेज़ बनाएँ और डाउनलोड करें।", "zs_h5": "दिखावट सेटिंग में साथी सक्रिय करें।", "zs_h6": "सेटिंग में खाता और गोपनीयता प्रबंधित करें।", "zs_data": "बातचीत और खाते का डेटा प्रबंधित करें।", "zs_export": "सहेजी गई बातचीत JSON में डाउनलोड करें।", "zs_temporary": "इतिहास में सहेजे बिना चैट शुरू करें।", "zs_privacy": "जानें कि ZAKI आपके डेटा का उपयोग कैसे करता है।", "zs_appearance": "कार्यस्थल की दिखावट चुनें।", "zs_palette": "रंग थीम", "zs_size": "टेक्स्ट का आकार", "zs_round": "बबल का गोलापन", "zs_motion": "गतिशीलता घटाएँ", "zs_reset": "दिखावट रीसेट करें", "zs_studio": "स्टूडियो और उपकरण", "zs_tools_hint": "उपकरण खोजें या अपना AI कार्यक्षेत्र बदलें।", "zs_profile_intro": "ZAKI आपको कैसे जाने, यह प्रबंधित करें।", "zs_profile_name": "ZAKI आपको इसी नाम से बुलाएगा।", "zs_saved_account": "आपके खाते में सहेजा गया।", "zs_familiar": "ZAKI को अपनी पसंद के अनुसार बनाएँ।", "zs_interface_lang": "अपनी पसंद की इंटरफ़ेस भाषा चुनें।", "zs_response_lang": "ZAKI संदेश की भाषा या आपके बताए गए भाषा विकल्प का पालन करता है।", "zs_language_notice": "वेबसाइट की भाषा बदलने से पुरानी बातचीत अनुवादित या हटाई नहीं जाती।", "zs_personalize": "ZAKI को बताएं कि आप कैसे काम करना पसंद करते हैं।", "zs_memory_note": "ZAKI को सहेजी गई प्राथमिकताओं का उपयोग करने दें।", "zs_preference_question": "ZAKI आपके बारे में क्या जाने?", "zs_preference_warning": "पासवर्ड या संवेदनशील जानकारी न डालें।", "zs_security_intro": "अपने खाते की सुरक्षा प्रबंधित करें।", "zs_login_code": "लॉगिन के लिए सत्यापन कोड आवश्यक है।", "zs_password_note": "ईमेल सत्यापन से पासवर्ड बदलें।", "zs_backup_note": "पंजीकृत ईमेल सुरक्षित रूप से वापस पाएँ।", "zs_backup_manage": "सत्यापित बैकअप ईमेल प्रबंधित करें", "zs_preference_placeholder": "उदाहरण: सरल भाषा में समझाएँ, उदाहरण दें और उत्तर व्यवस्थित रखें।", "zs_assistants": "सहायक", "zs_calculator": "कैलकुलेटर", "zs_keyboard": "कीबोर्ड", "zs_lab": "प्रयोगशाला", "zs_advanced": "अन्य प्रयोगशाला उपकरण", "zs_focus": "एकाग्रता", "zs_cv": "रिज़्यूमे", "zs_fitness": "फिटनेस और खेल", "zs_documents": "दस्तावेज़", "zs_study": "अध्ययन", "zs_accounting": "लेखांकन", "zs_spreadsheet": "स्प्रेडशीट", "zs_cv_templates": "रिज़्यूमे टेम्पलेट", "zs_personal_tools": "व्यक्तिगत उपकरण", "zs_quiz": "प्रश्नोत्तरी", "zs_preferences": "प्राथमिकताएँ", "zs_palette0": "क्लासिक बेज", "zs_palette1": "बरगंडी", "zs_palette2": "मध्यरात्रि", "zs_palette3": "सेज हरा", "zs_palette4": "लैवेंडर", "zs_palette5": "गुलाबी", "zs_palette6": "समुद्री नीला", "zs_palette7": "मोका", "zs_palette8": "एकरंगी", "zs_close": "बंद करें", "zs_tool_categories": "उपकरण श्रेणियाँ", "home_explore": "अपना कार्यक्षेत्र खोजें", "home_description": "आपकी ज़रूरत की हर चीज़ एक जगह।", "home_all": "सभी उपकरण", "home_quick": "त्वरित पहुँच", "home_solve": "हल करें और गणना करें", "home_learn": "सीखें और अभ्यास करें", "home_create": "बनाएँ और निर्यात करें", "home_organize": "अपना दिन व्यवस्थित करें"}, "ur": {"local_incomplete": "جواب نامکمل ہے یا ابھی زیر عمل ہے۔", "local_markdown": "Markdown برآمد کریں", "local_commands": "فوری کمانڈز", "local_file_limit": "زیادہ سے زیادہ 3 فائلیں، ہر ایک 5 MB۔", "local_title": "گفتگو کا عنوان", "local_delete_chat": "یہ گفتگو آپ کی محفوظ تاریخ سے مستقل طور پر حذف ہو جائے گی۔", "local_delete_account": "یہ عمل مستقل ہے۔ تصدیق کے لیے پاس ورڈ درج کریں۔", "local_delete_account_info": "اپنا اکاؤنٹ اور متعلقہ محفوظ گفتگو مستقل حذف کریں۔", "local_enabled": "فعال", "local_verified": "تصدیق شدہ", "local_not_configured": "ترتیب نہیں دیا گیا", "local_view": "دیکھیں", "local_open": "کھولیں", "pet_character": "پالتو کردار", "pet_cat": "بلی", "pet_rabbit": "خرگوش", "pet_bear": "ریچھ", "zs_help": "زکی استعمال کرنے کا طریقہ", "zs_intro": "آپ کی کام کی جگہ کی مختصر رہنمائی۔", "zs_h1": "سوال لکھیں اور ارسال دبائیں۔", "zs_h2": "معاون منتخب کرنے اور درخواست شامل کرنے کے لیے ٹولز کھولیں۔", "zs_h3": "اختیاری کیلکولیٹر یا ٹچ کی بورڈ استعمال کریں۔", "zs_h4": "اسٹوڈیو میں دستاویزات بنائیں اور ڈاؤن لوڈ کریں۔", "zs_h5": "ظاہری ترتیبات میں ساتھی فعال کریں۔", "zs_h6": "ترتیبات میں اکاؤنٹ اور رازداری سنبھالیں۔", "zs_data": "گفتگو اور اکاؤنٹ کا ڈیٹا سنبھالیں۔", "zs_export": "محفوظ گفتگو JSON میں ڈاؤن لوڈ کریں۔", "zs_temporary": "تاریخ میں محفوظ کیے بغیر گفتگو شروع کریں۔", "zs_privacy": "جانیں کہ زکی آپ کے ڈیٹا کو کیسے سنبھالتا ہے۔", "zs_appearance": "اپنی کام کی جگہ کی شکل منتخب کریں۔", "zs_palette": "رنگوں کی تھیم", "zs_size": "متن کا سائز", "zs_round": "بلبلے کا گول پن", "zs_motion": "حرکت کم کریں", "zs_reset": "ظاہری ترتیبات بحال کریں", "zs_studio": "اسٹوڈیو اور ٹولز", "zs_tools_hint": "ٹول تلاش کریں یا اپنا AI ورک اسپیس بدلیں۔", "zs_profile_intro": "زکی آپ کو کیسے جانے، اسے منظم کریں۔", "zs_profile_name": "زکی آپ کو اس نام سے پکارے گا۔", "zs_saved_account": "آپ کے اکاؤنٹ میں محفوظ ہے۔", "zs_familiar": "زکی کو اپنی پسند کے مطابق بنائیں۔", "zs_interface_lang": "اپنی پسند کی انٹرفیس زبان منتخب کریں۔", "zs_response_lang": "زکی آپ کے پیغام کی زبان یا آپ کی مطلوبہ زبان استعمال کرتا ہے۔", "zs_language_notice": "ویب سائٹ کی زبان بدلنے سے موجودہ گفتگو کا ترجمہ نہیں ہوتا اور نہ وہ حذف ہوتی ہے۔", "zs_personalize": "زکی کو اپنا پسندیدہ طریقۂ کار بتائیں۔", "zs_memory_note": "زکی کو محفوظ ترجیحات استعمال کرنے کی اجازت دیں۔", "zs_preference_question": "زکی کو آپ کے بارے میں کیا معلوم ہونا چاہیے؟", "zs_preference_warning": "پاس ورڈ یا حساس معلومات درج نہ کریں۔", "zs_security_intro": "اپنے اکاؤنٹ کی حفاظت منظم کریں۔", "zs_login_code": "لاگ ان کے وقت تصدیقی کوڈ درکار ہے۔", "zs_password_note": "ای میل کی تصدیق کے ذریعے پاس ورڈ بدلیں۔", "zs_backup_note": "رجسٹرڈ ای میل محفوظ طریقے سے بازیافت کریں۔", "zs_backup_manage": "تصدیق شدہ بیک اپ ای میل منظم کریں", "zs_preference_placeholder": "مثلاً: آسان الفاظ میں سمجھائیں، مثالیں دیں اور جواب منظم رکھیں۔", "zs_assistants": "معاونین", "zs_calculator": "کیلکولیٹر", "zs_keyboard": "کی بورڈ", "zs_lab": "تجربہ گاہ", "zs_advanced": "مزید تجرباتی ٹولز", "zs_focus": "توجہ", "zs_cv": "سی وی", "zs_fitness": "فٹنس اور کھیل", "zs_documents": "دستاویزات", "zs_study": "مطالعہ", "zs_accounting": "اکاؤنٹنگ", "zs_spreadsheet": "اسپریڈشیٹ", "zs_cv_templates": "سی وی کے نمونے", "zs_personal_tools": "ذاتی ٹولز", "zs_quiz": "کوئز", "zs_preferences": "ترجیحات", "zs_palette0": "کلاسیکی بیج", "zs_palette1": "برگنڈی", "zs_palette2": "نصف شب", "zs_palette3": "سیج سبز", "zs_palette4": "لیوینڈر", "zs_palette5": "گلابی", "zs_palette6": "سمندری نیلا", "zs_palette7": "موکا", "zs_palette8": "یک رنگ", "zs_close": "بند کریں", "zs_tool_categories": "ٹولز کے زمرے", "home_explore": "اپنی کام کی جگہ دیکھیں", "home_description": "ضرورت کی ہر چیز ایک جگہ۔", "home_all": "تمام ٹولز", "home_quick": "فوری رسائی", "home_solve": "حل اور حساب کریں", "home_learn": "سیکھیں اور مشق کریں", "home_create": "بنائیں اور برآمد کریں", "home_organize": "اپنا دن منظم کریں"}, "fa": {"local_incomplete": "پاسخ ناقص است یا هنوز پردازش می‌شود.", "local_markdown": "خروجی Markdown", "local_commands": "فرمان‌های سریع", "local_file_limit": "حداکثر ۳ فایل، هرکدام ۵ مگابایت.", "local_title": "عنوان گفتگو", "local_delete_chat": "این گفتگو برای همیشه از تاریخچه ذخیره‌شده حذف می‌شود.", "local_delete_account": "این اقدام برگشت‌ناپذیر است. برای تأیید گذرواژه را وارد کنید.", "local_delete_account_info": "حساب و گفتگوهای ذخیره‌شده مرتبط را برای همیشه حذف کنید.", "local_enabled": "فعال", "local_verified": "تأییدشده", "local_not_configured": "تنظیم نشده", "local_view": "مشاهده", "local_open": "باز کردن", "pet_character": "شخصیت حیوان", "pet_cat": "گربه", "pet_rabbit": "خرگوش", "pet_bear": "خرس", "zs_help": "راهنمای استفاده از زکی", "zs_intro": "راهنمای سریع فضای کار شما.", "zs_h1": "پرسش را بنویسید و ارسال را بزنید.", "zs_h2": "ابزارها را برای انتخاب دستیار و افزودن درخواست باز کنید.", "zs_h3": "از ماشین حساب یا صفحه کلید لمسی اختیاری استفاده کنید.", "zs_h4": "در استودیو سند بسازید و دانلود کنید.", "zs_h5": "همراه خود را در تنظیمات ظاهر فعال کنید.", "zs_h6": "حساب و حریم خصوصی را در تنظیمات مدیریت کنید.", "zs_data": "گفتگوها و داده‌های حساب را مدیریت کنید.", "zs_export": "گفتگوهای ذخیره‌شده را به صورت JSON دانلود کنید.", "zs_temporary": "گفتگویی بدون ذخیره در تاریخچه آغاز کنید.", "zs_privacy": "با نحوه پردازش داده‌ها در زکی آشنا شوید.", "zs_appearance": "ظاهر فضای کار را انتخاب کنید.", "zs_palette": "تم رنگی", "zs_size": "اندازه متن", "zs_round": "گردی حباب‌ها", "zs_motion": "کاهش حرکت", "zs_reset": "بازنشانی ظاهر", "zs_studio": "استودیو و ابزارها", "zs_tools_hint": "ابزاری پیدا کنید یا فضای هوش مصنوعی خود را تغییر دهید.", "zs_profile_intro": "نحوه شناخت زکی از شما را مدیریت کنید.", "zs_profile_name": "زکی شما را با این نام خطاب می‌کند.", "zs_saved_account": "در حساب شما ذخیره شد.", "zs_familiar": "زکی را مطابق سلیقه خود تنظیم کنید.", "zs_interface_lang": "زبان رابط کاربری دلخواه را انتخاب کنید.", "zs_response_lang": "زکی از زبان پیام یا زبان درخواستی شما پیروی می‌کند.", "zs_language_notice": "تغییر زبان وب‌سایت گفت‌وگوهای موجود را ترجمه یا حذف نمی‌کند.", "zs_personalize": "روش کار دلخواه خود را به زکی بگویید.", "zs_memory_note": "به زکی اجازه دهید از ترجیحات ذخیره‌شده استفاده کند.", "zs_preference_question": "زکی چه چیزی درباره شما بداند؟", "zs_preference_warning": "از وارد کردن گذرواژه یا اطلاعات حساس خودداری کنید.", "zs_security_intro": "حفاظت از حساب خود را مدیریت کنید.", "zs_login_code": "برای ورود کد تأیید لازم است.", "zs_password_note": "گذرواژه را با تأیید ایمیل تغییر دهید.", "zs_backup_note": "ایمیل ثبت‌شده خود را به‌صورت امن بازیابی کنید.", "zs_backup_manage": "مدیریت ایمیل پشتیبان تأییدشده", "zs_preference_placeholder": "مثلاً: ساده توضیح بده، مثال بزن و پاسخ‌ها را مرتب کن.", "zs_assistants": "دستیارها", "zs_calculator": "ماشین‌حساب", "zs_keyboard": "صفحه‌کلید", "zs_lab": "آزمایشگاه", "zs_advanced": "ابزارهای آزمایشگاهی بیشتر", "zs_focus": "تمرکز", "zs_cv": "رزومه", "zs_fitness": "تناسب اندام و ورزش", "zs_documents": "اسناد", "zs_study": "مطالعه", "zs_accounting": "حسابداری", "zs_spreadsheet": "صفحه گسترده", "zs_cv_templates": "قالب‌های رزومه", "zs_personal_tools": "ابزارهای شخصی", "zs_quiz": "آزمون", "zs_preferences": "ترجیحات", "zs_palette0": "بژ کلاسیک", "zs_palette1": "زرشکی", "zs_palette2": "نیمه‌شب", "zs_palette3": "سبز مریم‌گلی", "zs_palette4": "اسطوخودوس", "zs_palette5": "صورتی", "zs_palette6": "آبی اقیانوسی", "zs_palette7": "موکا", "zs_palette8": "تک‌رنگ", "zs_close": "بستن", "zs_tool_categories": "دسته‌بندی ابزارها", "home_explore": "فضای کار خود را کشف کنید", "home_description": "هر آنچه نیاز دارید در یک جا.", "home_all": "همه ابزارها", "home_quick": "دسترسی سریع", "home_solve": "حل و محاسبه کنید", "home_learn": "یاد بگیرید و تمرین کنید", "home_create": "بسازید و خروجی بگیرید", "home_organize": "روزتان را برنامه‌ریزی کنید"}} %}
+
+{% block head %}{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-sidebar.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-home.css') }}?v=2">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-settings.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-companion.css') }}?v=2">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-room.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-labspace.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-career.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-academy.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-games.css') }}?v=16">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-notes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='zaki-maps.css') }}">
+<style>
+.typing-pet{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:#b79b66;pointer-events:none} .typing-pet[hidden],#responseLanguageSelect[hidden]{display:none!important} .typing-pet.is-typing .pet-paw-left{animation:petTap .25s ease-in-out infinite alternate} .typing-pet.is-typing .pet-paw-right{animation:petTap .25s .125s ease-in-out infinite alternate} @keyframes petTap{to{transform:translateY(-3px)}} @media(max-width:420px){.typing-pet svg{width:32px;height:24px}} @media(prefers-reduced-motion:reduce){.typing-pet *{animation:none!important}}
+.typing-pet .pet-head{transform-origin:26px 23px}.typing-pet.is-typing .pet-head{animation:petBob .5s ease-in-out infinite alternate}@keyframes petBob{to{transform:translateY(-1.5px)}}.typing-pet [data-pet-shape][hidden]{display:none!important}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% macro icon(name) %}
+<svg class="icon" aria-hidden="true">
+    <use href="#icon-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+{% macro home_label(key) %}<span data-chat-local="{{ key }}">{{ chat_local.get(lang, chat_local.en)[key] }}</span>{% endmacro %}
+{% macro home_art(kind) %}
+<svg class="zh-art" viewBox="0 0 100 72" fill="none" aria-hidden="true">
+<circle cx="72" cy="29" r="25" fill="currentColor" opacity=".08"/>
+{% if kind == 'lab' %}<path d="M15 54H88M23 62V10" stroke="currentColor" opacity=".3" stroke-width="1.6" stroke-linecap="round"/><path d="M24 45C38 45 37 16 48 16S61 52 72 52 84 24 88 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="16" r="3.5" fill="currentColor"/><circle cx="72" cy="52" r="3.5" fill="currentColor"/><path d="M75 10v10m-5-5h10" stroke="currentColor" stroke-width="1.5"/>
+{% elif kind == 'study' %}<path d="M12 20Q35 12 49 26Q63 12 88 20V56Q65 47 49 60Q33 47 12 56Z" fill="currentColor" opacity=".12"/><path d="M12 20Q35 12 49 26Q63 12 88 20V56Q65 47 49 60Q33 47 12 56ZM49 26v34M21 29l17 4m-17 6 17 4m22-10 18-5m-18 15 18-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M71 8v8m-4-4h8" stroke="currentColor" stroke-width="2"/>
+{% elif kind == 'documents' %}<rect x="29" y="13" width="44" height="52" rx="5" transform="rotate(9 29 13)" fill="currentColor" opacity=".12"/><rect x="17" y="8" width="45" height="54" rx="5" fill="var(--surface)" stroke="currentColor" stroke-width="2"/><path d="M27 22h24M27 31h24M27 40h15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M59 54l22-25 6 5-22 25-8 2z" fill="var(--surface)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+{% else %}<rect x="20" y="13" width="62" height="49" rx="7" fill="currentColor" opacity=".1"/><rect x="20" y="13" width="62" height="49" rx="7" stroke="currentColor" stroke-width="2"/><path d="M20 27h62M35 7v13M67 7v13M30 38l4 4 8-9m-12 17 4 4 8-9M50 39h22M50 51h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}
+</svg>{% endmacro %}
+{% macro mode_button(value, symbol, title, description) %}
+<button type="button"
+        class="mode-option"
+        data-mode="{{ value }}">
+
+    <span class="mode-icon">
+        {{ icon(symbol) }}
+    </span>
+
+    <span class="mode-information">
+        <strong data-i18n="{{ 'language_coach' if value == 'language' else value }}">{{ t['language_coach' if value == 'language' else value] }}</strong>
+        {% set hint_keys = {'general':'how_can_i_help','study':'explain_topic','coding':'help_with_code','writing':'write_something','creative':'brainstorm_ideas','research':'research_topic','language':'practice_language'} %}
+        <small data-i18n="{{ hint_keys[value] }}">{{ t[hint_keys[value]] }}</small>
+    </span>
+
+</button>
+{% endmacro %}
+
+{% macro conversation(item) %}
+
+<div class="conversation-item
+    {% if cid == item.id %}active{% endif %}"
+    data-conversation
+    data-title="{{ item.title }}"
+    data-chat-id="{{ item.id }}">
+
+    <a href="{{ url_for('chat', id=item.id) }}"
+       class="conversation-link">
+
+        {% if item.pinned %}
+            {{ icon('pin') }}
+        {% endif %}
+
+        <span class="conversation-title">
+            {{ item.title }}
+        </span>
+
+    </a>
+
+    <button type="button"
+            class="icon-button conversation-more"
+            data-menu-toggle="chat-menu-{{ item.id }}"
+            aria-label="{{ t['settings'] }}" data-i18n-aria="settings"
+            aria-expanded="false">
+
+        {{ icon('more') }}
+
+    </button>
+
+    <div class="dropdown-menu conversation-menu"
+         id="chat-menu-{{ item.id }}"
+         hidden>
+
+        <button type="button"
+                data-rename-chat="{{ item.id }}"
+                data-current-title="{{ item.title }}">
+
+            {{ icon('edit') }}
+            <span data-i18n="rename">{{ t.rename }}</span>
+
+        </button>
+
+        <form method="POST"
+              action="{{ url_for('manage') }}">
+
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="chat_id" value="{{ item.id }}">
+            <input type="hidden" name="action" value="pin">
+
+            <button type="submit">
+
+                {{ icon('pin') }}
+
+                <span data-i18n="{{ 'unpin' if item.pinned else 'pin' }}">
+                    {{ t.unpin if item.pinned else t.pin }}
+                </span>
+
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('manage') }}">
+
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="chat_id" value="{{ item.id }}">
+            <input type="hidden" name="action" value="archive">
+
+            <button type="submit">
+
+                {{ icon('archive') }}
+
+                <span data-i18n="{{ 'unarchive' if item.archived else 'archive' }}">
+                    {{ t.unarchive if item.archived else t.archive }}
+                </span>
+
+            </button>
+
+        </form>
+
+        <div class="menu-divider"></div>
+
+        <button type="button"
+                class="danger-text"
+                data-delete-chat="{{ item.id }}">
+
+            {{ icon('trash') }}
+
+            <span data-i18n="delete">{{ t.delete }}</span>
+
+        </button>
+
+    </div>
+
+</div>
+
+{% endmacro %}
+
+
+<div id="workspace"
+     class="workspace {% if not messages %}empty-chat{% endif %}"
+     data-chat-id="{{ cid or '' }}"
+     data-mode="{{ selected_mode }}"
+     data-name="{{ name }}" data-notes-account="{{ session.get('user_id', '') }}">
+
+    <!-- Mobile sidebar overlay -->
+
+    <div id="sidebarOverlay"
+         class="sidebar-overlay"
+         hidden>
+    </div>
+
+
+    <!-- ===================================== -->
+    <!-- SIDEBAR                               -->
+    <!-- ===================================== -->
+
+    <aside class="sidebar" id="sidebar">
+        <div id="zakiSidebarGrip" role="separator" aria-orientation="vertical" aria-controls="sidebar" tabindex="0"><span aria-hidden="true"></span></div>
+
+        <div class="sidebar-header">
+
+            <a href="{{ url_for('chat') }}"
+               class="brand">
+
+                <img src="{{ url_for('static', filename='logo.svg') }}"
+                     alt="ZAKI AI"
+                     class="brand-logo">
+
+                <span><span data-i18n="brand_name">{{ t["brand_name"] }}</span></span>
+
+            </a>
+
+        </div>
+
+
+        <!-- New conversation -->
+
+        <form method="POST"
+              action="{{ url_for('new_chat') }}"
+              id="newChatForm">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <button type="submit"
+                    class="new-chat-button">
+
+                {{ icon('plus') }}
+
+                <span data-i18n="new_chat">
+                    {{ t.new_chat }}
+                </span>
+
+            </button>
+
+        </form>
+
+
+        <!-- Search conversations -->
+
+        <div class="sidebar-search">
+
+            {{ icon('search') }}
+
+            <input type="search"
+                   id="search"
+                   placeholder="{{ t.search }}"
+                   data-i18n-placeholder="search"
+                   aria-label="{{ t['search'] }}" data-i18n-aria="search"
+                   autocomplete="off">
+
+            <kbd>Ctrl K</kbd>
+
+        </div>
+
+
+        <!-- AI spaces -->
+
+        <div class="sidebar-section">
+
+            <details class="zh-modes" open>
+            <summary class="sidebar-section-heading"><span data-i18n="ai_spaces">{{ t["ai_spaces"] }}</span><span class="zh-chevron" aria-hidden="true">⌄</span></summary>
+            <nav class="sidebar-navigation">
+
+                <button type="button"
+                        data-select-mode="general"
+                        class="navigation-item">
+
+                    {{ icon('sparkles') }}
+                    <span><span data-i18n="general">{{ t["general"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="study"
+                        class="navigation-item">
+
+                    {{ icon('book') }}
+                    <span><span data-i18n="study">{{ t["study"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="coding"
+                        class="navigation-item">
+
+                    {{ icon('code') }}
+                    <span><span data-i18n="coding">{{ t["coding"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="writing"
+                        class="navigation-item">
+
+                    {{ icon('edit') }}
+                    <span><span data-i18n="writing">{{ t["writing"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="creative"
+                        class="navigation-item">
+
+                    {{ icon('image') }}
+                    <span><span data-i18n="creative">{{ t["creative"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="research"
+                        class="navigation-item">
+
+                    {{ icon('globe') }}
+                    <span><span data-i18n="research">{{ t["research"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-select-mode="language"
+                        class="navigation-item">
+
+                    {{ icon('volume') }}
+                    <span><span data-i18n="language_coach">{{ t["language_coach"] }}</span></span>
+
+                </button>
+
+            </nav>
+            </details>
+
+        </div>
+
+        <!-- Conversation history -->
+
+        <div class="conversation-history"
+             id="conversationHistory">
+
+            {% set pinned = chats
+                | selectattr('pinned')
+                | rejectattr('archived')
+                | list %}
+
+            {% set recent = chats
+                | rejectattr('pinned')
+                | rejectattr('archived')
+                | list %}
+
+            {% set archived = chats
+                | selectattr('archived')
+                | list %}
+
+
+            {% if pinned %}
+
+            <section class="history-section">
+
+                <div class="sidebar-section-heading"><span data-i18n="pinned_conversations">{{ t["pinned_conversations"] }}</span></div>
+
+                {% for item in pinned %}
+
+                    {{ conversation(item) }}
+
+                {% endfor %}
+
+            </section>
+
+            {% endif %}
+
+
+            <section class="history-section">
+
+                <div class="sidebar-section-heading"><span data-i18n="recent_conversations">{{ t["recent_conversations"] }}</span></div>
+
+                {% for item in recent %}
+
+                    {{ conversation(item) }}
+
+                {% else %}
+
+                    <p class="history-empty"><span data-i18n="no_conversations">{{ t["no_conversations"] }}</span></p>
+
+                {% endfor %}
+
+            </section>
+
+
+            {% if archived %}
+
+            <details class="archived-section">
+
+                <summary>
+
+                    {{ icon('archive') }}
+
+                    <span><span data-i18n="archived_conversations">{{ t["archived_conversations"] }}</span></span>
+
+                    <span class="archive-count">
+                        {{ archived | length }}
+                    </span>
+
+                </summary>
+
+                {% for item in archived %}
+
+                    {{ conversation(item) }}
+
+                {% endfor %}
+
+            </details>
+
+            {% endif %}
+
+            <p id="noSearchResults"
+               class="history-empty"
+               hidden><span data-i18n="no_results">{{ t["no_results"] }}</span></p>
+
+        </div>
+
+
+            <details class="zh-sidebar-tools">
+              <summary class="zh-studio-launch">{{ icon('sparkles') }} {{ home_label('zs_studio') }} <span class="zh-chevron" aria-hidden="true">⌄</span></summary>
+              <button type="button" class="zh-studio-launch zh-open-all" data-zh-open="assistants">{{ icon('sparkles') }} {{ home_label('zs_studio') }} <span aria-hidden="true">↗</span></button>
+              <div class="zh-quick" aria-label="{{ chat_local.get(lang, chat_local.en).home_quick }}" data-chat-local-aria="home_quick">
+                <button type="button" data-labspace="math">∑ <span data-lab-label="math">Mathematics</span></button><button type="button" data-labspace="finance">▥ <span data-lab-label="finance">Accounting &amp; finance</span></button><button type="button" data-labspace="engineering">Ω <span data-lab-label="engineering">Engineering</span></button><button type="button" data-zh-open="calculator">{{ home_label('zs_calculator') }}</button>
+                <button type="button" data-labspace="career"><span data-lab-label="career">Career &amp; documents</span> ↗</button><button type="button" data-labspace="fitness"><span data-lab-label="fitness">Fitness &amp; sports</span> ↗</button><button type="button" data-labspace="academy"><span data-lab-label="academy">Academy &amp; science</span> ↗</button><button type="button" data-zn-toggle aria-expanded="false"><span data-zn-label>Notes</span> ↗</button><button type="button" data-labspace="maps"><span data-lab-label="maps">Maps</span> ↗</button><button type="button" data-labspace="games"><span data-lab-label="games">Games</span> ↗</button><button type="button" data-zh-open="keyboard">{{ home_label('zs_keyboard') }}</button>
+              </div>
+            </details>
+
+        <!-- Account area -->
+
+        <div class="sidebar-footer">
+
+            <div class="account-container">
+
+                <button type="button"
+                        class="account-button"
+                        data-menu-toggle="accountMenu"
+                        aria-expanded="false">
+
+                    <span class="account-avatar">
+
+                        {% if has_profile_photo %}<img class="zaki-profile-image" src="{{ url_for('profile_photo_image') }}" alt="">{% else %}{{ name[:1] | upper if name else 'U' }}{% endif %}
+
+                    </span>
+
+                    <span class="account-information">
+
+                        <strong>{{ name or t.my_account }}</strong>
+
+                        <small data-i18n="my_account">
+                            {{ t.my_account }}
+                        </small>
+
+                    </span>
+
+                    {{ icon('more') }}
+
+                </button>
+
+
+                <div class="dropdown-menu account-menu"
+                     id="accountMenu"
+                     hidden>
+
+                    <button type="button"
+                            data-open-settings="profile">
+
+                        {{ icon('user') }}
+
+                        <span><span data-i18n="my_profile">{{ t["my_profile"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="appearance">
+
+                        {{ icon('sun') }}
+
+                        <span data-i18n="appearance">
+                            {{ t.appearance }}
+                        </span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="language">
+
+                        {{ icon('globe') }}
+
+                        <span data-i18n="language">
+                            {{ t.language }}
+                        </span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="personalization">
+
+                        {{ icon('sparkles') }}
+
+                        <span><span data-i18n="personalization">{{ t["personalization"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="security">
+
+                        {{ icon('shield') }}
+
+                        <span><span data-i18n="security">{{ t["security"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            data-open-settings="data">
+
+                        {{ icon('settings') }}
+
+                        <span><span data-i18n="data_controls">{{ t["data_controls"] }}</span></span>
+
+                    </button>
+
+                    <div class="menu-divider"></div>
+
+                    <a href="{{ url_for('privacy') }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        {{ icon('lock') }}
+
+                        <span><span data-i18n="privacy_policy">{{ t["privacy_policy"] }}</span></span>
+
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('logout') }}">
+
+                        <input type="hidden"
+                               name="csrf"
+                               value="{{ csrf }}">
+
+                        <button type="submit"
+                                class="danger-text">
+
+                            {{ icon('logout') }}
+
+                            <span data-i18n="logout">
+                                {{ t.logout }}
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ===================================== -->
+    <!-- MAIN CHAT WORKSPACE                   -->
+    <!-- ===================================== -->
+
+    <main class="chat-main">
+
+        <!-- Top navigation -->
+
+        <header class="chat-header">
+
+            <div class="chat-header-left">
+
+                <button type="button"
+                        class="icon-button sidebar-toggle"
+                        id="toggleSide"
+                        aria-label="{{ t['settings'] }}" data-i18n-aria="settings"
+                        aria-controls="sidebar"
+                        aria-expanded="true">
+
+                    {{ icon('menu') }}
+
+                </button>
+
+                <div class="header-brand">
+
+                    <span><span data-i18n="brand_name">{{ t["brand_name"] }}</span></span>
+
+                    <small class="header-status">
+                        <span class="status-dot"></span><span data-i18n="online">{{ t["online"] }}</span></small>
+
+                </div>
+
+            </div>
+
+
+            <div class="chat-header-right">
+<button type="button" class="header-tool zn-launch" data-zn-toggle aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M15 21v-6h6 M7 8h10 M7 12h7"/></svg><span class="desktop-label" data-zn-label>Notes</span></button>
+
+                <button type="button"
+                        id="temporaryToggle"
+                        class="header-tool"
+                        aria-pressed="false"
+                        title="{{ t['temporary'] }}" data-i18n-title="temporary">
+
+                    {{ icon('clock') }}
+
+                    <span class="desktop-label"><span data-i18n="temporary">{{ t["temporary"] }}</span></span>
+
+                </button>
+
+                <div class="header-select chat-language">
+
+                    {{ icon('globe') }}
+
+                    <select data-language-select
+                            aria-label="{{ t['language'] }}" data-i18n-aria="language">
+
+                        {% for code, label in languages.items() %}
+
+                        <option value="{{ code }}"
+                            {% if lang == code %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        class="icon-button"
+                        id="openPalette"
+                        title="Commands — Ctrl+K"
+                        aria-label="Open commands">
+
+                    {{ icon('sparkles') }}
+
+                </button>
+
+                <div class="header-menu-container">
+
+                    <button type="button"
+                            class="icon-button"
+                            data-menu-toggle="workspaceMenu"
+                            aria-label="{{ t['settings'] }}" data-i18n-aria="settings"
+                            aria-expanded="false">
+
+                        {{ icon('more') }}
+
+                    </button>
+
+                    <div class="dropdown-menu"
+                         id="workspaceMenu"
+                         hidden>
+
+                        <button type="button"
+                                id="exportText">
+
+                            {{ icon('download') }}
+                            <span><span data-chat-local="local_markdown">{{ chat_local.get(lang, chat_local.en)["local_markdown"] }}</span></span>
+
+                        </button>
+
+                        <button type="button"
+                                id="exportPDF">
+
+                            {{ icon('download') }}
+                            <span><span data-i18n="export_pdf">{{ t["export_pdf"] }}</span></span>
+
+                        </button>
+
+                        <button type="button"
+                                data-open-settings="appearance">
+
+                            {{ icon('sun') }}
+                            <span><span data-i18n="appearance">{{ t["appearance"] }}</span></span>
+
+                        </button>
+
+                        <button type="button"
+                                data-open-settings="profile">
+
+                            {{ icon('settings') }}
+                            <span data-i18n="settings">
+                                {{ t.settings }}
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Temporary chat notice -->
+
+        <div class="temporary-banner"
+             id="temporaryBanner"
+             hidden>
+
+            {{ icon('clock') }}
+
+            <span><span data-i18n="temporary_notice">{{ t["temporary_notice"] }}</span></span>
+
+        </div>
+
+
+        <!-- Conversation area -->
+
+        <div class="chat-scroll"
+             id="chatScroll">
+
+            <div class="chat-content">
+
+
+                <!-- Welcome screen -->
+
+                <section id="welcome"
+                         class="chat-welcome"
+                         {% if messages %}hidden{% endif %}>
+
+                    <div class="chat-welcome-emblem">
+
+                        <div class="emblem-ring ring-one"></div>
+                        <div class="emblem-ring ring-two"></div>
+
+                        <img src="{{ url_for('static', filename='logo.svg') }}"
+                             alt="ZAKI AI"
+                             class="floating-logo">
+
+                    </div>
+
+                    <div class="welcome-date"
+                         id="welcomeDate">
+                    </div>
+
+                    <h1 id="welcomeGreeting">
+
+                        {% if name %}
+
+                            {{ t.hello }}, {{ name }}.
+
+                        {% else %}
+
+                            {{ t.welcome }}
+
+                        {% endif %}
+
+                    </h1>
+
+                    <p id="welcomeSubtitle"><span data-i18n="how_can_i_help">{{ t["how_can_i_help"] }}</span></p>
+                    <div class="zh-explore">
+                      <div class="zh-explore-head"><div><h2>{{ home_label('home_explore') }}</h2><p>{{ home_label('home_description') }}</p></div><button type="button" class="zh-all" data-zh-open="assistants">{{ home_label('home_all') }} <span aria-hidden="true">↗</span></button></div>
+                      <div class="zh-cards">
+                      {% for kind,tab,title,desc in [('lab','advanced','zs_lab','home_solve'),('study','study','zs_study','home_learn'),('documents','documents','zs_documents','home_create'),('workspace','workspace','zs_personal_tools','home_organize')] %}
+                        <button type="button" class="zh-card zh-{{ kind }}" {% if kind == "lab" %}data-labspace="math"{% elif kind == "documents" %}data-labspace="career"{% else %}data-zh-open="{{ tab }}"{% endif %}><span class="zh-card-copy"><strong>{{ home_label(title) }}</strong><small>{{ home_label(desc) }}</small></span>{{ home_art(kind) }}<span class="zh-card-arrow" aria-hidden="true">↗</span></button>
+                      {% endfor %}
+                      </div>
+                    </div>
+
+                </section>
+
+
+                <!-- Saved messages -->
+
+                <section id="messages"
+                         class="messages"
+                         aria-label="{{ t['recent_conversations'] }}" data-i18n-aria="recent_conversations">
+
+                    {% set state = namespace(last_user=none) %}
+
+                    {% for message in messages %}
+
+                        {% if message.role == 'user' %}
+
+                            {% set state.last_user = message.id %}
+
+                        {% endif %}
+
+                        <article class="message {{ message.role }}"
+                                 data-message-id="{{ message.id }}"
+                                 data-role="{{ message.role }}">
+
+                            {% if message.role == 'assistant' %}
+
+                            <div class="message-author">
+
+                                <img src="{{ url_for('static', filename='logo.svg') }}"
+                                     alt="ZAKI"
+                                     class="assistant-avatar">
+
+                                <strong><span data-i18n="brand_name">{{ t["brand_name"] }}</span></strong>
+
+                            </div>
+
+                            {% endif %}
+
+
+                            <div class="message-bubble" dir="auto">{%- if message.role == 'assistant' -%}
+                                {{- message.content | safe_markdown | safe -}}
+                            {%- else -%}
+                                {{- message.content -}}
+                            {%- endif -%}</div>
+
+                            <script type="application/json"
+                                    class="raw-message">{{ message.content | tojson }}</script>
+
+
+                            <!-- Failed or incomplete message -->
+
+                            {% if message.response_status in
+                                ['failed', 'pending', 'stopped'] %}
+
+                            <div class="message-status">
+
+                                {% if message.response_status == 'failed' %}
+
+                                    <span data-i18n="error">{{ t["error"] }}</span>
+
+                                {% elif message.response_status == 'stopped' %}
+
+                                    <span data-i18n="response_stopped">{{ t["response_stopped"] }}</span>
+
+                                {% else %}
+
+                                    <span data-chat-local="local_incomplete">{{ chat_local.get(lang, chat_local.en)["local_incomplete"] }}</span>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% endif %}
+
+
+                            <!-- Message actions -->
+
+                            <div class="message-actions">
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-copy-message
+                                        title="{{ t['copy'] }}" data-i18n-title="copy"
+                                        aria-label="{{ t['copy'] }}" data-i18n-aria="copy">
+
+                                    {{ icon('copy') }}
+
+                                </button>
+
+                                {% if message.role == 'user' %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-edit-message="{{ message.id }}"
+                                        title="{{ t['edit'] }}" data-i18n-title="edit"
+                                        aria-label="{{ t['edit'] }}" data-i18n-aria="edit">
+
+                                    {{ icon('edit') }}
+
+                                </button>
+
+                                {% if message.response_status in
+                                    ['failed', 'pending', 'stopped'] %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-regenerate="{{ message.id }}"
+                                        title="{{ t['try_again'] }}" data-i18n-title="try_again"
+                                        aria-label="{{ t['try_again'] }}" data-i18n-aria="try_again">
+
+                                    {{ icon('refresh') }}
+
+                                </button>
+
+                                {% endif %}
+
+                                {% else %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-read-message
+                                        title="{{ t['read_aloud'] }}" data-i18n-title="read_aloud"
+                                        aria-label="{{ t['read_aloud'] }}" data-i18n-aria="read_aloud">
+
+                                    {{ icon('volume') }}
+
+                                </button>
+
+                                {% if state.last_user %}
+
+                                <button type="button"
+                                        class="icon-button"
+                                        data-regenerate="{{ state.last_user }}"
+                                        title="{{ t['regenerate'] }}" data-i18n-title="regenerate"
+                                        aria-label="{{ t['regenerate'] }}" data-i18n-aria="regenerate">
+
+                                    {{ icon('refresh') }}
+
+                                </button>
+
+                                {% endif %}
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </section>
+
+
+                <!-- Smart follow-up suggestions -->
+
+                <div class="follow-up-suggestions"
+                     id="followUpSuggestions"
+                     hidden>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- MESSAGE COMPOSER                  -->
+        <!-- ================================= -->
+
+        <section class="composer-area"
+                 id="composerArea">
+
+            <form id="composer"
+                  class="composer"
+                  method="POST"
+                  action="{{ url_for('answer') }}"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="chat_id"
+                       id="chatId"
+                       value="{{ cid or '' }}">
+
+                <input type="hidden"
+                       name="mode"
+                       id="mode"
+                       value="{{ selected_mode }}">
+
+                <input type="hidden"
+                       name="temporary"
+                       id="temporary"
+                       value="0">
+
+                <input type="hidden"
+                       name="web"
+                       id="web"
+                       value="0">
+
+                <input type="hidden"
+                       name="generate_image"
+                       id="generateImage"
+                       value="0">
+
+                <input type="hidden"
+                       name="action"
+                       id="messageAction"
+                       value="send">
+
+                <input type="hidden"
+                       name="message_id"
+                       id="messageId"
+                       value="">
+
+
+                <!-- Editing indicator -->
+
+                <div id="editingBanner"
+                     class="editing-banner"
+                     hidden>
+
+                    {{ icon('edit') }}
+
+                    <span><span data-i18n="edit_message">{{ t["edit_message"] }}</span></span>
+
+                    <button type="button"
+                            id="cancelEdit"
+                            class="icon-button"
+                            aria-label="{{ t['cancel'] }}" data-i18n-aria="cancel">
+
+                        {{ icon('close') }}
+
+                    </button>
+
+                </div>
+
+
+                <!-- Attachment previews -->
+
+                <div id="attachmentNames"
+                     class="attachment-previews"
+                     hidden>
+
+                </div>
+
+
+                <!-- Active tools -->
+
+                <div id="activeTools"
+                     class="active-tools"
+                     hidden>
+
+                </div>
+
+
+                <!-- Text input -->
+
+                <textarea id="message"
+                          name="message"
+                          rows="2"
+                          maxlength="12000"
+                          placeholder="{{ t.placeholder }}"
+                          data-i18n-placeholder="placeholder"
+                          aria-label="{{ t['placeholder'] }}" data-i18n-aria="placeholder"
+                          autocomplete="off"></textarea>
+
+
+                <!-- Composer controls -->
+
+                <div class="composer-toolbar">
+
+                    <div class="composer-left">
+
+                        <!-- Attachment menu -->
+
+                        <div class="composer-menu-container">
+
+                            <button type="button"
+                                    class="icon-button attachment-button"
+                                    data-menu-toggle="attachmentMenu"
+                                    title="{{ t['attach_file'] }}" data-i18n-title="attach_file"
+                                    aria-label="{{ t['attach_file'] }}" data-i18n-aria="attach_file"
+                                    aria-expanded="false">
+
+                                {{ icon('plus') }}
+
+                            </button>
+
+                            <div class="dropdown-menu composer-dropdown"
+                                 id="attachmentMenu"
+                                 hidden>
+
+                                <button type="button"
+                                        data-upload-type="all">
+
+                                    {{ icon('attachment') }}
+
+                                    <span><span data-i18n="attach_file">{{ t["attach_file"] }}</span></span>
+
+                                </button>
+
+                                <button type="button"
+                                        data-upload-type="image">
+
+                                    {{ icon('image') }}
+
+                                    <span><span data-i18n="upload_image">{{ t["upload_image"] }}</span></span>
+
+                                </button>
+
+                                <button type="button"
+                                        data-upload-type="pdf">
+
+                                    {{ icon('book') }}
+
+                                    <span><span data-i18n="upload_pdf">{{ t["upload_pdf"] }}</span></span>
+
+                                </button>
+
+                                <div class="menu-divider"></div>
+
+                                <small class="menu-note"><span data-chat-local="local_file_limit">{{ chat_local.get(lang, chat_local.en)["local_file_limit"] }}</span></small>
+
+                            </div>
+
+                            <input type="file"
+                                   name="attachments"
+                                   id="attachments"
+                                   accept=".pdf,.png,.jpg,.jpeg,.docx,.txt,.csv"
+                                   multiple
+                                   hidden>
+
+                        </div>
+
+
+                        <!-- Mode selector -->
+
+                        <div class="composer-menu-container">
+
+                            <button type="button"
+                                    class="composer-mode-button"
+                                    data-menu-toggle="modeMenu"
+                                    aria-expanded="false">
+
+                                {{ icon('sparkles') }}
+
+                                <span id="selectedModeLabel"><span data-i18n="general">{{ t["general"] }}</span></span>
+
+                                {{ icon('chevron-down') }}
+
+                            </button>
+
+                            <div class="dropdown-menu mode-menu composer-dropdown"
+                                 id="modeMenu"
+                                 hidden>
+
+                                <div class="menu-heading"><span data-i18n="ai_spaces">{{ t["ai_spaces"] }}</span></div>
+
+                                {{ mode_button(
+                                    'general', 'sparkles',
+                                    'General',
+                                    'Ask anything'
+                                ) }}
+
+                                {{ mode_button(
+                                    'study', 'book',
+                                    'Study Studio',
+                                    'Learn and practice'
+                                ) }}
+
+                                {{ mode_button(
+                                    'coding', 'code',
+                                    'Coding',
+                                    'Build and understand code'
+                                ) }}
+
+                                {{ mode_button(
+                                    'writing', 'edit',
+                                    'Writing',
+                                    'Write, revise and improve'
+                                ) }}
+
+                                {{ mode_button(
+                                    'creative', 'image',
+                                    'Creative Studio',
+                                    'Explore creative ideas'
+                                ) }}
+
+                                {{ mode_button(
+                                    'research', 'globe',
+                                    'Deep Research',
+                                    'Explore information and sources'
+                                ) }}
+
+                                {{ mode_button(
+                                    'language', 'volume',
+                                    'Language Coach',
+                                    'Learn a new language'
+                                ) }}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- AI tools menu -->
+
+                        <div class="composer-menu-container">
+
+                            <button type="button"
+                                    class="composer-tools-button"
+                                    data-menu-toggle="toolsMenu"
+                                    aria-expanded="false">
+
+                                {{ icon('settings') }}
+
+                                <span><span data-i18n="tools">{{ t["tools"] }}</span></span>
+
+                            </button>
+
+                            <div class="dropdown-menu composer-dropdown"
+                                 id="toolsMenu"
+                                 hidden>
+
+                                <button type="button" id="zakiStudioOpen">{{ icon('settings') }} <span><span data-chat-local="zs_studio">{{ chat_local.get(lang, chat_local.en)["zs_studio"] }}</span></span></button>
+
+                                <button type="button"
+                                        data-tool="web"
+                                        aria-pressed="false">
+
+                                    {{ icon('globe') }}
+
+                                    <span><span data-i18n="web_search">{{ t["web_search"] }}</span></span>
+
+                                </button>
+
+                                <button type="button"
+                                        data-tool="image"
+                                        aria-pressed="false">
+
+                                    {{ icon('image') }}
+
+                                    <span><span data-i18n="generate_image">{{ t["generate_image"] }}</span></span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="composer-right">
+                        <span id="typingPet" class="typing-pet" aria-hidden="true" hidden>
+                            <svg viewBox="0 0 52 38" width="46" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <g class="pet-head" fill="var(--surface, transparent)">
+                                <path data-pet-shape="cat" d="M8 20 9 5 20 13 Q26 11 32 13 L43 5 44 22 Q44 31 26 31 Q8 31 8 20Z"/>
+                                <path data-pet-shape="rabbit" hidden d="M13 15 Q7 1 13 1 Q19 0 22 13 L30 13 Q33 0 39 1 Q45 1 39 15 Q45 19 44 24 Q43 31 26 31 Q9 31 8 24 Q7 19 13 15Z"/>
+                                <path data-pet-shape="bear" hidden d="M12 15 A7 7 0 1 1 20 10 Q26 8 32 10 A7 7 0 1 1 40 15 Q45 20 44 24 Q43 31 26 31 Q9 31 8 24 Q7 20 12 15Z"/>
+                                </g>
+                                <path d="M18 20h2 M32 20h2 M24 24l2 2 2-2 M3 34h46"/>
+                                <path class="pet-paw-left" d="M15 28q-6 4 1 5h7"/>
+                                <path class="pet-paw-right" d="M37 28q6 4-1 5h-7"/>
+                            </svg>
+                        </span>
+
+                        <button type="button"
+                                id="mic"
+                                class="icon-button voice-button"
+                                aria-label="Voice input"
+                                title="Voice input">
+
+                            {{ icon('mic') }}
+
+                        </button>
+
+                        <button type="submit"
+                                id="send"
+                                class="send-button"
+                                aria-label="{{ t['send'] }}" data-i18n-aria="send"
+                                title="{{ t['send'] }}" data-i18n-title="send">
+
+                            {{ icon('arrow-up') }}
+
+                        </button>
+
+                        <button type="button"
+                                id="stop"
+                                class="stop-button"
+                                aria-label="{{ t['stop'] }}" data-i18n-aria="stop"
+                                title="{{ t['stop'] }}" data-i18n-title="stop"
+                                hidden>
+
+                            {{ icon('stop') }}
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            <!-- Suggested prompts -->
+
+            <div id="starters"
+                 class="prompt-starters"
+                 {% if messages %}hidden{% endif %}>
+
+                <button type="button"
+                        data-prompt="Help me understand a difficult topic.">
+
+                    {{ icon('book') }}
+
+                    <span><span data-i18n="explain_topic">{{ t["explain_topic"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-prompt="Help me brainstorm creative ideas.">
+
+                    {{ icon('sparkles') }}
+
+                    <span><span data-i18n="brainstorm_ideas">{{ t["brainstorm_ideas"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-prompt="Help me write and improve a piece of text.">
+
+                    {{ icon('edit') }}
+
+                    <span><span data-i18n="write_something">{{ t["write_something"] }}</span></span>
+
+                </button>
+
+                <button type="button"
+                        data-prompt="Help me solve a programming problem.">
+
+                    {{ icon('code') }}
+
+                    <span><span data-i18n="help_with_code">{{ t["help_with_code"] }}</span></span>
+
+                </button>
+
+            </div>
+
+
+            <!-- Disclaimer -->
+
+            <div class="composer-disclaimer"><span data-i18n="disclaimer">{{ t["disclaimer"] }}</span><a href="{{ url_for('privacy') }}"
+                   target="_blank"
+                   rel="noopener noreferrer"><span data-i18n="privacy">{{ t["privacy"] }}</span></a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ========================================= -->
+<!-- COMMAND PALETTE                           -->
+<!-- ========================================= -->
+
+<dialog id="palette"
+        class="command-dialog">
+
+    <div class="dialog-header">
+
+        <div>
+
+            <h2><span data-chat-local="local_commands">{{ chat_local.get(lang, chat_local.en)["local_commands"] }}</span></h2>
+
+            <p><span data-chat-local="zs_tools_hint">{{ chat_local.get(lang, chat_local.en)["zs_tools_hint"] }}</span></p>
+
+        </div>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="palette"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <div class="command-search">
+
+        {{ icon('search') }}
+
+        <input type="search"
+               id="commandSearch"
+               placeholder="{{ t['search'] }}" data-i18n-placeholder="search"
+               autocomplete="off">
+
+    </div>
+
+    <div class="command-list"
+         id="paletteModes">
+
+        {{ mode_button(
+            'general', 'sparkles',
+            'General',
+            'Everyday assistance'
+        ) }}
+
+        {{ mode_button(
+            'study', 'book',
+            'Study Studio',
+            'Study and learn'
+        ) }}
+
+        {{ mode_button(
+            'coding', 'code',
+            'Coding',
+            'Programming assistance'
+        ) }}
+
+        {{ mode_button(
+            'writing', 'edit',
+            'Writing',
+            'Improve your writing'
+        ) }}
+
+        {{ mode_button(
+            'creative', 'image',
+            'Creative Studio',
+            'Creative exploration'
+        ) }}
+
+        {{ mode_button(
+            'research', 'globe',
+            'Deep Research',
+            'Research with sources'
+        ) }}
+
+        {{ mode_button(
+            'language', 'volume',
+            'Language Coach',
+            'Practice languages'
+        ) }}
+
+    </div>
+
+    <div class="command-footer">
+
+        <span><kbd>Esc</kbd><span data-i18n="close">{{ t["close"] }}</span></span>
+
+        <span><kbd>Ctrl</kbd> + <kbd>K</kbd><span data-chat-local="local_open">{{ chat_local.get(lang, chat_local.en)["local_open"] }}</span></span>
+
+    </div>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- MY ACCOUNT SETTINGS                       -->
+<!-- ========================================= -->
+
+<dialog id="settingsDialog"
+        class="settings-dialog">
+
+    <div class="settings-layout">
+
+        <aside class="settings-navigation">
+
+            <div class="settings-navigation-title"><div class="zp-brand"><span class="zp-brand-mark">Z</span><span>ZAKI AI</span></div>
+
+                <h2 data-i18n="settings">
+                    {{ t.settings }}
+                </h2>
+
+            </div>
+
+            <button type="button"
+                    data-settings-tab="profile"
+                    class="settings-tab active">
+
+                {{ icon('user') }}
+                <span><span data-i18n="my_profile">{{ t["my_profile"] }}</span></span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="appearance"
+                    class="settings-tab">
+
+                {{ icon('sun') }}
+
+                <span data-i18n="appearance">
+                    {{ t.appearance }}
+                </span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="language"
+                    class="settings-tab">
+
+                {{ icon('globe') }}
+
+                <span data-i18n="language">
+                    {{ t.language }}
+                </span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="personalization"
+                    class="settings-tab">
+
+                {{ icon('sparkles') }}
+                <span><span data-i18n="personalization">{{ t["personalization"] }}</span></span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="security"
+                    class="settings-tab">
+
+                {{ icon('shield') }}
+                <span><span data-i18n="security">{{ t["security"] }}</span></span>
+
+            </button>
+
+            <button type="button"
+                    data-settings-tab="data"
+                    class="settings-tab">
+
+                {{ icon('settings') }}
+                <span><span data-i18n="data_controls">{{ t["data_controls"] }}</span></span>
+
+            </button>
+
+            <button type="button" data-settings-tab="companion" class="settings-tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 11c-4-1-4-7-1-7s4 5 1 7ZM17 11c4-1 4-7 1-7s-4 5-1 7ZM12 22c-6 0-9-5-4-9 2-2 6-2 8 0 5 4 2 9-4 9Z"/></svg><span data-i18n="animated_pets">{{ t.animated_pets }}</span></button>
+            <button type="button" data-settings-tab="help" class="settings-tab">{{ icon('info') }}<span data-chat-local="zs_help">{{ chat_local.get(lang, chat_local.en)["zs_help"] }}</span></button>
+        </aside>
+
+
+        <div class="settings-main">
+
+            <button type="button"
+                    id="closeSettings"
+                    class="icon-button settings-close"
+                    data-close-dialog="settingsDialog"
+                    aria-label="{{ t.close }}" data-i18n-aria="close">
+
+                {{ icon('close') }}
+
+            </button>
+
+
+            <!-- Profile settings -->
+
+            <section data-settings-panel="profile"
+                     class="settings-panel">
+
+                <h2><span data-i18n="my_profile">{{ t["my_profile"] }}</span></h2>
+
+                <p><span data-chat-local="zs_profile_intro">{{ chat_local.get(lang, chat_local.en)["zs_profile_intro"] }}</span></p>
+
+                <div class="profile-summary zp-profile-hero">
+
+                    <div class="profile-avatar" id="zpPhotoPreview">
+
+                        {% if has_profile_photo %}<img class="zaki-profile-image" src="{{ url_for('profile_photo_image') }}" alt="">{% else %}{{ name[:1] | upper if name else 'U' }}{% endif %}
+
+                    </div>
+
+                    <div>
+
+                        <strong>{{ name or t.my_account }}</strong>
+
+                        <small><span data-i18n="my_account">{{ t["my_account"] }}</span></small>
+
+                    </div>
+
+                </div>
+
+                <section class="zaki-photo-settings" aria-labelledby="photoHeading">
+                    <h3 id="photoHeading" data-i18n="photo_title">{{ t.photo_title }}</h3>
+                    <small data-i18n="photo_private">{{ t.photo_private }}</small>
+                    <form method="POST" enctype="multipart/form-data" action="{{ url_for('profile_photo_save') }}" class="zaki-photo-form">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <label class="secondary-button zaki-photo-file"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span data-i18n="photo_upload">{{ t.photo_upload }}</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+                        <label class="secondary-button zaki-photo-file"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/><path d="m8 6 2-3h4l2 3"/></svg><span data-i18n="photo_camera">{{ t.photo_camera }}</span><input type="file" name="camera" accept="image/jpeg,image/png,image/webp" capture="user"></label>
+                        <button type="submit" name="action" value="upload" class="primary-button zp-photo-save" disabled data-i18n="photo_save">{{ t.photo_save }}</button>
+                    <output class="zp-file-name" aria-live="polite"></output></form>
+                    <form method="POST" action="{{ url_for('profile_photo_save') }}" class="zaki-photo-form">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <strong data-i18n="photo_avatar">{{ t.photo_avatar }}</strong>
+                        <div class="zaki-avatar-choices">
+                        {% for avatar in ['sand','rose','sage','ocean','lavender','night'] %}
+                            <button class="zaki-avatar-choice" type="submit" name="avatar" value="{{ avatar }}" aria-label="{{ t.photo_avatar }} {{ loop.index }}"><img src="{{ url_for('profile_avatar_sample', avatar=avatar) }}" alt=""></button>
+                        {% endfor %}
+                        </div>
+                    </form>
+                    {% if google_photo_available or has_profile_photo %}<form method="POST" action="{{ url_for('profile_photo_save') }}" class="zaki-photo-form">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        {% if google_photo_available %}<button type="submit" name="action" value="google" class="secondary-button" data-i18n="photo_google">{{ t.photo_google }}</button>{% endif %}
+                        {% if has_profile_photo %}<button type="submit" name="action" value="remove" class="secondary-button" data-i18n="photo_remove">{{ t.photo_remove }}</button>{% endif %}
+                    </form>{% endif %}
+                </section>
+                <form method="POST"
+                      action="{{ url_for('profile') }}"
+                      class="settings-form">
+
+                    <input type="hidden"
+                           name="csrf"
+                           value="{{ csrf }}">
+
+                    <input type="hidden"
+                           name="preferences"
+                           value="{{ preferences }}">
+
+                    {% if memory_enabled %}
+
+                    <input type="hidden"
+                           name="memory"
+                           value="on">
+
+                    {% endif %}
+
+                    <div class="form-field">
+
+                        <label for="displayName"><span data-i18n="display_name">{{ t["display_name"] }}</span></label>
+
+                        <input type="text"
+                               id="displayName"
+                               name="name"
+                               value="{{ name }}"
+                               maxlength="80"
+                               required>
+
+                        <small><span data-chat-local="zs_profile_name">{{ chat_local.get(lang, chat_local.en)["zs_profile_name"] }}</span></small>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button"
+                            data-i18n="save">
+
+                        {{ t.save }}
+
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- Appearance settings -->
+
+            <section data-settings-panel="appearance"
+                     class="settings-panel"
+                     hidden>
+
+                <h2 data-i18n="appearance">
+                    {{ t.appearance }}
+                </h2>
+
+                <p><span data-chat-local="zs_appearance">{{ chat_local.get(lang, chat_local.en)["zs_appearance"] }}</span></p>
+
+                <div class="appearance-options">
+
+                    <button type="button"
+                            class="appearance-card"
+                            data-set-theme="light">
+
+                        <div class="theme-preview light-preview">
+
+                            <div class="preview-sidebar"></div>
+
+                            <div class="preview-main">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        {{ icon('sun') }}
+
+                        <span><span data-i18n="light">{{ t["light"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            class="appearance-card"
+                            data-set-theme="dark">
+
+                        <div class="theme-preview dark-preview">
+
+                            <div class="preview-sidebar"></div>
+
+                            <div class="preview-main">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        {{ icon('moon') }}
+
+                        <span><span data-i18n="dark">{{ t["dark"] }}</span></span>
+
+                    </button>
+
+                    <button type="button"
+                            class="appearance-card"
+                            data-set-theme="auto">
+
+                        <div class="theme-preview system-preview">
+
+                            <div class="preview-sidebar"></div>
+
+                            <div class="preview-main">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        {{ icon('monitor') }}
+
+                        <span><span data-i18n="auto">{{ t["auto"] }}</span></span>
+
+                    </button>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="appearance">{{ t["appearance"] }}</span></strong>
+
+                        <small><span data-chat-local="zs_saved_account">{{ chat_local.get(lang, chat_local.en)["zs_saved_account"] }}</span></small>
+
+                    </div>
+
+                    <select data-theme-select
+                            aria-label="{{ t['appearance'] }}" data-i18n-aria="appearance">
+
+                        <option value="auto"
+                            {% if theme == 'auto' %}selected{% endif %}>{{ t["auto"] }}</option>
+
+                        <option value="light"
+                            {% if theme == 'light' %}selected{% endif %}>{{ t["light"] }}</option>
+
+                        <option value="dark"
+                            {% if theme == 'dark' %}selected{% endif %}>{{ t["dark"] }}</option>
+
+                    </select>
+
+                </div>
+
+<div class="zs-appearance"><label><span data-chat-local="zs_palette">{{ chat_local.get(lang, chat_local.en)["zs_palette"] }}</span><select id="zsPalette"><option value="0" data-chat-local="zs_palette0">{{ chat_local.get(lang, chat_local.en)["zs_palette0"] }}</option><option value="1" data-chat-local="zs_palette1">{{ chat_local.get(lang, chat_local.en)["zs_palette1"] }}</option><option value="2" data-chat-local="zs_palette2">{{ chat_local.get(lang, chat_local.en)["zs_palette2"] }}</option><option value="3" data-chat-local="zs_palette3">{{ chat_local.get(lang, chat_local.en)["zs_palette3"] }}</option><option value="4" data-chat-local="zs_palette4">{{ chat_local.get(lang, chat_local.en)["zs_palette4"] }}</option><option value="5" data-chat-local="zs_palette5">{{ chat_local.get(lang, chat_local.en)["zs_palette5"] }}</option><option value="6" data-chat-local="zs_palette6">{{ chat_local.get(lang, chat_local.en)["zs_palette6"] }}</option><option value="7" data-chat-local="zs_palette7">{{ chat_local.get(lang, chat_local.en)["zs_palette7"] }}</option><option value="8" data-chat-local="zs_palette8">{{ chat_local.get(lang, chat_local.en)["zs_palette8"] }}</option></select></label><label><span data-chat-local="zs_size">{{ chat_local.get(lang, chat_local.en)["zs_size"] }}</span><input id="zsSize" type="range" min="85" max="150" value="100"></label><label><span data-chat-local="zs_round">{{ chat_local.get(lang, chat_local.en)["zs_round"] }}</span><input id="zsRadius" type="range" min="2" max="28" value="16"></label><label><input id="zsMotion" type="checkbox"><span data-chat-local="zs_motion">{{ chat_local.get(lang, chat_local.en)["zs_motion"] }}</span></label><button id="zsReset" type="button" class="secondary-button"><span data-chat-local="zs_reset">{{ chat_local.get(lang, chat_local.en)["zs_reset"] }}</span></button></div>
+            </section>
+
+
+            <!-- Language settings -->
+
+            <section data-settings-panel="language"
+                     class="settings-panel"
+                     hidden>
+
+                <h2 data-i18n="language">
+                    {{ t.language }}
+                </h2>
+
+                <p><span data-chat-local="zs_familiar">{{ chat_local.get(lang, chat_local.en)["zs_familiar"] }}</span></p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="website_language">{{ t["website_language"] }}</span></strong>
+
+                        <small><span data-chat-local="zs_interface_lang">{{ chat_local.get(lang, chat_local.en)["zs_interface_lang"] }}</span></small>
+
+                    </div>
+
+                    <select data-language-select
+                            aria-label="{{ t['website_language'] }}" data-i18n-aria="website_language">
+
+                        {% for code, label in languages.items() %}
+
+                        <option value="{{ code }}"
+                            {% if lang == code %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="response_language">{{ t["response_language"] }}</span></strong>
+
+                        <small><span data-chat-local="zs_response_lang">{{ chat_local.get(lang, chat_local.en)["zs_response_lang"] }}</span></small>
+
+                    </div>
+
+                    <span id="responseLanguageFallback" class="setting-value" data-i18n="automatic">{{ t.automatic }}</span>
+                    <select id="responseLanguageSelect" name="response_language" form="composer" aria-label="{{ t.response_language }}" data-i18n-aria="response_language" hidden disabled>
+                        <option value="auto" data-i18n="automatic">{{ t.automatic }}</option>
+                        {% for code, label in languages.items() %}<option value="{{ code }}" lang="{{ code }}">{{ label }}</option>{% endfor %}
+                    </select>
+
+                </div>
+
+                <div class="settings-information">
+
+                    {{ icon('info') }}
+
+                    <p><span data-chat-local="zs_language_notice">{{ chat_local.get(lang, chat_local.en)["zs_language_notice"] }}</span></p>
+
+                </div>
+
+            </section>
+
+
+            <!-- Personalization settings -->
+
+            <section data-settings-panel="personalization"
+                     class="settings-panel"
+                     hidden>
+
+                <h2><span data-i18n="personalization">{{ t["personalization"] }}</span></h2>
+
+                <p><span data-chat-local="zs_personalize">{{ chat_local.get(lang, chat_local.en)["zs_personalize"] }}</span></p>
+
+                <form method="POST"
+                      action="{{ url_for('profile') }}"
+                      class="settings-form">
+
+                    <input type="hidden"
+                           name="csrf"
+                           value="{{ csrf }}">
+
+                    <input type="hidden"
+                           name="name"
+                           value="{{ name }}">
+
+                    <div class="settings-row">
+
+                        <div>
+
+                            <strong><span data-i18n="memory_enabled">{{ t["memory_enabled"] }}</span></strong>
+
+                            <small><span data-chat-local="zs_memory_note">{{ chat_local.get(lang, chat_local.en)["zs_memory_note"] }}</span></small>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input type="checkbox"
+                                   name="memory"
+                                   aria-label="{{ t['memory_enabled'] }}" data-i18n-aria="memory_enabled"
+                                   {% if memory_enabled %}checked{% endif %}>
+
+                            <span class="switch-slider"></span>
+
+                        </label>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="personalPreferences"><span data-chat-local="zs_preference_question">{{ chat_local.get(lang, chat_local.en)["zs_preference_question"] }}</span></label>
+
+                        <textarea id="personalPreferences"
+                                  name="preferences"
+                                  rows="6"
+                                  maxlength="1000"
+                                  placeholder="{{ chat_local.get(lang, chat_local.en).zs_preference_placeholder }}" data-chat-local-placeholder="zs_preference_placeholder">{{ preferences }}</textarea>
+
+                        <small><span data-chat-local="zs_preference_warning">{{ chat_local.get(lang, chat_local.en)["zs_preference_warning"] }}</span></small>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button"><span data-i18n="save">{{ t["save"] }}</span></button>
+
+                </form>
+
+            </section>
+
+
+            <!-- Security settings -->
+
+            <section data-settings-panel="security"
+                     class="settings-panel"
+                     hidden>
+
+                <h2><span data-i18n="security">{{ t["security"] }}</span></h2>
+
+                <p><span data-chat-local="zs_security_intro">{{ chat_local.get(lang, chat_local.en)["zs_security_intro"] }}</span></p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="verify_email">{{ t["verify_email"] }}</span></strong>
+
+                        <small><span data-chat-local="zs_login_code">{{ chat_local.get(lang, chat_local.en)["zs_login_code"] }}</span></small>
+
+                    </div>
+
+                    <span class="security-status">
+
+                        {{ icon('check') }}
+
+                        <span data-chat-local="local_enabled">{{ chat_local.get(lang, chat_local.en).local_enabled }}</span>
+
+                    </span>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="password">{{ t["password"] }}</span></strong>
+
+                        <small><span data-chat-local="zs_password_note">{{ chat_local.get(lang, chat_local.en)["zs_password_note"] }}</span></small>
+
+                    </div>
+
+                    <a href="{{ url_for('login', mode='reset') }}"
+                       class="secondary-button small-button"><span data-i18n="reset_password">{{ t["reset_password"] }}</span></a>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="backup_email">{{ t["backup_email"] }}</span></strong>
+
+                        <small><span data-chat-local="zs_backup_note">{{ chat_local.get(lang, chat_local.en)["zs_backup_note"] }}</span></small>
+
+                    </div>
+
+                    {% if backup_email_verified %}
+
+                    <span class="security-status"><span data-chat-local="local_verified">{{ chat_local.get(lang, chat_local.en)["local_verified"] }}</span></span>
+
+                    {% else %}
+
+                    <span class="setting-value"><span data-chat-local="local_not_configured">{{ chat_local.get(lang, chat_local.en)["local_not_configured"] }}</span></span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="settings-information">
+
+                    {{ icon('info') }}
+
+                    <p><a class="secondary-button small-button" href="{{ url_for('recovery_setup') }}" data-chat-local="zs_backup_manage">{{ chat_local.get(lang, chat_local.en).zs_backup_manage }}</a></p>
+
+                </div>
+
+            </section>
+
+
+            <!-- Data controls -->
+
+            <section data-settings-panel="data"
+                     class="settings-panel"
+                     hidden>
+
+                <h2><span data-i18n="data_controls">{{ t["data_controls"] }}</span></h2>
+
+                <p><span data-chat-local="zs_data">{{ chat_local.get(lang, chat_local.en)["zs_data"] }}</span></p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="export">{{ t["export"] }}</span></strong>
+
+                        <small>
+                            <span data-chat-local="zs_export">{{ chat_local.get(lang, chat_local.en)["zs_export"] }}</span>
+                        </small>
+
+                    </div>
+
+                    <a href="{{ url_for('export') }}"
+                       class="secondary-button small-button">
+
+                        {{ icon('download') }}
+
+                        <span data-i18n="export">{{ t.export }}</span>
+
+                    </a>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="temporary">{{ t["temporary"] }}</span></strong>
+
+                        <small>
+                            <span data-chat-local="zs_temporary">{{ chat_local.get(lang, chat_local.en)["zs_temporary"] }}</span>
+                        </small>
+
+                    </div>
+
+                    <button type="button"
+                            class="secondary-button small-button"
+                            id="startTemporaryChat"><span data-i18n="get_started">{{ t["get_started"] }}</span></button>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong><span data-i18n="privacy_policy">{{ t["privacy_policy"] }}</span></strong>
+
+                        <small>
+                            <span data-chat-local="zs_privacy">{{ chat_local.get(lang, chat_local.en)["zs_privacy"] }}</span>
+                        </small>
+
+                    </div>
+
+                    <a href="{{ url_for('privacy') }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="secondary-button small-button"><span data-chat-local="local_view">{{ chat_local.get(lang, chat_local.en)["local_view"] }}</span></a>
+
+                </div>
+
+                <div class="danger-zone">
+
+                    <h3><span data-i18n="delete_account">{{ t["delete_account"] }}</span></h3>
+
+                    <p><span data-chat-local="local_delete_account_info">{{ chat_local.get(lang, chat_local.en)["local_delete_account_info"] }}</span></p>
+
+                    <button type="button"
+                            class="danger-button"
+                            id="openDeleteAccount"><span data-i18n="delete_account">{{ t["delete_account"] }}</span></button>
+
+                </div>
+
+            </section>
+
+<section data-settings-panel="companion" class="settings-panel" hidden><div id="zcSettings"></div></section>
+<section data-settings-panel="help" class="settings-panel zs-help" hidden><h2><span data-chat-local="zs_help">{{ chat_local.get(lang, chat_local.en)["zs_help"] }}</span></h2><p><span data-chat-local="zs_intro">{{ chat_local.get(lang, chat_local.en)["zs_intro"] }}</span></p><ol><li><span data-chat-local="zs_h1">{{ chat_local.get(lang, chat_local.en)["zs_h1"] }}</span></li><li><span data-chat-local="zs_h2">{{ chat_local.get(lang, chat_local.en)["zs_h2"] }}</span></li><li><span data-chat-local="zs_h3">{{ chat_local.get(lang, chat_local.en)["zs_h3"] }}</span></li><li><span data-chat-local="zs_h4">{{ chat_local.get(lang, chat_local.en)["zs_h4"] }}</span></li><li><span data-chat-local="zs_h5">{{ chat_local.get(lang, chat_local.en)["zs_h5"] }}</span></li><li><span data-chat-local="zs_h6">{{ chat_local.get(lang, chat_local.en)["zs_h6"] }}</span></li></ol></section>
+        </div>
+
+    </div>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- RENAME CONVERSATION                       -->
+<!-- ========================================= -->
+
+<dialog id="renameDialog"
+        class="small-dialog">
+
+    <div class="dialog-header">
+
+        <h2><span data-i18n="rename">{{ t["rename"] }}</span></h2>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="renameDialog"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('manage') }}"
+          class="settings-form">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <input type="hidden" name="action" value="rename">
+
+        <input type="hidden"
+               name="chat_id"
+               id="renameChatId">
+
+        <div class="form-field">
+
+            <label for="renameTitle"><span data-chat-local="local_title">{{ chat_local.get(lang, chat_local.en)["local_title"] }}</span></label>
+
+            <input type="text"
+                   id="renameTitle"
+                   name="title"
+                   maxlength="80"
+                   required>
+
+        </div>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    data-close-dialog="renameDialog"><span data-i18n="cancel">{{ t["cancel"] }}</span></button>
+
+            <button type="submit"
+                    class="primary-button"><span data-i18n="save">{{ t["save"] }}</span></button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- DELETE CONVERSATION                       -->
+<!-- ========================================= -->
+
+<dialog id="deleteChatDialog"
+        class="small-dialog">
+
+    <div class="dialog-header">
+
+        <h2><span data-i18n="delete_confirmation">{{ t["delete_confirmation"] }}</span></h2>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="deleteChatDialog"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <p><span data-chat-local="local_delete_chat">{{ chat_local.get(lang, chat_local.en)["local_delete_chat"] }}</span></p>
+
+    <form method="POST"
+          action="{{ url_for('manage') }}">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <input type="hidden" name="action" value="delete">
+
+        <input type="hidden"
+               name="chat_id"
+               id="deleteChatId">
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    data-close-dialog="deleteChatDialog"><span data-i18n="cancel">{{ t["cancel"] }}</span></button>
+
+            <button type="submit"
+                    class="danger-button"><span data-i18n="delete">{{ t["delete"] }}</span></button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- ========================================= -->
+<!-- DELETE ACCOUNT                            -->
+<!-- ========================================= -->
+
+<dialog id="deleteAccountDialog"
+        class="small-dialog">
+
+    <div class="dialog-header">
+
+        <h2><span data-i18n="account_delete_confirmation">{{ t["account_delete_confirmation"] }}</span></h2>
+
+        <button type="button"
+                class="icon-button"
+                data-close-dialog="deleteAccountDialog"
+                aria-label="{{ t['close'] }}" data-i18n-aria="close">
+
+            {{ icon('close') }}
+
+        </button>
+
+    </div>
+
+    <p><span data-chat-local="local_delete_account">{{ chat_local.get(lang, chat_local.en)["local_delete_account"] }}</span></p>
+
+    <form method="POST"
+          action="{{ url_for('delete_account') }}"
+          class="settings-form"
+          data-single-submit>
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <div class="form-field">
+
+            <label for="deletePassword"><span data-i18n="password">{{ t["password"] }}</span></label>
+
+            <input type="password"
+                   name="password"
+                   id="deletePassword"
+                   autocomplete="current-password"
+                   maxlength="128"
+                   required>
+
+        </div>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    data-close-dialog="deleteAccountDialog"><span data-i18n="cancel">{{ t["cancel"] }}</span></button>
+
+            <button type="submit"
+                    class="danger-button"><span data-i18n="delete_account">{{ t["delete_account"] }}</span></button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<dialog id="zakiStudio" class="zs-dialog" aria-labelledby="zsTitle">
+<div class="zs-head"><h2 id="zsTitle"><span data-chat-local="zs_studio">{{ chat_local.get(lang, chat_local.en)["zs_studio"] }}</span></h2><button type="button" id="zsClose" aria-label="{{ chat_local.get(lang, chat_local.en).zs_close }}" data-chat-local-aria="zs_close">×</button></div>
+<nav class="zs-tabs" aria-label="{{ chat_local.get(lang, chat_local.en).zs_tool_categories }}" data-chat-local-aria="zs_tool_categories"><button type="button" data-zs-tab="assistants" data-chat-local="zs_assistants">{{ chat_local.get(lang, chat_local.en)["zs_assistants"] }}</button><button type="button" data-zs-tab="calculator" data-chat-local="zs_calculator">{{ chat_local.get(lang, chat_local.en)["zs_calculator"] }}</button><button type="button" data-zs-tab="keyboard" data-chat-local="zs_keyboard">{{ chat_local.get(lang, chat_local.en)["zs_keyboard"] }}</button><button type="button" data-zs-tab="lab" data-chat-local="zs_lab">{{ chat_local.get(lang, chat_local.en)["zs_lab"] }}</button><button type="button" data-zs-tab="advanced" data-chat-local="zs_advanced">{{ chat_local.get(lang, chat_local.en)["zs_advanced"] }}</button><button type="button" data-zs-tab="focus" data-chat-local="zs_focus">{{ chat_local.get(lang, chat_local.en)["zs_focus"] }}</button><button type="button" data-zs-tab="cv" data-chat-local="zs_cv">{{ chat_local.get(lang, chat_local.en)["zs_cv"] }}</button><button type="button" data-zs-tab="fitness" data-chat-local="zs_fitness">{{ chat_local.get(lang, chat_local.en)["zs_fitness"] }}</button><button type="button" data-zs-tab="documents" data-chat-local="zs_documents">{{ chat_local.get(lang, chat_local.en)["zs_documents"] }}</button><button type="button" data-zs-tab="study" data-chat-local="zs_study">{{ chat_local.get(lang, chat_local.en)["zs_study"] }}</button><button type="button" data-zs-tab="accounting" data-chat-local="zs_accounting">{{ chat_local.get(lang, chat_local.en)["zs_accounting"] }}</button><button type="button" data-zs-tab="spreadsheet" data-chat-local="zs_spreadsheet">{{ chat_local.get(lang, chat_local.en)["zs_spreadsheet"] }}</button><button type="button" data-zs-tab="cvTemplates" data-chat-local="zs_cv_templates">{{ chat_local.get(lang, chat_local.en)["zs_cv_templates"] }}</button><button type="button" data-zs-tab="workspace" data-chat-local="zs_personal_tools">{{ chat_local.get(lang, chat_local.en)["zs_personal_tools"] }}</button><button type="button" data-zs-tab="quiz" data-chat-local="zs_quiz">{{ chat_local.get(lang, chat_local.en)["zs_quiz"] }}</button><button type="button" data-zs-tab="preferences" data-chat-local="zs_preferences">{{ chat_local.get(lang, chat_local.en)["zs_preferences"] }}</button></nav>
+<section id="zsContent"></section>
+<p class="zs-note" id="zsStatus" role="status"></p>
+</dialog>
+
+<!-- Configuration for chat.js -->
+
+<script type="application/json"
+        id="chatConfiguration">
+
+    {{
+        {
+            "chatId": cid,
+            "name": name,
+            "mode": selected_mode,
+            "answerUrl": url_for('answer'),
+            "formatUrl": url_for('format_message'),
+            "chatUrl": url_for('chat'),
+            "manageUrl": url_for('manage'),
+            "logoUrl": url_for('static', filename='logo.svg'),
+            "csrf": csrf
+        } | tojson
+    }}
+
+</script>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+
+<script src="{{ url_for('static', filename='chat.js') }}?v=15" defer></script>
+<script src="{{ url_for('static', filename='studio-lab.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='studio-workspace.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='studio-extra.js') }}?v=2" defer></script>
+<script src="{{ url_for('static', filename='studio-locale.js') }}?v=2" defer></script>
+<script src="{{ url_for('static', filename='studio.js') }}?v=8" defer></script>
+<script src="{{ url_for('static', filename='zaki-home.js') }}?v=2" defer></script>
+<script src="{{ url_for('static', filename='zaki-settings.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-companion.js') }}?v=2" defer></script>
+<script src="{{ url_for('static', filename='zaki-room.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-labspace.js') }}?v=2" defer></script>
+<script src="{{ url_for('static', filename='zaki-finance.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-career.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-fitness.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-academy.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-games.js') }}?v=16" defer></script>
+<script src="{{ url_for('static', filename='zaki-notes.js') }}" defer></script>
+<script src="{{ url_for('static', filename='zaki-sidebar.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='zaki-map-data.js') }}" defer></script>
+<script src="{{ url_for('static', filename='zaki-maps.js') }}" defer></script>
+
+<script>
+(() => {
+    const local = {{ chat_local | tojson }};
+    function updateLocal() {
+        const lang = (window.ZAKI?.language || document.documentElement.lang || 'en').toLowerCase().split('-')[0];
+        const labels = local[lang] || local.en;
+        document.querySelectorAll('[data-chat-local]').forEach(el => {
+            const value = labels[el.dataset.chatLocal];
+            if (value) el.textContent = value;
+        });
+        for (const [selector, key, attr] of [['[data-chat-local-placeholder]','chatLocalPlaceholder','placeholder'],['[data-chat-local-aria]','chatLocalAria','aria-label']]) {
+            document.querySelectorAll(selector).forEach(el => {const value=labels[el.dataset[key]]; if(value) el.setAttribute(attr,value);});
+        }
+    }
+    document.addEventListener('zaki:settings', updateLocal);
+    updateLocal();
+})();
+</script>
+
+{% endblock %}
